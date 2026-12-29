@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="705" viewBox="0 0 390 705" font-family="Source Sans 3" fill="#163753">
+<title>Distribución típica del espacio virtual de un proceso</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Mapa típico de memoria</text>
+<path d="M12 59L378 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<text x="195" y="98.25" font-size="25" fill="#405A70" text-anchor="middle" font-weight="bold">Direcciones altas</text>
+<rect x="15" y="120" width="360" height="80" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="195" y="169.57" font-size="29" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Pila (stack)</text>
+<rect x="15" y="200" width="360" height="190" fill="#FFFFFF" stroke="#7392A6" stroke-width="2"/>
+<path d="M195 200L195 248" fill="none" stroke="#163753" stroke-width="4"/>
+<path d="M188 248 L195 262 L202 248 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<text x="195" y="302.58" font-size="26" fill="#405A70" text-anchor="middle">Espacio disponible</text>
+<path d="M195 390L195 340" fill="none" stroke="#006F72" stroke-width="4"/>
+<path d="M202 340 L195 326 L188 340 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<rect x="15" y="390" width="360" height="78" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="195" y="422.38" font-size="27" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Memoria dinámica</text>
+<text x="195" y="453.44" font-size="27" fill="#FFFFFF" text-anchor="middle" font-weight="bold"> (heap)</text>
+<rect x="15" y="471" width="360" height="58" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="195" y="508.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">BSS · datos a cero</text>
+<rect x="15" y="532" width="360" height="58" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="195" y="569.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Datos inicializados</text>
+<rect x="15" y="593" width="360" height="58" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="195" y="630.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Código (text)</text>
+<text x="195" y="689.25" font-size="25" fill="#405A70" text-anchor="middle" font-weight="bold">Direcciones bajas</text>
+</svg>

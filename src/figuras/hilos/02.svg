@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="896" height="467" viewBox="0 0 896 467" font-family="Source Sans 3" fill="#163753">
+<title>Modelo N a 1 de hilos de usuario e hilos del núcleo</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Modelo muchos a uno</text>
+<text x="884" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">N:1</text>
+<path d="M12 59L884 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<text x="16" y="105.25" font-size="25" fill="#405A70" text-anchor="start" font-weight="bold">Aplicación</text>
+<rect x="16" y="127" width="210" height="62" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="121" y="166.91" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">Hilo 1</text>
+<path d="M121 189L121 221" fill="none" stroke="#005A8D" stroke-width="3"/>
+<rect x="234" y="127" width="210" height="62" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="339" y="166.91" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">Hilo 2</text>
+<path d="M339 189L339 221" fill="none" stroke="#005A8D" stroke-width="3"/>
+<rect x="452" y="127" width="210" height="62" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="557" y="166.91" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">Hilo 3</text>
+<path d="M557 189L557 221" fill="none" stroke="#005A8D" stroke-width="3"/>
+<rect x="670" y="127" width="210" height="62" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="775" y="166.91" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">Hilo 4</text>
+<path d="M775 189L775 221" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M121 221L775 221" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M12 253L884 253" fill="none" stroke="#7392A6" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M448 221L448 269" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M441 269 L448 283 L455 269 Z" fill="#005A8D" stroke="#005A8D" stroke-width="1"/>
+<text x="16" y="308.25" font-size="25" fill="#405A70" text-anchor="start" font-weight="bold">Kernel</text>
+<rect x="242" y="284" width="412" height="59" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="448" y="322.41" font-size="27" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Un hilo del kernel</text>
+<path d="M448 343L448 375" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M441 375 L448 389 L455 375 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<text x="16" y="427.25" font-size="25" fill="#405A70" text-anchor="start" font-weight="bold">Hardware</text>
+<rect x="242" y="390" width="412" height="59" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="448" y="428.08" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">Un núcleo de CPU a la vez</text>
+</svg>

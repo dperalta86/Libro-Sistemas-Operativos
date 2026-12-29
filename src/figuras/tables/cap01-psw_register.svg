@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1104" height="626" viewBox="0 0 1104 626" font-family="Source Sans 3" fill="#163753">
+<title>Registro EFLAGS de 32 bits en x86</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Registro de estado y control</text>
+<text x="1092" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">EFLAGS · x86</text>
+<path d="M12 59L1092 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<text x="49.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">31</text>
+<rect x="16" y="113" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="49.5" y="153.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="116.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">30</text>
+<rect x="83" y="113" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="116.5" y="153.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="183.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">29</text>
+<rect x="150" y="113" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="183.5" y="153.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="250.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">28</text>
+<rect x="217" y="113" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="250.5" y="153.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="317.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">27</text>
+<rect x="284" y="113" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="317.5" y="153.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="384.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">26</text>
+<rect x="351" y="113" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="384.5" y="153.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="451.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">25</text>
+<rect x="418" y="113" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="451.5" y="153.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="518.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">24</text>
+<rect x="485" y="113" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="518.5" y="153.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="585.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">23</text>
+<rect x="552" y="113" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="585.5" y="153.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="652.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">22</text>
+<rect x="619" y="113" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="652.5" y="153.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="719.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">21</text>
+<rect x="686" y="113" width="67" height="63" fill="#E2EFF8" stroke="#7392A6" stroke-width="2"/>
+<text x="719.5" y="153.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">ID</text>
+<text x="786.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">20</text>
+<rect x="753" y="113" width="67" height="63" fill="#E2EFF8" stroke="#7392A6" stroke-width="2"/>
+<text x="786.5" y="153.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">VIP</text>
+<text x="853.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">19</text>
+<rect x="820" y="113" width="67" height="63" fill="#E2EFF8" stroke="#7392A6" stroke-width="2"/>
+<text x="853.5" y="153.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">VIF</text>
+<text x="920.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">18</text>
+<rect x="887" y="113" width="67" height="63" fill="#E2EFF8" stroke="#7392A6" stroke-width="2"/>
+<text x="920.5" y="153.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">AC</text>
+<text x="987.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">17</text>
+<rect x="954" y="113" width="67" height="63" fill="#E2EFF8" stroke="#7392A6" stroke-width="2"/>
+<text x="987.5" y="153.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">VM</text>
+<text x="1054.5" y="95.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">16</text>
+<rect x="1021" y="113" width="67" height="63" fill="#E2EFF8" stroke="#7392A6" stroke-width="2"/>
+<text x="1054.5" y="153.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">RF</text>
+<text x="49.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">15</text>
+<rect x="16" y="227" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="49.5" y="267.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="116.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">14</text>
+<rect x="83" y="227" width="67" height="63" fill="#E2EFF8" stroke="#7392A6" stroke-width="2"/>
+<text x="116.5" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">NT</text>
+<text x="183.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">13</text>
+<rect x="150" y="227" width="134" height="63" fill="#E2EFF8" stroke="#7392A6" stroke-width="2"/>
+<text x="217" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">IOPL</text>
+<text x="250.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">12</text>
+<text x="317.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">11</text>
+<rect x="284" y="227" width="67" height="63" fill="#D6F0ED" stroke="#7392A6" stroke-width="2"/>
+<text x="317.5" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">OF</text>
+<text x="384.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">10</text>
+<rect x="351" y="227" width="67" height="63" fill="#FFEDD2" stroke="#7392A6" stroke-width="2"/>
+<text x="384.5" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">DF</text>
+<text x="451.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">9</text>
+<rect x="418" y="227" width="67" height="63" fill="#E2EFF8" stroke="#7392A6" stroke-width="2"/>
+<text x="451.5" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">IF</text>
+<text x="518.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">8</text>
+<rect x="485" y="227" width="67" height="63" fill="#E2EFF8" stroke="#7392A6" stroke-width="2"/>
+<text x="518.5" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">TF</text>
+<text x="585.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">7</text>
+<rect x="552" y="227" width="67" height="63" fill="#D6F0ED" stroke="#7392A6" stroke-width="2"/>
+<text x="585.5" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">SF</text>
+<text x="652.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">6</text>
+<rect x="619" y="227" width="67" height="63" fill="#D6F0ED" stroke="#7392A6" stroke-width="2"/>
+<text x="652.5" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">ZF</text>
+<text x="719.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">5</text>
+<rect x="686" y="227" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="719.5" y="267.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="786.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">4</text>
+<rect x="753" y="227" width="67" height="63" fill="#D6F0ED" stroke="#7392A6" stroke-width="2"/>
+<text x="786.5" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">AF</text>
+<text x="853.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">3</text>
+<rect x="820" y="227" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="853.5" y="267.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<text x="920.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">2</text>
+<rect x="887" y="227" width="67" height="63" fill="#D6F0ED" stroke="#7392A6" stroke-width="2"/>
+<text x="920.5" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">PF</text>
+<text x="987.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">1</text>
+<rect x="954" y="227" width="67" height="63" fill="#EEF3F6" stroke="#7392A6" stroke-width="2"/>
+<text x="987.5" y="267.08" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">1</text>
+<text x="1054.5" y="209.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">0</text>
+<rect x="1021" y="227" width="67" height="63" fill="#D6F0ED" stroke="#7392A6" stroke-width="2"/>
+<text x="1054.5" y="267.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">CF</text>
+<rect x="19" y="318" width="27" height="20" fill="#D6F0ED" stroke="#7392A6" stroke-width="1.5"/>
+<text x="56" y="335.92" font-size="24" fill="#163753" text-anchor="start">Estado</text>
+<rect x="266" y="318" width="27" height="20" fill="#FFEDD2" stroke="#7392A6" stroke-width="1.5"/>
+<text x="303" y="335.92" font-size="24" fill="#163753" text-anchor="start">Control</text>
+<rect x="493" y="318" width="27" height="20" fill="#E2EFF8" stroke="#7392A6" stroke-width="1.5"/>
+<text x="530" y="335.92" font-size="24" fill="#163753" text-anchor="start">Sistema</text>
+<rect x="762" y="318" width="27" height="20" fill="#EEF3F6" stroke="#7392A6" stroke-width="1.5"/>
+<text x="799" y="335.92" font-size="24" fill="#163753" text-anchor="start">Valor fijo</text>
+<path d="M16 366L1088 366" fill="none" stroke="#7392A6" stroke-width="2"/>
+<text x="17" y="405.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">CF</text>
+<text x="71" y="405.92" font-size="24" fill="#163753" text-anchor="start">Acarreo</text>
+<text x="17" y="444.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">PF</text>
+<text x="71" y="444.92" font-size="24" fill="#163753" text-anchor="start">Paridad</text>
+<text x="17" y="483.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">AF</text>
+<text x="71" y="483.92" font-size="24" fill="#163753" text-anchor="start">Acarreo auxiliar</text>
+<text x="17" y="522.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">ZF</text>
+<text x="71" y="522.92" font-size="24" fill="#163753" text-anchor="start">Cero</text>
+<text x="17" y="561.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">SF</text>
+<text x="71" y="561.92" font-size="24" fill="#163753" text-anchor="start">Signo</text>
+<text x="17" y="600.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">OF</text>
+<text x="71" y="600.92" font-size="24" fill="#163753" text-anchor="start">Desbordamiento</text>
+<text x="331" y="405.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">TF</text>
+<text x="399" y="405.92" font-size="24" fill="#163753" text-anchor="start">Paso a paso</text>
+<text x="331" y="444.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">IF</text>
+<text x="399" y="444.92" font-size="24" fill="#163753" text-anchor="start">Interrupciones</text>
+<text x="331" y="483.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">DF</text>
+<text x="399" y="483.92" font-size="24" fill="#163753" text-anchor="start">Dirección</text>
+<text x="331" y="522.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">IOPL</text>
+<text x="399" y="522.92" font-size="24" fill="#163753" text-anchor="start">Nivel de privilegio de E/S</text>
+<text x="331" y="561.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">NT</text>
+<text x="399" y="561.92" font-size="24" fill="#163753" text-anchor="start">Tarea anidada</text>
+<text x="331" y="600.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">RF</text>
+<text x="399" y="600.92" font-size="24" fill="#163753" text-anchor="start">Reanudación</text>
+<text x="701" y="405.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">VM</text>
+<text x="758" y="405.92" font-size="24" fill="#163753" text-anchor="start">Modo 8086 virtual</text>
+<text x="701" y="444.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">AC</text>
+<text x="758" y="444.92" font-size="24" fill="#163753" text-anchor="start">Control de alineación</text>
+<text x="701" y="483.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">VIF</text>
+<text x="758" y="483.92" font-size="24" fill="#163753" text-anchor="start">Interrupciones virtuales</text>
+<text x="701" y="522.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">VIP</text>
+<text x="758" y="522.92" font-size="24" fill="#163753" text-anchor="start">Interrupción virtual pendiente</text>
+<text x="701" y="561.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">ID</text>
+<text x="758" y="561.92" font-size="24" fill="#163753" text-anchor="start">Detección de CPUID</text>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="607" viewBox="0 0 1000 607" font-family="Source Sans 3" fill="#163753">
+<title>Descriptores por proceso, archivos abiertos e inodos</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Archivos abiertos</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Procesos A y B</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<text x="16" y="105.58" font-size="26" fill="#405A70" text-anchor="start" font-weight="bold">1   Descriptores por proceso</text>
+<rect x="18" y="125" width="198" height="53" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="117" y="160.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">A · fd 3</text>
+<path d="M117 178L117 253" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M110 253 L117 267 L124 253 Z" fill="#005A8D" stroke="#005A8D" stroke-width="1"/>
+<rect x="251" y="125" width="198" height="53" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="350" y="160.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">B · fd 3</text>
+<path d="M350 178L350 253" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M343 253 L350 267 L357 253 Z" fill="#005A8D" stroke="#005A8D" stroke-width="1"/>
+<rect x="554" y="125" width="198" height="53" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="653" y="160.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">A · fd 4</text>
+<path d="M653 178L653 210" fill="none" stroke="#006F72" stroke-width="3"/>
+<rect x="781" y="125" width="198" height="53" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="880" y="160.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">B · fd 4</text>
+<path d="M880 178L880 210" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M653 210L880 210" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M767 210L767 253" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M760 253 L767 267 L774 253 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<text x="549" y="243.25" font-size="25" fill="#405A70" text-anchor="middle" font-weight="bold">2   Archivos abiertos</text>
+<rect x="10" y="268" width="214" height="50" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="117" y="301.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Entrada 0</text>
+<rect x="10" y="318" width="214" height="86" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="117" y="355.12" font-size="24" fill="#163753" text-anchor="middle">Offset 100 bytes</text>
+<text x="117" y="382.72" font-size="24" fill="#163753" text-anchor="middle">1 referencia</text>
+<path d="M117 404L117 435" fill="none" stroke="#005A8D" stroke-width="3"/>
+<rect x="243" y="268" width="214" height="50" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="350" y="301.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Entrada 2</text>
+<rect x="243" y="318" width="214" height="86" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="350" y="355.12" font-size="24" fill="#163753" text-anchor="middle">Offset 50 bytes</text>
+<text x="350" y="382.72" font-size="24" fill="#163753" text-anchor="middle">1 referencia</text>
+<path d="M350 404L350 435" fill="none" stroke="#005A8D" stroke-width="3"/>
+<rect x="568" y="268" width="398" height="50" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="767" y="301.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Entrada 1</text>
+<rect x="568" y="318" width="398" height="86" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="767" y="355.12" font-size="24" fill="#163753" text-anchor="middle">Offset 0 bytes</text>
+<text x="767" y="382.72" font-size="24" fill="#163753" text-anchor="middle">2 referencias</text>
+<path d="M767 404L767 472" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M760 472 L767 486 L774 472 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<path d="M117 435L350 435" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M234 435L234 472" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M227 472 L234 486 L241 472 Z" fill="#005A8D" stroke="#005A8D" stroke-width="1"/>
+<text x="535" y="454.58" font-size="26" fill="#405A70" text-anchor="middle" font-weight="bold">3   Tabla de inodos</text>
+<rect x="16" y="487" width="438" height="57" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="235" y="524.41" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">Inodo 5678</text>
+<rect x="552" y="487" width="432" height="57" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="768" y="524.41" font-size="27" fill="#006F72" text-anchor="middle" font-weight="bold">Inodo 1234</text>
+<text x="235" y="584.92" font-size="24" fill="#405A70" text-anchor="middle">Dos posiciones independientes</text>
+<text x="768" y="584.92" font-size="24" fill="#405A70" text-anchor="middle">Una posición compartida</text>
+</svg>

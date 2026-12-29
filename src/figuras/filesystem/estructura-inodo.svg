@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" font-family="Source Sans 3" fill="#163753">
+<title>Capacidad teórica de los quince punteros de un inodo EXT2</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Punteros de un inodo EXT2</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Bloques de 4 KiB</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="16" y="83" width="968" height="63" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="500" y="123.41" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">4096 bytes por bloque ÷ 4 bytes por puntero = 1024 punteros</text>
+<rect x="16" y="172" width="187" height="49" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="109.5" y="204.75" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Índice</text>
+<rect x="203" y="172" width="277" height="49" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="341.5" y="204.75" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Tipo de acceso</text>
+<path d="M203 178L203 215" fill="none" stroke="#7392A6" stroke-width="1.5"/>
+<rect x="480" y="172" width="225" height="49" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="592.5" y="204.75" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Cálculo</text>
+<path d="M480 178L480 215" fill="none" stroke="#7392A6" stroke-width="1.5"/>
+<rect x="705" y="172" width="279" height="49" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="844.5" y="204.75" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Bloques de datos</text>
+<path d="M705 178L705 215" fill="none" stroke="#7392A6" stroke-width="1.5"/>
+<rect x="16" y="221" width="187" height="49" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="109.5" y="253.75" font-size="25" fill="#163753" text-anchor="middle">0 a 11</text>
+<rect x="203" y="221" width="277" height="49" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="341.5" y="253.75" font-size="25" fill="#163753" text-anchor="middle">Directo</text>
+<path d="M203 227L203 264" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="480" y="221" width="225" height="49" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="592.5" y="253.75" font-size="25" fill="#163753" text-anchor="middle">12</text>
+<path d="M480 227L480 264" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="705" y="221" width="279" height="49" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="844.5" y="253.75" font-size="25" fill="#163753" text-anchor="middle">12</text>
+<path d="M705 227L705 264" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="16" y="270" width="187" height="49" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="109.5" y="302.75" font-size="25" fill="#163753" text-anchor="middle">12</text>
+<rect x="203" y="270" width="277" height="49" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="341.5" y="302.75" font-size="25" fill="#163753" text-anchor="middle">Indirecto simple</text>
+<path d="M203 276L203 313" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="480" y="270" width="225" height="49" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="592.5" y="302.75" font-size="25" fill="#163753" text-anchor="middle">1024</text>
+<path d="M480 276L480 313" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="705" y="270" width="279" height="49" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="844.5" y="302.75" font-size="25" fill="#163753" text-anchor="middle">1.024</text>
+<path d="M705 276L705 313" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="16" y="319" width="187" height="49" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="109.5" y="351.75" font-size="25" fill="#163753" text-anchor="middle">13</text>
+<rect x="203" y="319" width="277" height="49" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="341.5" y="351.75" font-size="25" fill="#163753" text-anchor="middle">Indirecto doble</text>
+<path d="M203 325L203 362" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="480" y="319" width="225" height="49" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="592.5" y="351.75" font-size="25" fill="#163753" text-anchor="middle">1024²</text>
+<path d="M480 325L480 362" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="705" y="319" width="279" height="49" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="844.5" y="351.75" font-size="25" fill="#163753" text-anchor="middle">1.048.576</text>
+<path d="M705 325L705 362" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="16" y="368" width="187" height="49" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="109.5" y="400.75" font-size="25" fill="#163753" text-anchor="middle">14</text>
+<rect x="203" y="368" width="277" height="49" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="341.5" y="400.75" font-size="25" fill="#163753" text-anchor="middle">Indirecto triple</text>
+<path d="M203 374L203 411" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="480" y="368" width="225" height="49" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="592.5" y="400.75" font-size="25" fill="#163753" text-anchor="middle">1024³</text>
+<path d="M480 374L480 411" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="705" y="368" width="279" height="49" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="844.5" y="400.75" font-size="25" fill="#163753" text-anchor="middle">1.073.741.824</text>
+<path d="M705 374L705 411" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<path d="M16 417L984 417" fill="none" stroke="#7392A6" stroke-width="2"/>
+<rect x="16" y="430" width="685" height="62" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="358.5" y="469.58" font-size="26" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Total teórico de bloques de datos</text>
+<rect x="701" y="430" width="283" height="62" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="843" y="470.57" font-size="29" fill="#FFFFFF" text-anchor="middle" font-weight="bold">1.074.791.436</text>
+<text x="16" y="544.25" font-size="25" fill="#405A70" text-anchor="start" font-weight="bold">Recorrido de una indirección triple</text>
+<rect x="16" y="572" width="148" height="62" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="90" y="611.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Inodo</text>
+<path d="M164 603L206 603" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M206 610 L220 603 L206 596 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="221" y="572" width="148" height="62" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="295" y="611.25" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Índice 1</text>
+<path d="M369 603L411 603" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M411 610 L425 603 L411 596 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="426" y="572" width="148" height="62" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="500" y="611.25" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Índice 2</text>
+<path d="M574 603L616 603" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M616 610 L630 603 L616 596 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="631" y="572" width="148" height="62" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="705" y="611.25" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Índice 3</text>
+<path d="M779 603L821 603" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M821 610 L835 603 L821 596 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="836" y="572" width="148" height="62" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="910" y="611.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Datos</text>
+</svg>

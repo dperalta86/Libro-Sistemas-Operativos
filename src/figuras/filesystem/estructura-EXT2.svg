@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="621" viewBox="0 0 1000 621" font-family="Source Sans 3" fill="#163753">
+<title>Organización clásica de EXT2 con bloques de 1 KiB y copias dispersas</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Volumen EXT2</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Ejemplo con bloques de 1 KiB</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="16" y="93" width="141.66" height="65" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="86.83" y="134.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Arranque</text>
+<rect x="157.66" y="93" width="241.76" height="65" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="278.54" y="134.08" font-size="26" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Grupo 0</text>
+<path d="M157.66 93L157.66 158" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="399.42" y="93" width="181.32" height="65" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="490.08" y="134.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Grupo 1</text>
+<path d="M399.42 93L399.42 158" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="580.75" y="93" width="181.32" height="65" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="671.41" y="134.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Grupo 2</text>
+<path d="M580.75 93L580.75 158" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="762.07" y="93" width="70.83" height="65" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="797.48" y="134.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">…</text>
+<path d="M762.07 93L762.07 158" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="832.9" y="93" width="151.1" height="65" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="908.45" y="134.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Grupo n</text>
+<path d="M832.9 93L832.9 158" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="16" y="93" width="968" height="65" fill="none" stroke="#163753" stroke-width="2"/>
+<text x="16" y="197.59" font-size="23" fill="#405A70" text-anchor="start">0</text>
+<text x="157" y="197.59" font-size="23" fill="#006F72" text-anchor="start" font-weight="bold">1024 bytes</text>
+<text x="16" y="252.91" font-size="27" fill="#163753" text-anchor="start" font-weight="bold">Grupo 0</text>
+<text x="984" y="252.92" font-size="24" fill="#405A70" text-anchor="end">El superbloque principal comienza en el byte 1024.</text>
+<rect x="16" y="273" width="180.63" height="88" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="106.31" y="324.92" font-size="24" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Superbloque</text>
+<rect x="196.63" y="273" width="104.78" height="88" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="249.02" y="325.58" font-size="26" fill="#FFFFFF" text-anchor="middle" font-weight="bold">GDT</text>
+<path d="M196.63 273L196.63 361" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="301.41" y="273" width="157.67" height="88" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="380.25" y="310.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Mapa de</text>
+<text x="380.25" y="340.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">bloques</text>
+<path d="M301.41 273L301.41 361" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="459.08" y="273" width="157.67" height="88" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="537.92" y="310.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Mapa de</text>
+<text x="537.92" y="340.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">inodos</text>
+<path d="M459.08 273L459.08 361" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="616.76" y="273" width="157.67" height="88" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="695.6" y="310.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Tabla de</text>
+<text x="695.6" y="340.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">inodos</text>
+<path d="M616.76 273L616.76 361" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="774.43" y="273" width="209.57" height="88" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="879.22" y="310.63" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">Bloques</text>
+<text x="879.22" y="340.53" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">de datos</text>
+<path d="M774.43 273L774.43 361" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="16" y="273" width="968" height="88" fill="none" stroke="#163753" stroke-width="2"/>
+<text x="16" y="412.91" font-size="27" fill="#163753" text-anchor="start" font-weight="bold">Grupo 2 sin copias de respaldo</text>
+<rect x="16" y="433" width="198.56" height="81" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="115.28" y="467.13" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Mapa de</text>
+<text x="115.28" y="497.03" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">bloques</text>
+<rect x="214.56" y="433" width="198.56" height="81" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="313.85" y="467.13" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Mapa de</text>
+<text x="313.85" y="497.03" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">inodos</text>
+<path d="M214.56 433L214.56 514" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="413.13" y="433" width="198.56" height="81" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="512.41" y="467.13" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Tabla de</text>
+<text x="512.41" y="497.03" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">inodos</text>
+<path d="M413.13 433L413.13 514" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="611.69" y="433" width="372.31" height="81" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="797.85" y="482.08" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">Bloques de datos</text>
+<path d="M611.69 433L611.69 514" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="16" y="433" width="968" height="81" fill="none" stroke="#163753" stroke-width="2"/>
+<text x="16" y="563.25" font-size="25" fill="#405A70" text-anchor="start">GDT = tabla de descriptores de grupos. Solo algunos grupos guardan copias</text>
+<text x="16" y="596.25" font-size="25" fill="#405A70" text-anchor="start">del superbloque y de la GDT cuando se habilitan las copias dispersas.</text>
+</svg>

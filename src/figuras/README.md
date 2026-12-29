@@ -1,10 +1,10 @@
 # Figuras editoriales de Sistemas Operativos
 
-Cada SVG es un original editable. Su ruta relativa coincide con la de la imagen en `src/images/`. Se exporta a PNG salvo `memoria-real/02.svg`, que conserva la referencia JPG del capítulo. Los originales se diseñaron a partir de los conceptos y ejemplos numéricos del texto. No contienen imágenes incrustadas ni enlaces externos.
+Cada SVG es un original editable. Su ruta relativa coincide con la de la imagen en `src/images/`. Se exporta a PNG salvo `memoria-real/02.svg` y `procesos/layout-memoria.svg`, que conservan las referencias JPG de sus capítulos. Los originales se diseñaron a partir de los conceptos y ejemplos numéricos del texto. No contienen imágenes incrustadas ni enlaces externos.
 
 ## Edición y exportación
 
-Para editar en Inkscape, usá las variantes regular y negrita de Source Sans 3 incluidas en `templates/fonts/`. Dejá los rótulos como texto. Para exportar desde la raíz del proyecto, usá Inkscape 1.x con Fontconfig y, para el JPG, ImageMagick 7.
+Para editar en Inkscape, usá las variantes regular y negrita de Source Sans 3 incluidas en `templates/fonts/`. Dejá los rótulos como texto. Para exportar desde la raíz del proyecto, usá Inkscape 1.x con Fontconfig y, para los JPG, ImageMagick 7.
 
 ```bash
 # Una figura
