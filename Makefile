@@ -1,4 +1,7 @@
-.PHONY: all clean debug structure test-latex setup install-deps fedora fix-mermaid check-datos edit-datos sync-datos view-frontmatter list-todos
+.PHONY: all pdf print print-a4 print-b5 print-all setup install-deps check-deps fedora
+.PHONY: clean debug structure diagrams fix-mermaid check-datos edit-datos sync-datos view-frontmatter list-todos
+.DEFAULT_GOAL := all
+.DELETE_ON_ERROR:
 
 # Configuración del libro
 BOOK_NAME = Introduccion_a_los_Sistemas_Operativos
@@ -21,208 +24,54 @@ CAPITULOS = $(SRC_DIR)/prefacio.md \
 	$(SRC_DIR)/apendice.md \
 	$(SRC_DIR)/glosario.md
 
-# Archivos de configuración por formato
-METADATA_A4 = metadata-a4.yaml
-METADATA_B5 = metadata-b5.yaml
-METADATA = metadata-a4.yaml
-COMBINED_MD = libro-completo.md
-COMBINED_MD_A4 = libro-a4.md
-COMBINED_MD_B5 = libro-b5.md
 TEMPLATE = templates/eisvogel-modified.latex
-
-# Diagramas Mermaid
+A4 = $(OUTPUT_DIR)/$(BOOK_NAME).pdf
+B5 = $(OUTPUT_DIR)/$(BOOK_NAME)-b5.pdf
 DIAGRAMS := $(wildcard $(SRC_DIR)/diagrams/*.mmd)
-PNG_DIAGRAMS := $(DIAGRAMS:.mmd=.png)
+IMAGES := $(wildcard src/images/*.* src/images/*/*.* src/diagrams/*.png src/diagrams/*.jpeg)
+FONTS = $(wildcard templates/fonts/*.otf) templates/fonts/SHA256SUMS
 
-# Todas las imágenes
-ALL_PNG := $(PNG_DIAGRAMS)
+.PHONY: check-fonts
+check-fonts:
+	@sha256sum --check --quiet templates/fonts/SHA256SUMS || { echo "Revisá los archivos de templates/fonts/."; exit 1; }
 
-# ===========================
-# Targets principales por formato
-# ===========================
-# Pantalla/E-book (A4)
-all: setup $(OUTPUT_DIR)/$(BOOK_NAME).pdf
-
-# Impresión - Targets específicos por formato
-print: print-b5
-	@echo "✅ Versión de impresión recomendada (B5) generada"
-
-print-a4: setup $(OUTPUT_DIR)/$(BOOK_NAME).pdf
-	@echo "✅ PDF A4 para impresión generado"
-
-print-b5: setup $(OUTPUT_DIR)/$(BOOK_NAME)-b5.pdf
-	@echo "✅ PDF B5 (formato recomendado) generado"
-
-## print-a5 removed to simplify formats (A4 default, B5 available)
-
-# Generar todos los formatos de impresión
-
+all pdf print-a4 fedora: $(A4)
+print print-b5: $(B5)
 print-all: print-a4 print-b5
-	@echo "✅ Todos los formatos de impresión generados en $(OUTPUT_DIR)/"
 
-# ===========================
-# Target especial Fedora
-# ===========================
-fedora:
-	@echo "🐧 Configuración especial para Fedora..."
-	@chmod +x ./scripts/setup_fedora.sh
-	./scripts/setup_fedora.sh
-	$(MAKE) all
-
-# ===========================
-# Fix Mermaid - Soluciona problemas con diagramas
-# ===========================
-fix-mermaid:
-	@echo "🔧 Configurando mermaid-cli..."
-	@chmod +x ./scripts/fix_mermaid.sh
-	@./scripts/fix_mermaid.sh
-
-# ===========================
-# Setup - Verificar dependencias
-# ===========================
 setup: install-deps
-	@echo "✅ Setup completado - listo para generar PDFs"
+install-deps: check-fonts
+	@bash scripts/setup.sh
 
-# ===========================
-# Dependencias - Verificación inteligente
-# ===========================
-install-deps:
-	@echo "🔧 Verificando dependencias..."
-	@echo ""
-	@echo "Verificando comandos CRÍTICOS:"
-	@command -v pandoc >/dev/null 2>&1 && echo "  ✓ pandoc" || { echo "  ✗ pandoc (FALTA - crítico)"; exit 1; }
-	@command -v xelatex >/dev/null 2>&1 && echo "  ✓ xelatex" || { echo "  ✗ xelatex (FALTA - crítico)"; exit 1; }
-	@echo ""
-	@echo "Verificando herramientas OPCIONALES:"
-	@command -v mmdc >/dev/null 2>&1 && echo "  ✓ mermaid-cli (diagramas .mmd)" || echo "  ⚠ mermaid-cli no instalado (se usarán marcadores de posición)"
-	@echo ""
-	@echo "💡 Para instalación completa en Kubuntu/Debian:"
-	@echo "   ./scripts/setup_minimalista.sh"
-	@echo ""
-	@echo "✅ Verificación de dependencias completada"
+check-deps: check-fonts
+	@bash scripts/setup.sh --check
 
-# ===========================
-# Generar archivo combinado (múltiples versiones)
-# ===========================
-$(COMBINED_MD): $(METADATA) $(CAPITULOS)
-	@echo "🔄 Combinando archivos markdown..."
-	@echo "---" > $(COMBINED_MD)
-	@cat $(METADATA) >> $(COMBINED_MD)
-	@echo "..." >> $(COMBINED_MD)
-	@echo "" >> $(COMBINED_MD)
-	@for capitulo in $(CAPITULOS); do \
-		if [ -f "$$capitulo" ]; then \
-			echo "✅ Agregando $$capitulo..."; \
-			echo "" >> $(COMBINED_MD); \
-			cat "$$capitulo" >> $(COMBINED_MD); \
-			echo "" >> $(COMBINED_MD); \
-		else \
-			echo "⚠️ Advertencia: $$capitulo no existe"; \
-		fi \
-	done
-	@echo "📄 Archivo combinado generado: $(COMBINED_MD)"
+fix-mermaid:
+	@bash scripts/setup.sh --mermaid
 
-# Versión A4
-$(COMBINED_MD_A4): $(METADATA_A4) $(CAPITULOS)
-	@echo "🔄 Combinando archivos markdown (A4)..."
-	@echo "---" > $(COMBINED_MD_A4)
-	@cat $(METADATA_A4) >> $(COMBINED_MD_A4) && echo "" >> $(COMBINED_MD_A4)
-	@echo "..." >> $(COMBINED_MD_A4)
-	@echo "" >> $(COMBINED_MD_A4)
-	@for capitulo in $(CAPITULOS); do \
-		if [ -f "$$capitulo" ]; then \
-			echo "" >> $(COMBINED_MD_A4); \
-			cat "$$capitulo" >> $(COMBINED_MD_A4); \
-			echo "" >> $(COMBINED_MD_A4); \
-		fi \
-	done
+diagrams: fix-mermaid
+	@bash scripts/render_diagrams.sh $(DIAGRAMS)
 
-# Versión B5 (RECOMENDADA)
-$(COMBINED_MD_B5): $(METADATA_B5) $(CAPITULOS)
-	@echo "🔄 Combinando archivos markdown (B5)..."
-	@echo "---" > $(COMBINED_MD_B5)
-	@cat $(METADATA_B5) >> $(COMBINED_MD_B5) && echo "" >> $(COMBINED_MD_B5)
-	@echo "..." >> $(COMBINED_MD_B5)
-	@echo "" >> $(COMBINED_MD_B5)
-	@for capitulo in $(CAPITULOS); do \
-		if [ -f "$$capitulo" ]; then \
-			echo "" >> $(COMBINED_MD_B5); \
-			cat "$$capitulo" >> $(COMBINED_MD_B5); \
-			echo "" >> $(COMBINED_MD_B5); \
-		fi \
-	done
+libro-%.md: metadata-%.yaml $(CAPITULOS) Makefile
+	@set -e; { printf '%s\n' '---'; cat "$<"; printf '\n...\n'; \
+		for capitulo in $(CAPITULOS); do \
+			printf '\n\n'; cat "$$capitulo"; printf '\n'; \
+		done; } > "$@"
 
-## A5 support removed from Makefile to simplify metadata management
+$(A4): formato = a4
+$(B5): formato = b5
+$(A4): libro-a4.md frontmatter-a4.tex
+$(B5): libro-b5.md frontmatter-b5.tex
 
-# ===========================
-# Renderizar diagramas
-# ===========================
-$(PNG_DIAGRAMS): %.png : %.mmd
-	@if command -v mmdc >/dev/null 2>&1; then \
-		echo "🖼️  Exportando diagrama Mermaid: $< → $@"; \
-		mkdir -p $(dir $@); \
-		if mmdc -i $< -o $@ --backgroundColor white --theme neutral 2>/dev/null; then \
-			echo "✓ Diagrama exportado: $@"; \
-		else \
-			echo "⚠️  mermaid-cli no pudo renderizar $<; usando marcador de posición"; \
-			printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/77cAAAAASUVORK5CYII=' | base64 -d > $@; \
-		fi; \
-	else \
-		echo "⚠️  mermaid-cli no disponible; usando marcador de posición para $@"; \
-		mkdir -p $(dir $@); \
-		printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/77cAAAAASUVORK5CYII=' | base64 -d > $@; \
-	fi
-
-# ===========================
-# Generar PDF - A4 (Pantalla/E-book) - DEFAULT
-# Produce: $(OUTPUT_DIR)/$(BOOK_NAME).pdf (sin sufijos)
-# ===========================
-$(OUTPUT_DIR)/$(BOOK_NAME).pdf: $(COMBINED_MD_A4) $(ALL_PNG) $(TEMPLATE) $(METADATA_A4)
-	@echo "📚 Generando PDF A4 (versión por defecto)..."
-	@mkdir -p $(OUTPUT_DIR)
-	pandoc $(COMBINED_MD_A4) \
-		-o $(OUTPUT_DIR)/$(BOOK_NAME).pdf \
-		--from markdown \
-		--metadata-file $(METADATA_A4) \
-		--template $(TEMPLATE) \
-		--pdf-engine=xelatex \
-		--pdf-engine-opt=-shell-escape \
-		--top-level-division="chapter" \
-		--number-sections \
-		--highlight-style tango \
-		--listings \
-		--shift-heading-level-by=0 \
-		-V include-before='\input{frontmatter-a4.tex}' \
-		--verbose
-	@echo "✅ PDF A4 generado: $(OUTPUT_DIR)/$(BOOK_NAME).pdf"
-	@ls -lh $(OUTPUT_DIR)/$(BOOK_NAME).pdf
-
-# Nota: la variante de impresión A4 usa la versión por defecto
-
-# ===========================
-# Generar PDF - B5 (Impresión recomendada: 176×250mm)
-# ===========================
-$(OUTPUT_DIR)/$(BOOK_NAME)-b5.pdf: $(COMBINED_MD_B5) $(ALL_PNG) $(TEMPLATE) $(METADATA_B5)
-	@echo "📚 Generando PDF B5 (impresión recomendada)..."
-	@mkdir -p $(OUTPUT_DIR)
-	pandoc $(COMBINED_MD_B5) \
-		-o $(OUTPUT_DIR)/$(BOOK_NAME)-b5.pdf \
-		--from markdown \
-		--metadata-file $(METADATA_B5) \
-		--template $(TEMPLATE) \
-		--pdf-engine=xelatex \
-		--pdf-engine-opt=-shell-escape \
-		--top-level-division="chapter" \
-		--number-sections \
-		--highlight-style tango \
-		--listings \
-		--shift-heading-level-by=0 \
-		-V include-before='\input{frontmatter-b5.tex}' \
-		--verbose
-	@echo "✅ PDF B5 generado: $(OUTPUT_DIR)/$(BOOK_NAME)-b5.pdf"
-	@ls -lh $(OUTPUT_DIR)/$(BOOK_NAME)-b5.pdf
-
-## A5 target removed
+$(A4) $(B5): $(TEMPLATE) $(FONTS) templates/xelatex-es.tex $(IMAGES) Makefile | setup
+	@mkdir -p "$(OUTPUT_DIR)"
+	pandoc libro-$(formato).md -o "$@" --from markdown \
+		--metadata-file metadata-$(formato).yaml --template $(TEMPLATE) \
+		--include-in-header=templates/xelatex-es.tex \
+		--pdf-engine=xelatex --top-level-division=chapter --number-sections \
+		--highlight-style tango --listings \
+		-V include-before='\input{frontmatter-$(formato).tex}'
+	@echo "PDF generado en $@"
 
 # ===========================
 # Primeras Páginas y Datos Editoriales
@@ -272,18 +121,19 @@ list-todos:
 # ===========================
 # Utilidades
 # ===========================
-debug: $(COMBINED_MD)
-	@echo "🔍 Información de debugging:"
-	@wc -l $(COMBINED_MD)
-	@echo "📊 Diagrams: $(DIAGRAMS)"
+debug: libro-a4.md
+	@wc -l $<
+	@echo "Diagramas: $(DIAGRAMS)"
 
 clean:
-	rm -f $(COMBINED_MD) $(COMBINED_MD_A4) $(COMBINED_MD_B5)
-	rm -f pandoc.log
-	rm -rf $(OUTPUT_DIR)
-	rm -f $(PNG_DIAGRAMS)
-	@echo "🧹 Archivos temporales eliminados"
+	rm -f libro-completo.md libro-a4.md libro-b5.md pandoc.log
+	rm -f "$(A4)" "$(B5)"
+	rm -f build/ubuntu/$(BOOK_NAME).pdf build/ubuntu/$(BOOK_NAME)-b5.pdf
 
 structure:
 	@echo "📂 Estructura actual del proyecto:"
 	@find . -name "*.md" -o -name "*.yaml" -o -name "*.latex" -o -name "*.jpeg" -o -name "*.jpg" -o -name "*.png" -o -name "*.mmd" -o -name "*.html" | sort
+
+.PHONY: release-local
+release-local:
+	@bash scripts/release_local.sh

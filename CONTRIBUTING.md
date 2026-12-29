@@ -47,14 +47,12 @@ git remote -v
 ```
 
 #### Instalar dependencias locales
-```bash
-# Para compilar localmente (opcional pero recomendado)
-sudo apt-get install pandoc texlive-xetex texlive-latex-extra
-npm install -g @mermaid-js/mermaid-cli
 
-# Verificar que funciona
-make debug
-make all
+Consultá [la guía de compilación](LOCAL_DEPLOY.md) para Fedora, Ubuntu y Windows con WSL.
+
+```bash
+bash scripts/setup.sh
+make print-all
 ```
 
 ### 2. **Crear Branch de Trabajo**

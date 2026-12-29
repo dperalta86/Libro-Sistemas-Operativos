@@ -1,0 +1,19 @@
+% XeLaTeX usa la fuente matemática para las letras acentuadas en fórmulas.
+% Construirlas con los acentos matemáticos, sin alterar el texto normal.
+\newcommand{\bookmathaccent}[2]{%
+  \mathcode`#1="8000
+  \begingroup\lccode`\~=`#1\lowercase{\endgroup\def~}{#2}}
+\AtBeginDocument{%
+  \bookmathaccent{á}{\acute{a}}%
+  \bookmathaccent{é}{\acute{e}}%
+  \bookmathaccent{í}{\acute{\imath}}%
+  \bookmathaccent{ó}{\acute{o}}%
+  \bookmathaccent{ú}{\acute{u}}%
+  \bookmathaccent{ñ}{\tilde{n}}}
+
+% Source Code Pro no incluye ⟷. Usar la flecha matemática solo en listados.
+\makeatletter
+\lst@AddToHook{SelectCharTable}{%
+  \catcode"27F7=\active\relax
+  \lst@DefSaveDef{"27F7}\bookarrow{\ensuremath{\longleftrightarrow}}}
+\makeatother

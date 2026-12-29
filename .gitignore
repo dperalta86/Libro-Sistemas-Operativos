@@ -20,8 +20,7 @@ libro*.md
 pandoc.log
 node_modules
 
-# Make y Metadata (Modificaciones minimalistas en local)
-Makefile
+# Configuración local
 metadata.yaml
 
 # Dev files

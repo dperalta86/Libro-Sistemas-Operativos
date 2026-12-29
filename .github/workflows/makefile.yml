@@ -10,58 +10,20 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install system dependencies
+      - name: Generar A4 y B5 con el entorno de release-local
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            pandoc \
-            texlive-latex-base \
-            texlive-latex-extra \
-            texlive-xetex \
-            texlive-fonts-recommended \
-            texlive-fonts-extra \
-            texlive-lang-spanish \
-            lmodern \
-            fonts-dejavu \
-            fonts-liberation \
-            fonts-noto \
-            fonts-jetbrains-mono \
-            librsvg2-bin
-
-      - name: Install Mermaid CLI
-        run: |
-          sudo npm install -g @mermaid-js/mermaid-cli
-          # Verificar instalación
-          mmdc --version
-
-      - name: Verify pandoc and xelatex
-        run: |
-          pandoc --version
-          xelatex --version
-          
-      - name: List available fonts (debug)
-        run: |
-          fc-list | grep -i "dejavu\|liberation\|noto" | head -10
-
-      - name: Build PDF
-        run: |
-          # Ejecutar make con más verbosidad para debugging
-          make debug
-          make
-          make print-b5
-
-      - name: List generated files (debug)
-        run: |
-          ls -la build/
-          file build/*.pdf || echo "No PDF found"
+          bash scripts/release_local.sh --yes
+          test -s build/ubuntu/Introduccion_a_los_Sistemas_Operativos.pdf
+          test -s build/ubuntu/Introduccion_a_los_Sistemas_Operativos-b5.pdf
 
       - name: Upload Release
         uses: softprops/action-gh-release@v2
         with:
-          files: build/Introduccion_a_los_Sistemas_Operativos.pdf
+          fail_on_unmatched_files: true
+          files: build/ubuntu/Introduccion_a_los_Sistemas_Operativos.pdf
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

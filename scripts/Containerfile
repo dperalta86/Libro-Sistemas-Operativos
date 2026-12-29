@@ -1,0 +1,4 @@
+FROM docker.io/library/ubuntu:24.04
+WORKDIR /libro
+COPY setup.sh setup_ubuntu.sh scripts/
+RUN bash scripts/setup.sh --yes && rm -rf /var/lib/apt/lists/*

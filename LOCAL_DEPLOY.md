@@ -1,102 +1,51 @@
-# Compilacion local
+# Compilación local
 
-Guia rapida para generar el libro en local con los targets actuales del Makefile.
+Desde la raíz del repositorio, con Bash y GNU Make, ejecutá `make`. La primera vez se muestran los componentes faltantes y se pide confirmación antes de instalar. Si todavía no tenés Make, empezá con `bash scripts/setup.sh`.
 
-## 1) Clonar y entrar al proyecto
+## Entornos
 
-```bash
-git clone https://github.com/dperalta86/Libro-Sistemas-Operativos.git
-cd Libro-Sistemas-Operativos
-```
+- En **Fedora** se usa DNF con dependencias débiles desactivadas. Los nombres `tex(archivo.sty)` permiten que DNF elija el paquete que contiene cada archivo de la plantilla.
+- En **Ubuntu y Debian** se usa APT sin paquetes recomendados.
+- En **Windows** usá Ubuntu en WSL 2. Si hace falta, ejecutá `wsl --install -d Ubuntu` en PowerShell como administrador. Abrí Ubuntu, cloná el proyecto dentro de tu carpeta personal y ejecutá los comandos de esta guía allí. Git Bash y PowerShell nativos quedan fuera del flujo de compilación.
 
-## 2) Instalar dependencias
+Los gestores de paquetes usan `sudo` cuando corresponde. No ejecutes Make como administrador. Si ya tenés las dependencias, podés compilar sin permisos de instalación.
 
-### Ubuntu/Debian (minimo)
+## Dependencias
 
-```bash
-sudo apt update
-sudo apt install -y make pandoc texlive-xetex texlive-latex-recommended texlive-latex-extra
-```
+| Comando | Resultado |
+| --- | --- |
+| `make check-fonts` | Verifica la integridad de las ocho fuentes del repositorio. |
+| `make check-deps` | Diagnóstico sin cambios. Falla si falta algo. |
+| `make setup` o `make install-deps` | Pide confirmación si hay faltantes y vuelve a verificar al terminar. |
+| `bash scripts/setup.sh --yes` | Autoriza la instalación sin preguntas para CI. |
 
-### Diagramas Mermaid (recomendado)
+Sin terminal interactiva, la instalación requiere `--yes`. El workflow de tags `v*` usa Ubuntu 24.04 y verifica ambos PDF. El release conserva el A4 como única descarga del libro.
 
-```bash
-npm install -g @mermaid-js/mermaid-cli
-```
+## Exportaciones
 
-### Script de ayuda (opcional)
+| Comando | Uso | Archivo en `build/` |
+| --- | --- | --- |
+| `make`, `make pdf` o `make print-a4` | A4 digital e impresión | `Introduccion_a_los_Sistemas_Operativos.pdf` |
+| `make print` o `make print-b5` | B5 para imprenta | `Introduccion_a_los_Sistemas_Operativos-b5.pdf` |
+| `make print-all` | Ambos formatos | Los dos anteriores |
 
-```bash
-./scripts/setup_minimalista.sh
-```
+El A4 conserva la misma configuración para pantalla e impresión. `make clean` elimina los PDF y los archivos intermedios y conserva las fuentes y las imágenes del repositorio.
 
-En Fedora hay setup dedicado:
+## Fuentes y revisión antes del tag
 
-```bash
-make fedora
-```
+Todos los formatos usan [Source Sans 3](templates/fonts/) para texto y títulos y Source Code Pro para código. XeLaTeX lee los archivos OpenType del repositorio. No hace falta instalar fuentes de Adobe en el sistema. Las fórmulas conservan las fuentes matemáticas de TeX Live.
 
-## 3) Verificar entorno
+`make` comprueba las sumas SHA-256 antes de exportar. Si falla la comprobación, revisá los archivos en `templates/fonts/` y recuperá la versión correcta desde Git. Para una actualización tipográfica intencional, revisá la licencia, actualizá los OTF y ejecutá `sha256sum templates/fonts/*.otf > templates/fonts/SHA256SUMS`. Revisá ambos PDF antes de incorporar los cambios.
 
-```bash
-make install-deps
-```
+Para revisar la paginación antes de enviar a imprenta, ejecutá `make release-local` con Podman o Docker. Tras confirmar, se prepara una imagen local de Ubuntu 24.04 con el mismo Containerfile y el mismo script que usa GitHub Actions. Los dos PDF se guardan en `build/ubuntu/`. Esta opción no publica nada y no requiere instalar TeX en el anfitrión.
 
-## 4) Generar PDFs
+Para la prueba final, revisá los PDF de `build/ubuntu/` con el commit que vas a etiquetar. La versión de Pandoc y los paquetes de TeX Live pueden cambiar la paginación incluso con las mismas fuentes. La imagen local se reutiliza y los paquetes de Ubuntu pueden actualizarse entre compilaciones.
 
-### A4 digital
+## Diagramas
 
-```bash
-make all
-```
+La compilación usa los PNG versionados. Si modificaste un archivo Mermaid, ejecutá `make diagrams` y revisá los cambios en los PNG antes de incorporarlos al repositorio. Este paso opcional usa Node.js, npm y el navegador de Puppeteer. `make fix-mermaid` prepara la herramienta local con `npm ci` cuando falta. Si falla un render, se conservan los PNG anteriores.
 
-Salida:
-
-- build/Introduccion_a_los_Sistemas_Operativos-a4.pdf
-
-### B5 imprenta (recomendado)
-
-```bash
-make print
-```
-
-O explicito:
-
-```bash
-make print-b5
-```
-
-Salida:
-
-- build/Introduccion_a_los_Sistemas_Operativos-b5.pdf
-
-### A4 imprenta
-
-```bash
-make print-a4
-```
-
-Salida:
-
-- build/Introduccion_a_los_Sistemas_Operativos-a4-print.pdf
-
-### A5 compacto
-
-```bash
-make print-a5
-```
-
-Salida:
-
-- build/Introduccion_a_los_Sistemas_Operativos-a5.pdf
-
-### Todos los formatos
-
-```bash
-make print-all
-```
-
-## 5) Datos editoriales (ISBN, deposito legal, etc.)
+## Datos editoriales
 
 ```bash
 make check-datos
@@ -111,26 +60,4 @@ Sugerencia de flujo:
 3. Sincronizar a metadata con make sync-datos.
 4. Regenerar B5 con make print-b5.
 
-## 6) Utilidades
-
-```bash
-# Ver placeholders pendientes
-make list-todos
-
-# Abrir PDF con foco en primeras paginas (genera B5 si hace falta)
-make view-frontmatter
-
-# Limpiar archivos generados
-make clean
-```
-
-## 7) Resolucion de problemas rapida
-
-- Si fallan diagramas Mermaid, ejecutar:
-
-```bash
-make fix-mermaid
-```
-
-- Si falta Chromium para mermaid-cli, instalar chromium-browser o seguir las sugerencias que imprime make.
-- Si falta xelatex/pandoc, volver a correr install-deps y revisar salida.
+Para revisar los pendientes usá `make list-todos`. Para abrir el B5 usá `make view-frontmatter`.

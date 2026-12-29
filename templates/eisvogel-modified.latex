@@ -682,44 +682,16 @@ $endif$
 \item\relax\color{blockquote-text}\ignorespaces}{\unskip\unskip\endlist\end{customblockquote}}
 
 %
-% Source Sans Pro as the default font family
-% Source Code Pro for monospace text
-%
-% 'default' option sets the default
-% font family to Source Sans Pro, not \sfdefault.
-%
-\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
-  $if(fontfamily)$
-  $else$
-  \usepackage[default]{sourcesanspro}
-  \usepackage{sourcecodepro}
-  $endif$
-\else % if not pdftex
-  $if(mainfont)$
-  $else$
-  \usepackage[default]{sourcesanspro}
-  \usepackage{sourcecodepro}
-
-  % XeLaTeX specific adjustments for straight quotes: https://tex.stackexchange.com/a/354887
-  % This issue is already fixed (see https://github.com/silkeh/latex-sourcecodepro/pull/5) but the
-  % fix is still unreleased.
-  % TODO: Remove this workaround when the new version of sourcecodepro is released on CTAN.
-  \ifxetex
-    \makeatletter
-    \defaultfontfeatures[\ttfamily]
-      { Numbers   = \sourcecodepro@figurestyle,
-        Scale     = \SourceCodePro@scale,
-        Extension = .otf }
-    \setmonofont
-      [ UprightFont    = *-\sourcecodepro@regstyle,
-        ItalicFont     = *-\sourcecodepro@regstyle It,
-        BoldFont       = *-\sourcecodepro@boldstyle,
-        BoldItalicFont = *-\sourcecodepro@boldstyle It ]
-      {SourceCodePro}
-    \makeatother
-  \fi
-  $endif$
-\fi
+% Fuentes del libro. Las rutas relativas se resuelven desde la raíz del repo.
+\setsansfont{SourceSans3}[
+  Path=templates/fonts/, Extension=.otf, Scale=1, Ligatures=TeX,
+  UprightFont=*-Regular, ItalicFont=*-RegularIt,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+\renewcommand{\familydefault}{\sfdefault}
+\setmonofont{SourceCodePro}[
+  Path=templates/fonts/, Extension=.otf, Scale=1,
+  UprightFont=*-Regular, ItalicFont=*-RegularIt,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
 
 %
 % heading color

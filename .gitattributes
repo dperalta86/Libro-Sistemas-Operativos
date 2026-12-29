@@ -1,0 +1,4 @@
+Makefile text eol=lf
+*.sh text eol=lf
+*.otf binary
+templates/fonts/SHA256SUMS text eol=lf

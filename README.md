@@ -66,7 +66,7 @@ combine teoría rigurosa, código funcional y preparación concreta para evaluac
 ## Compilación local
 
 ```bash
-# Ubuntu/Debian — versión digital (A4)
+# Fedora, Ubuntu o WSL con Ubuntu — A4 digital e impresión
 make all
 
 # Versión de imprenta recomendada (B5)
@@ -78,9 +78,8 @@ make print-all
 
 PDFs generados en `build/`:
 
-- `build/Introduccion_a_los_Sistemas_Operativos-a4.pdf`
+- `build/Introduccion_a_los_Sistemas_Operativos.pdf`
 - `build/Introduccion_a_los_Sistemas_Operativos-b5.pdf`
-- `build/Introduccion_a_los_Sistemas_Operativos-a5.pdf`
 
 Para instalación, dependencias y flujo completo: [LOCAL_DEPLOY.md](LOCAL_DEPLOY.md)
 
