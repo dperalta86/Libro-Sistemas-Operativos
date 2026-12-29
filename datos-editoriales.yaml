@@ -78,7 +78,7 @@ marca_registrada: "'Introducción a los Sistemas Operativos' es marca registrada
 # ============================================================
 
 fecha_ultima_actualizacion: "4 de mayo de 2026"
-version_pdf: "1.0-B5"  # Para tracking de versiones
+version_pdf: "2.0-B5"  # Para tracking de versiones
 github_repo: "https://github.com/dperalta86/Libro-Sistemas-Operativos"
 
 # ============================================================
