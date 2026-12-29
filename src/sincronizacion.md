@@ -76,13 +76,13 @@ El problema surge porque la operación $ventas\_totales += valor$ no es atómica
 
 Si dos threads ejecutan estas operaciones intercaladamente, el resultado final puede ser incorrecto, perdiendo una o ambas actualizaciones.  
 \end{theory}
-Los resultados posibles varían desde el correcto ($ventas\_totales = 300$) hasta completamente incorrectos donde se pierde la venta de uno u otro cajero ($ventas\_totales = 100 o 200$). Esta impredecibilidad es lo que hace a las race conditions tan peligrosas y difíciles de depurar: el bug puede no manifestarse en pruebas, apareciendo solo bajo condiciones específicas de carga en producción.
+Los resultados posibles varían desde el correcto ($ventas\_totales = 300$) hasta completamente incorrectos donde se pierde la venta de uno u otro cajero ($ventas\_totales = 100$ o $200$). Esta impredecibilidad es lo que hace a las race conditions tan peligrosas y difíciles de depurar: el bug puede no manifestarse en pruebas, apareciendo solo bajo condiciones específicas de carga en producción.
 
 ## Sección Crítica y Condiciones de Bernstein
 
 ### Sección Crítica
 
-Cada programa concurrente tiene porciones de código donde accede a recursos compartidos. Estas porciones se denominan secciones críticas, y deben ejecutarse de manera atómica, es decir, sin interrupciones que permitan que otro proceso acceda simultáneamente al mismo recurso.  
+Cada programa concurrente tiene porciones de código donde accede a recursos compartidos. Estas porciones se denominan secciones críticas, y deben ejecutarse de manera atómica, es decir, sin que otro proceso pueda acceder al mismo recurso mientras tanto. Esto no significa que no puedan ser interrumpidas: un proceso puede ser expropiado dentro de su sección crítica, pero los demás deben esperar para entrar a la suya.  
 
 La estructura general de un programa con sección crítica sigue un patrón bien definido:
 ```c
@@ -111,13 +111,13 @@ Antes de aplicar mecanismos de sincronización, es útil determinar si dos proce
 Para que dos procesos P₁ y P₂ puedan ejecutarse concurrentemente de manera segura, deben cumplirse tres condiciones simultáneamente:
 Sean R₁ y R₂ los conjuntos de variables que leen los procesos respectivamente, y W₁ y W₂ los conjuntos de variables que escriben. Entonces:
 $$
-R₁ ∩ W₂ = ∅ (P₁ no lee lo que P₂ escribe)
+R₁ ∩ W₂ = ∅ \quad \text{(P₁ no lee lo que P₂ escribe)}
 $$
 $$
-W₁ ∩ R₂ = ∅ (P₁ no escribe lo que P₂ lee)
+W₁ ∩ R₂ = ∅ \quad \text{(P₁ no escribe lo que P₂ lee)}
 $$
 $$
-W₁ ∩ W₂ = ∅ (P₁ y P₂ no escriben las mismas variables)
+W₁ ∩ W₂ = ∅ \quad \text{(P₁ y P₂ no escriben las mismas variables)}
 $$
 \end{theory}
 
@@ -131,7 +131,7 @@ y = x + 10;
 x = y * 2;
 ```
 
-En este caso, hay violaciones claras: $W₁ ∩ R₂ = {y}$ porque el Proceso 1 escribe y que el Proceso 2 lee, y $R₁ ∩ W₂ = {x}$ porque el Proceso 1 lee x que el Proceso 2 escribe. Por tanto, estos procesos no pueden ejecutarse concurrentemente sin sincronización, ya que el resultado dependerá del orden de ejecución.
+En este caso, hay violaciones claras: $W₁ ∩ R₂ = \{y\}$ porque el Proceso 1 escribe la variable y que el Proceso 2 lee, y $R₁ ∩ W₂ = \{x\}$ porque el Proceso 1 lee x que el Proceso 2 escribe. Por tanto, estos procesos no pueden ejecutarse concurrentemente sin sincronización, ya que el resultado dependerá del orden de ejecución.
 
 ## Soluciones a Nivel Software
 
@@ -191,14 +191,19 @@ Esta solución introduce un nuevo problema: livelock. Ambos procesos pueden entr
 
 ### Solución de Peterson (1981)
 
-Gary Peterson finalmente resolvió el problema en 1981 con una solución elegante que combina ideas de los intentos anteriores. La solución de Peterson es la *primera solución correcta* puramente de software para dos procesos:
+La primera solución correcta puramente de software para dos procesos fue el algoritmo de Dekker, de la década de 1960. En 1981, Gary Peterson publicó una solución mucho más simple y elegante, que combina ideas de los intentos anteriores:
 
 ```c
-bool flag[2] = {false, false};
-int turn = 0;
+#include <stdatomic.h>
+#include <stdbool.h>
+
+// Variables atómicas: impiden que el compilador y el CPU reordenen los accesos
+atomic_bool flag[2];  // Inician en false
+atomic_int turn;
 
 // Proceso i (donde j = 1-i)
 void peterson_enter(int i) {
+    int j = 1 - i;
     flag[i] = true;      // Mostrar interés
     turn = j;            // Ceder el turno al otro
     while (flag[j] && turn == j);  // Esperar si el otro está interesado y tiene turno
@@ -208,18 +213,21 @@ void peterson_exit(int i) {
     flag[i] = false;     // No tengo más interés
 }
 
+void seccion_critica(int i);
+void seccion_no_critica(int i);
+
 // Uso completo
-void proceso_i() {
+void proceso(int i) {
     while (true) {
         peterson_enter(i);
         
         // SECCIÓN CRÍTICA
-        seccion_critica();
+        seccion_critica(i);
         
         peterson_exit(i);
         
         // Sección no crítica
-        seccion_no_critica();
+        seccion_no_critica(i);
     }
 }
 ```
@@ -228,16 +236,18 @@ La brillantez de Peterson está en cómo combina el flag de intención con la ce
 
 \begin{theory}
 La corrección de Peterson se puede demostrar formalmente:
-Exclusión Mutua: Si ambos procesos están en el while, uno debe tener turn = i y el otro turn = j. Como turn es una variable única compartida, esto es imposible. Por tanto, al menos uno saldrá del while.\\
-Progreso: Si un proceso no está interesado (flag[j] = false), el otro puede entrar inmediatamente sin importar el valor de turn.\\
-Espera Acotada: El proceso que ejecutó turn = j más recientemente cederá el turno, garantizando que el otro proceso pueda entrar después de a lo sumo una espera.
+Exclusión Mutua: Supongamos que ambos están en la sección crítica, con las dos flags en true. El que escribió turn en último lugar le cedió el turno al otro y vio la flag del otro en true, así que no pudo salir del while. Contradicción.\\
+Progreso: Si un proceso no está interesado (flag[j] = false), el otro puede entrar inmediatamente. Si ambos están interesados, turn tiene un único valor, por lo que uno de los dos entra.\\
+Espera Acotada: Si el que sale quiere volver a entrar, al ejecutar turn = j le cede el paso al que esperaba, que entra después de a lo sumo una pasada del otro.
 \end{theory}
-Sin embargo, la solución de Peterson tiene limitaciones importantes. Funciona solo para dos procesos, requiere busy waiting que desperdicia ciclos de CPU, y asume orden secuencial de memoria. En procesadores modernos con reordenamiento de instrucciones y cachés múltiples, puede fallar sin barreras de memoria explícitas.
+Sin embargo, la solución de Peterson tiene limitaciones importantes. Funciona solo para dos procesos, requiere busy waiting que desperdicia ciclos de CPU, y asume orden secuencial de memoria. En procesadores modernos, que reordenan accesos a memoria, falla con variables comunes: por eso el código usa tipos atómicos de C11. Con un simple `bool` e `int`, el compilador además puede convertir la espera en un ciclo infinito.
 
 ## Soluciones a Nivel Hardware
 Las limitaciones de las soluciones puramente de software llevaron al desarrollo de primitivas atómicas implementadas directamente en hardware. Estas instrucciones ejecutan múltiples operaciones como una unidad indivisible, proporcionando los bloques fundamentales para construir mecanismos de sincronización más eficientes.
 
 ### Primitivos Atómicos
+
+Las funciones en C de esta sección son **modelos** de lo que hace cada instrucción: compiladas tal cual **no** son atómicas.
 
 Una operación atómica es aquella que se ejecuta completamente sin posibilidad de interrupción. Desde la perspectiva de otros procesos, la operación ocurre instantáneamente.
 
@@ -324,12 +334,48 @@ void ticket_release(ticket_lock_t* lock) {
 ```
 Este primitivo permite implementar ticket locks, que garantizan espera acotada similar a un sistema de turnos en un banco. Cada proceso que llega obtiene un número de ticket con fetch-and-add, luego espera hasta que su número sea el turno actual. Esto garantiza fairness: los procesos entran en el orden que llegaron.
 
+#### Estos primitivos en C real
+
+C11 ofrece operaciones atómicas en `<stdatomic.h>`. Este es el spin lock con test-and-set y el ticket lock, listos para usar:
+
+```c
+#include <stdatomic.h>
+
+// Spin lock con test-and-set
+atomic_flag spin = ATOMIC_FLAG_INIT;
+
+void spin_acquire(void) {
+    while (atomic_flag_test_and_set(&spin));
+}
+
+void spin_release(void) {
+    atomic_flag_clear(&spin);
+}
+
+// Ticket lock con fetch-and-add
+typedef struct {
+    atomic_uint ticket;
+    atomic_uint turn;
+} atomic_ticket_lock_t;
+
+void atomic_ticket_acquire(atomic_ticket_lock_t* lock) {
+    unsigned my_ticket = atomic_fetch_add(&lock->ticket, 1);
+    while (atomic_load(&lock->turn) != my_ticket);
+}
+
+void atomic_ticket_release(atomic_ticket_lock_t* lock) {
+    atomic_fetch_add(&lock->turn, 1);
+}
+```
+
+Para compare-and-swap existe `atomic_compare_exchange_strong()`.
+
 ## Soluciones del Sistema Operativo: Semáforos
 Los primitivos de hardware resolvieron el problema de la atomicidad, pero dejaron el problema del busy waiting. Los sistemas operativos necesitaban un mecanismo de más alto nivel que bloqueara procesos eficientemente en lugar de desperdiciar CPU. *Edsger Dijkstra* inventó los semáforos en 1965, revolucionando la sincronización en sistemas operativos.
 
 ### Definición y Operaciones
 
-Un semáforo es esencialmente un contador entero no negativo con dos operaciones atómicas. A diferencia de los spin locks, un semáforo puede bloquear un proceso, poniéndolo a dormir hasta que el recurso esté disponible.
+Un semáforo es esencialmente un contador entero con dos operaciones atómicas. A diferencia de los spin locks, un semáforo puede bloquear un proceso, poniéndolo a dormir hasta que el recurso esté disponible.
 
 ```c
 typedef struct {
@@ -337,6 +383,7 @@ typedef struct {
     queue_t waiting_queue;
 } semaphore_t;
 
+// Cada operación se ejecuta completa de forma atómica
 // P() o wait() - Decrementar y posiblemente bloquear
 void sem_wait(semaphore_t* sem) {
     sem->value--;
@@ -377,7 +424,7 @@ Los semáforos vienen en dos variedades principales, cada una optimizada para ca
 
 #### Semáforo Binario (Mutex)
 
-Un semáforo binario, también llamado mutex (mutual exclusion), solo puede tener valores 0 o 1. Se usa principalmente para proteger secciones críticas:
+Un semáforo binario solo puede tener valores 0 o 1. Se usa principalmente para proteger secciones críticas, por lo que suele llamárselo mutex (*mutual exclusion*). Sin embargo, no son lo mismo: un mutex tiene dueño (solo puede liberarlo el hilo que lo tomó), mientras que un semáforo puede ser señalizado por cualquiera.
 
 ```c
 semaphore_t mutex;
@@ -510,7 +557,7 @@ Ahora que entendemos los semáforos, apliquémoslos a un problema realista. Vamo
 
 ### Planteamiento del Problema
 
-Una cochera tienev**20 espacios** para autos, **1 entrada** (con barrera), **2 salidas** (con barreras) y un **Sistema de control** que debe llevar cuenta de espacios ocupados.
+Una cochera tiene **20 espacios** para autos, **1 entrada** (con barrera), **2 salidas** (con barreras) y un **Sistema de control** que debe llevar cuenta de espacios ocupados.
 
 *Requerimientos:*
 1. No permitir entrada si cochera está llena
@@ -522,11 +569,15 @@ Una cochera tienev**20 espacios** para autos, **1 entrada** (con barrera), **2 s
 
 ```c
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
 #include <semaphore.h>
 #include <pthread.h>
 
 #define CAPACIDAD_COCHERA 20
-#define NUM_AUTOS 100
+#define NUM_AUTOS 50
 
 typedef struct {
     // Semáforo contador para espacios disponibles
@@ -570,6 +621,9 @@ void inicializar_cochera() {
     printf("Cochera inicializada: %d espacios disponibles\n", CAPACIDAD_COCHERA);
 }
 
+void salir(int auto_id);
+
+// Cada hilo representa un auto: entra, estaciona y sale
 void* auto_entrando(void* arg) {
     int auto_id = *(int*)arg;
     free(arg);  // Liberar el argumento dinámico
@@ -588,7 +642,7 @@ void* auto_entrando(void* arg) {
     printf("Auto %d entrando a cochera\n", auto_id);
     
     // Simular tiempo de entrada (abrir barrera, validar ticket, etc.)
-    sleep(1);
+    usleep(200000);
     
     // Actualizar contador global de manera thread-safe
     sem_wait(&cochera.mutex_contador);
@@ -604,16 +658,14 @@ void* auto_entrando(void* arg) {
     printf("Auto %d estacionado exitosamente\n", auto_id);
     
     // Simular tiempo estacionado
-    sleep(2 + (rand() % 5));  // 2-6 segundos estacionado
+    sleep(5 + (rand() % 5));  // 5-9 segundos estacionado
     
-    // Ahora el auto quiere salir
+    // Solo un auto que entró puede salir
+    salir(auto_id);
     return NULL;
 }
 
-void* auto_saliendo(void* arg) {
-    int auto_id = *(int*)arg;
-    free(arg);  // Liberar el argumento dinámico
-    
+void salir(int auto_id) {
     printf("Auto %d quiere salir\n", auto_id);
     
     // Elegir salida aleatoriamente (load balancing simple)
@@ -628,7 +680,7 @@ void* auto_saliendo(void* arg) {
     printf("Auto %d saliendo por salida %d\n", auto_id, salida);
     
     // Simular tiempo de salida (validar pago, abrir barrera, etc.)
-    sleep(1);
+    usleep(200000);
     
     // Actualizar contador global
     sem_wait(&cochera.mutex_contador);
@@ -645,8 +697,6 @@ void* auto_saliendo(void* arg) {
     sem_post(&cochera.espacios_disponibles);
     
     printf("Auto %d salió exitosamente por salida %d\n", auto_id, salida);
-    
-    return NULL;
 }
 
 void mostrar_estadisticas() {
@@ -662,8 +712,7 @@ void mostrar_estadisticas() {
 }
 
 int main() {
-    pthread_t hilos_entrada[NUM_AUTOS];
-    pthread_t hilos_salida[NUM_AUTOS];
+    pthread_t hilos_autos[NUM_AUTOS];
     
     // Inicializar sistema
     inicializar_cochera();
@@ -671,13 +720,13 @@ int main() {
     
     printf("Iniciando simulación: %d autos intentarán usar la cochera\n\n", NUM_AUTOS);
     
-    // Crear hilos de entrada (con argumentos dinámicos)
+    // Crear un hilo por auto (con argumentos dinámicos)
     for (int i = 0; i < NUM_AUTOS; i++) {
         int* arg = malloc(sizeof(int));
         *arg = i + 1;
-        int rc = pthread_create(&hilos_entrada[i], NULL, auto_entrando, arg);
+        int rc = pthread_create(&hilos_autos[i], NULL, auto_entrando, arg);
         if (rc != 0) {
-            fprintf(stderr, "Error creando hilo de entrada: %s\n", strerror(rc));
+            fprintf(stderr, "Error creando hilo: %s\n", strerror(rc));
             exit(1);
         }
         
@@ -685,34 +734,15 @@ int main() {
         usleep(50000 + (rand() % 100000));  // 50-150ms entre llegadas
     }
     
-    // Crear hilos de salida con delay
-    sleep(3);  // NOTA: En producción se usaría una barrera, esto es didáctico
-    
-    for (int i = 0; i < NUM_AUTOS; i++) {
-        int* arg = malloc(sizeof(int));
-        *arg = i + 1;
-        int rc = pthread_create(&hilos_salida[i], NULL, auto_saliendo, arg);
-        if (rc != 0) {
-            fprintf(stderr, "Error creando hilo de salida: %s\n", strerror(rc));
-            exit(1);
-        }
-        usleep(100000 + (rand() % 200000));  // 100-300ms entre salidas
-    }
-    
     // Mostrar estadísticas periódicamente
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 5; i++) {
         sleep(2);
         mostrar_estadisticas();
     }
     
-    // Esperar que todos los hilos de entrada terminen
+    // Esperar que todos los autos terminen
     for (int i = 0; i < NUM_AUTOS; i++) {
-        pthread_join(hilos_entrada[i], NULL);
-    }
-    
-    // Esperar que todos los hilos de salida terminen
-    for (int i = 0; i < NUM_AUTOS; i++) {
-        pthread_join(hilos_salida[i], NULL);
+        pthread_join(hilos_autos[i], NULL);
     }
     
     printf("\nSimulación terminada\n");
@@ -732,7 +762,7 @@ La solución usa cinco semáforos coordinados. `espacios_disponibles` es un sem�
 
 La función `auto_entrando()` sigue un protocolo cuidadoso. Primero espera un espacio disponible (wait espacios_disponibles), lo que garantiza que solo entre si hay lugar. Luego obtiene acceso exclusivo a la entrada (wait mutex_entrada), simula el proceso de entrada, actualiza el contador de manera thread-safe, y libera la entrada (post mutex_entrada) para el siguiente auto. Notar que el auto retiene su espacio reservado (no hace post en espacios_disponibles) porque está ocupando ese espacio.  
 
-La función `auto_saliendo()` implementa load balancing simple eligiendo aleatoriamente entre las dos salidas. Obtiene acceso exclusivo a la salida elegida (wait mutex_salida), procesa la salida, actualiza el contador, libera la salida (post mutex_salida), y crucialmente, señala que hay un espacio más disponible (post espacios_disponibles). Este último post es fundamental: permite que autos esperando en la entrada puedan proceder.
+La función `salir()`, que cada auto ejecuta después de estacionar (así nunca sale un auto que no entró), implementa load balancing simple eligiendo aleatoriamente entre las dos salidas. Obtiene acceso exclusivo a la salida elegida (wait mutex_salida), procesa la salida, actualiza el contador, libera la salida (post mutex_salida), y crucialmente, señala que hay un espacio más disponible (post espacios_disponibles). Este último post es fundamental: permite que autos esperando en la entrada puedan proceder.
 \begin{infobox}
 El orden de las operaciones en \texttt{auto\_entrando()} previene deadlock. Si esperáramos el mutex\_entrada antes de verificar espacios\_disponibles, un auto podría obtener acceso a la entrada pero luego bloquearse esperando espacio, manteniendo el mutex y bloqueando todos los demás autos indefinidamente.
 \end{infobox}
@@ -745,6 +775,13 @@ A medida que los sistemas se vuelven más complejos, a menudo necesitamos múlti
 Consideremos un servidor web con un pool de 10 threads worker, donde cada request necesita exactamente un worker. Sin embargo, algunos requests requieren workers especializados: algunos workers son expertos en consultas de base de datos, otros en procesamiento de imágenes, otros en llamadas API. Necesitamos un mecanismo para asignar el worker correcto a cada tipo de request.
 
 ```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <pthread.h>
+#include <semaphore.h>
+#include <unistd.h>
+
 #define NUM_WORKERS 10
 #define NUM_REQUESTS 50
 
@@ -757,7 +794,7 @@ typedef enum {
 
 typedef struct {
     sem_t workers[4];          // Array de semáforos por tipo
-    pthread_mutex_t worker_mutex[NUM_WORKERS];  // Mutex individual por worker
+    pthread_mutex_t pool_mutex; // Protege worker_busy
     worker_type_t worker_types[NUM_WORKERS];    // Tipo de cada worker
     bool worker_busy[NUM_WORKERS];              // Estado de cada worker
 } server_pool_t;
@@ -772,11 +809,12 @@ void inicializar_server() {
         sem_init(&server.workers[tipo], 0, workers_por_tipo[tipo]);
     }
     
+    pthread_mutex_init(&server.pool_mutex, NULL);
+    
     // Inicializar workers individuales
     int worker_idx = 0;
     for (int tipo = 0; tipo < 4; tipo++) {
         for (int i = 0; i < workers_por_tipo[tipo]; i++) {
-            pthread_mutex_init(&server.worker_mutex[worker_idx], NULL);
             server.worker_types[worker_idx] = tipo;
             server.worker_busy[worker_idx] = false;
             worker_idx++;
@@ -788,30 +826,28 @@ int obtener_worker(worker_type_t tipo_requerido) {
     // 1. Esperar worker del tipo requerido
     sem_wait(&server.workers[tipo_requerido]);
     
-    // 2. Encontrar worker específico de ese tipo
+    // 2. Encontrar y reservar un worker libre de ese tipo
+    pthread_mutex_lock(&server.pool_mutex);
     for (int i = 0; i < NUM_WORKERS; i++) {
-        if (server.worker_types[i] == tipo_requerido) {
-            if (pthread_mutex_trylock(&server.worker_mutex[i]) == 0) {
-                if (!server.worker_busy[i]) {
-                    server.worker_busy[i] = true;
-                    return i;  // Worker encontrado y reservado
-                }
-                pthread_mutex_unlock(&server.worker_mutex[i]);
-            }
+        if (server.worker_types[i] == tipo_requerido && !server.worker_busy[i]) {
+            server.worker_busy[i] = true;
+            pthread_mutex_unlock(&server.pool_mutex);
+            return i;  // Worker encontrado y reservado
         }
     }
+    pthread_mutex_unlock(&server.pool_mutex);
     
     // No debería llegar aquí si los semáforos están bien sincronizados
     return -1;
 }
 
 void liberar_worker(int worker_id) {
-    pthread_mutex_lock(&server.worker_mutex[worker_id]);
+    pthread_mutex_lock(&server.pool_mutex);
     
     server.worker_busy[worker_id] = false;
     worker_type_t tipo = server.worker_types[worker_id];
     
-    pthread_mutex_unlock(&server.worker_mutex[worker_id]);
+    pthread_mutex_unlock(&server.pool_mutex);
     
     // Señalar que hay un worker más de este tipo disponible
     sem_post(&server.workers[tipo]);
@@ -843,9 +879,24 @@ void* procesar_request(void* arg) {
     
     return NULL;
 }
+
+int main() {
+    pthread_t requests[NUM_REQUESTS];
+    int ids[NUM_REQUESTS];
+    
+    inicializar_server();
+    for (int i = 0; i < NUM_REQUESTS; i++) {
+        ids[i] = i + 1;
+        pthread_create(&requests[i], NULL, procesar_request, &ids[i]);
+    }
+    for (int i = 0; i < NUM_REQUESTS; i++) {
+        pthread_join(requests[i], NULL);
+    }
+    return 0;
+}
 ```
 En esta implementación, usamos un array de semáforos workers[4] donde cada elemento representa un tipo diferente de worker. Los semáforos se inicializan según la distribución: 4 workers generales, 3 especializados en bases de datos, 2 en procesamiento de imágenes, y 1 en APIs.  
-Cuando llega un request, primero ejecuta wait en el semáforo correspondiente al tipo de worker que necesita. Esto garantiza que solo procederá si hay un worker de ese tipo disponible. Luego busca el worker específico dentro de ese tipo, usa mutex individuales por worker para evitar race conditions en la asignación, y marca el worker como ocupado.  
+Cuando llega un request, primero ejecuta wait en el semáforo correspondiente al tipo de worker que necesita. Esto garantiza que solo procederá si hay un worker de ese tipo disponible. Luego busca el worker específico dentro de ese tipo, usa un mutex para evitar race conditions en la asignación, y marca el worker como ocupado.  
 Este patrón permite balanceo de carga automático: requests de diferentes tipos no compiten entre sí por workers, pero requests del mismo tipo se encolan apropiadamente. Si todos los workers de base de datos están ocupados, nuevos requests de DB se bloquean sin afectar requests de procesamiento de imágenes que puedan usar sus workers especializados.
 
 ### Problema Clásico: Productor-Consumidor
@@ -975,7 +1026,9 @@ void mostrar_estado_buffer() {
     // Mostrar contenido actual
     printf("   Buffer: [");
     for (int i = 0; i < BUFFER_SIZE; i++) {
-        if (i >= shared_buffer.out && i < shared_buffer.in) {
+        // Posición ocupada: está entre out y out + cantidad (circular)
+        int ocupados = shared_buffer.items_produced - shared_buffer.items_consumed;
+        if ((i - shared_buffer.out + BUFFER_SIZE) % BUFFER_SIZE < ocupados) {
             printf("%d", shared_buffer.buffer[i]);
         } else {
             printf("_");
@@ -1022,8 +1075,8 @@ int main() {
     return 0;
 }
 ```
-Notar como en esta solución tres semáforos trabajan juntos para garantizar corrección. El semáforo `empty` (inicializado en BUFFER_SIZE) cuenta espacios vacíos disponibles, `full` (inicializado en 0) cuenta elementos listos para consumir, y `mutex` (inicializado en 1) protege el acceso concurrente al buffer.  
-El productor sigue un protocolo de cuatro pasos. Primero, espera un espacio vacío (wait empty), bloqueándose si el buffer está lleno. Segundo, obtiene exclusión mutua (lock mutex) para acceder al buffer de manera segura. Tercero, inserta el elemento en el buffer circular, actualiza el índice `in` con aritmética módulo para wrap-around, e incrementa las estadísticas. Cuarto, libera el mutex (unlock mutex) y señala un elemento disponible (post full) para despertar consumidores en espera.  
+Notar cómo en esta solución dos semáforos y un mutex trabajan juntos para garantizar corrección. El semáforo `empty` (inicializado en BUFFER_SIZE) cuenta espacios vacíos disponibles, `full` (inicializado en 0) cuenta elementos listos para consumir, y `mutex` (un `pthread_mutex_t`) protege el acceso concurrente al buffer.  
+El productor sigue un protocolo de cuatro etapas. Primero, espera un espacio vacío (wait empty), bloqueándose si el buffer está lleno. Segundo, obtiene exclusión mutua (lock mutex) para acceder al buffer de manera segura. Tercero, inserta el elemento en el buffer circular, actualiza el índice `in` con aritmética módulo para wrap-around, e incrementa las estadísticas. Cuarto, libera el mutex (unlock mutex) y señala un elemento disponible (post full) para despertar consumidores en espera.  
 El consumidor ejecuta el protocolo inverso: espera un elemento (wait full), obtiene el mutex, extrae el elemento actualizando el índice out, libera el mutex, y señala un espacio vacío (post empty). Este último paso es crucial: permite que productores bloqueados puedan continuar agregando elementos.
 \begin{warning}
 El orden de las operaciones de semáforos es crítico para evitar deadlock. El productor debe verificar empty antes de obtener el mutex. Si obtuviera el mutex primero, podría bloquearse esperando espacio mientras sostiene el mutex, impidiendo que el consumidor libere espacio. Similarmente, el consumidor debe verificar full antes del mutex.
@@ -1045,7 +1098,8 @@ typedef struct {
     int shared_data;
     
     // Control de acceso
-    pthread_mutex_t mutex;       // Proteger reader_count
+    pthread_mutex_t mutex;       // Proteger reader_count y total_reads
+    pthread_mutex_t stats_mutex; // Proteger lo que modifica el escritor
     sem_t write_lock;           // Escritores exclusivos
     
     // Estadísticas
@@ -1064,6 +1118,7 @@ void init_resource() {
     resource.total_writes = 0;
     
     pthread_mutex_init(&resource.mutex, NULL);
+    pthread_mutex_init(&resource.stats_mutex, NULL);
     sem_init(&resource.write_lock, 0, 1);  // Un escritor a la vez
     
     printf("Recurso compartido inicializado\n");
@@ -1079,6 +1134,7 @@ void* lector(void* arg) {
         pthread_mutex_lock(&resource.mutex);
         
         resource.reader_count++;
+        resource.total_reads++;  // Dentro del mutex: hay varios lectores
         
         // El primer lector bloquea escritores
         if (resource.reader_count == 1) {
@@ -1091,7 +1147,6 @@ void* lector(void* arg) {
         // SECCIÓN CRÍTICA - LECTURA
         printf("Lector %d leyendo: valor = %d\n", 
                reader_id, resource.shared_data);
-        resource.total_reads++;
         
         // Simular tiempo de lectura
         usleep(100000 + (rand() % 200000));  // 100-300ms
@@ -1134,8 +1189,10 @@ void* escritor(void* arg) {
         printf("Escritor %d escribiendo: %d → %d\n", 
                writer_id, resource.shared_data, new_value);
         
+        pthread_mutex_lock(&resource.stats_mutex);
         resource.shared_data = new_value;
         resource.total_writes++;
+        pthread_mutex_unlock(&resource.stats_mutex);
         
         // Simular tiempo de escritura
         usleep(300000 + (rand() % 400000));  // 300-700ms
@@ -1156,12 +1213,15 @@ void* escritor(void* arg) {
 void mostrar_estadisticas() {
     pthread_mutex_lock(&resource.mutex);
     
+    pthread_mutex_lock(&resource.stats_mutex);
+    
     printf("\nESTADÍSTICAS:\n");
     printf("   Valor actual: %d\n", resource.shared_data);
     printf("   Lectores activos: %d\n", resource.reader_count);
     printf("   Total lecturas: %d\n", resource.total_reads);
     printf("   Total escrituras: %d\n", resource.total_writes);
     
+    pthread_mutex_unlock(&resource.stats_mutex);
     pthread_mutex_unlock(&resource.mutex);
 }
 
@@ -1211,13 +1271,14 @@ int main() {
     
     // Cleanup
     pthread_mutex_destroy(&resource.mutex);
+    pthread_mutex_destroy(&resource.stats_mutex);
     sem_destroy(&resource.write_lock);
     
     return 0;
 }
 ```
 
-La solución permite múltiples lectores simultáneos (ya que leer no modifica datos), pero garantiza que escritores tengan acceso exclusivo. El `write_lock` semáforo controla el acceso exclusivo: un escritor esperando en este semáforo bloquea tanto a otros escritores como eventualmente a nuevos lectores.  
+La solución permite múltiples lectores simultáneos (ya que leer no modifica datos), pero garantiza que escritores tengan acceso exclusivo. El `write_lock` semáforo controla el acceso exclusivo: mientras alguien lo tiene tomado, esperan tanto los demás escritores como los lectores. En cambio, un escritor que solo está esperando no frena a los lectores nuevos.  
 
 El protocolo de lectores es sofisticado. Cuando un lector quiere entrar, obtiene el mutex que protege `reader_count`, incrementa el contador, y si es el primer lector (count == 1), ejecuta wait en `write_lock` para bloquear escritores. Libera el mutex rápidamente para permitir que otros lectores entren concurrentemente. Múltiples lectores pueden estar leyendo simultáneamente porque solo el primero esperó el `write_lock`.  
 
@@ -1233,7 +1294,7 @@ Hemos recorrido un largo camino desde las race conditions hasta soluciones sofis
 
 Los puntos clave que debemos recordar son que las race conditions son la causa raíz de la mayoría de los bugs en programas concurrentes, difíciles de reproducir y depurar porque dependen del timing. La sección crítica debe protegerse con primitivas de sincronización apropiadas, eligiendo la herramienta correcta para cada problema. Los semáforos emergieron como la herramienta más versátil, permitiendo exclusión mutua, limitación de recursos, y sincronización de eventos con un único mecanismo. Finalmente, el overhead de sincronización debe balancearse cuidadosamente con las necesidades de concurrencia: demasiada sincronización serializa el programa innecesariamente, muy poca causa race conditions.  
 
-La sincronización conecta con prácticamente todos los temas del sistema operativo. El scheduling interactúa con sincronización cuando procesos bloqueados en semáforos van a colas de espera, cambiando su estado de running a blocked. El deadlock puede prevenirse con diseño cuidadoso del orden de adquisición de recursos, tema que exploraremos en profundidad en el próximo capítulo. Memory management requiere sincronización para mantener coherencia de caché cuando múltiples cores acceden a memoria compartida. Los sistemas de archivos usan sincronización para controlar acceso concurrente a archivos y directorios. Finalmente, las redes requieren sincronización tanto a nivel local (acceso a sockets) como en sistemas distribuidos donde procesos en diferentes máquinas deben coordinarse.  
+La sincronización conecta con prácticamente todos los temas del sistema operativo. El scheduling interactúa con sincronización cuando procesos bloqueados en semáforos van a colas de espera, cambiando su estado de running a blocked. El deadlock puede prevenirse con diseño cuidadoso del orden de adquisición de recursos, tema que exploraremos en profundidad en el próximo capítulo. La gestión de memoria requiere sincronización para que varios cores no modifiquen a la vez estructuras como las tablas de páginas o las listas de marcos libres. Los sistemas de archivos usan sincronización para controlar acceso concurrente a archivos y directorios. Finalmente, las redes requieren sincronización tanto a nivel local (acceso a sockets) como en sistemas distribuidos donde procesos en diferentes máquinas deben coordinarse.  
 
 Con este fundamento sólido en sincronización, estamos preparados para enfrentar el próximo gran desafío: detectar, prevenir y recuperarnos de deadlocks, donde la sincronización mal aplicada puede llevar al sistema a un estado de bloqueo permanente.
 
