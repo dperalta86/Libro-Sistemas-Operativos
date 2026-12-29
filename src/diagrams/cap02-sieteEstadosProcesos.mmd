@@ -3,10 +3,10 @@ flowchart LR
     New(("&nbsp;&nbsp;NEW&nbsp;&nbsp;")):::state
     Ready(("READY")):::state
     Running(("RUNNING")):::running
-    Waiting(("WAITING")):::state
+    Waiting(("BLOCKED")):::state
     Terminated(("TERMINATED")):::terminated
     SuspReady(("SUSPENDED<br>READY")):::state
-    SuspWaiting(("SUSPENDED<br>WAITING")):::state
+    SuspWaiting(("SUSPENDED<br>BLOCKED")):::state
 
     %% Transiciones
     New --> Ready
@@ -19,6 +19,7 @@ flowchart LR
     SuspReady --> Ready
     Waiting --> SuspWaiting
     SuspWaiting --> Waiting
+    SuspWaiting --> SuspReady
 
     %% Estilos comunes
     classDef state fill:#5A6A9F,stroke:#7A7A7A,stroke-width:2px,color:#FFFFFF,minWidth:120px,minHeight:60px

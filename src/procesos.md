@@ -21,7 +21,7 @@ Al finalizar este capítulo, el estudiante debe ser capaz de:
 Imaginate una computadora de los años 1950: un solo programa ejecutándose, ocupando toda la memoria y el procesador hasta terminar. Si querías ejecutar otro programa, debías esperar. Si el programa se colgaba, reiniciabas toda la máquina. Este escenario, aunque funcional, era profundamente ineficiente.
 Los procesos nacieron como respuesta a una pregunta fundamental que revolucionó la computación: ¿cómo hacer que múltiples programas compartan eficientemente los recursos de una sola computadora? La respuesta transformó no solo la arquitectura de los sistemas operativos, sino la manera misma en que pensamos sobre la ejecución de software.  
 
-Un *proceso* es mucho más que un programa ejecutándose. Es una abstracción sofisticada que el sistema operativo construye para lograr cuatro objetivos críticos. Primero, aisla programas entre sí, de modo que un proceso no puede corromper la memoria de otro, garantizando estabilidad y seguridad. Segundo, permite compartir recursos como CPU, memoria y archivos de manera controlada y justa. Tercero, facilita la concurrencia, dando la ilusión de que múltiples tareas se ejecutan simultáneamente incluso en sistemas con una sola CPU. Finalmente, establece mecanismos seguros de comunicación entre programas, permitiendo que colaboren sin comprometer la integridad del sistema.  
+Un *proceso* es mucho más que un programa ejecutándose. Es una abstracción sofisticada que el sistema operativo construye para lograr cuatro objetivos críticos. Primero, aísla programas entre sí, de modo que un proceso no puede corromper la memoria de otro, garantizando estabilidad y seguridad. Segundo, permite compartir recursos como CPU, memoria y archivos de manera controlada y justa. Tercero, facilita la concurrencia, dando la ilusión de que múltiples tareas se ejecutan simultáneamente incluso en sistemas con una sola CPU. Finalmente, establece mecanismos seguros de comunicación entre programas, permitiendo que colaboren sin comprometer la integridad del sistema.  
 
 \begin{theory}
 La abstracción del proceso representa uno de los conceptos más fundamentales en sistemas operativos. Sin ella, la computación moderna tal como la conocemos sería imposible: no podríamos ejecutar múltiples aplicaciones simultáneamente, no tendríamos protección entre programas, y un error en cualquier software colapsaría todo el sistema.
@@ -46,34 +46,26 @@ Para entender realmente qué son los procesos y por qué existen, necesitamos re
 
 La monoprogramación representa el modelo más primitivo. En estos sistemas, un solo programa se ejecutaba a la vez, monopolizando completamente todos los recursos. El problema fundamental era evidente: cuando el programa realizaba operaciones de entrada/salida (como leer del disco), la CPU quedaba completamente ociosa, esperando. Esta ineficiencia era catastrófica: la utilización de CPU raramente superaba el 5-10%. Los sistemas batch simples de los años 1950 operaban bajo este modelo, donde los programas se procesaban uno tras otro en secuencia estricta.
 
-\begin{center}
-\includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/procesos/sequential.jpg}
+Con dos procesos que usan CPU, esperan una E/S y vuelven a usar CPU (`--` indica CPU ociosa):
 
-\vspace{0.3em}
-{\small\itshape\color{gray!65}
-Diagrama de instrucciones secuenciales.
-}
-\end{center}
-<!-- 
-![Diagrama de instrucciones secuenciales.](src/images/procesos/sequential.jpg){width=0.9\linewidth}
- -->
+```
+Tiempo →    0  1  2  3  4  5  6  7  8  9 10 11
+CPU:       P1 P1 -- -- -- P1 P2 P2 -- -- -- P2
+```
+
 La multiprogramación atacó el problema de la ociosidad de manera elegante. En lugar de esperar que un programa termine, estos sistemas mantienen múltiples programas cargados en memoria simultáneamente. Una sola CPU alterna entre ellos de manera inteligente: cuando un proceso hace una operación de I/O y queda bloqueado, otro proceso usa la CPU. El objetivo central es maximizar la utilización de CPU, transformando el tiempo muerto en tiempo productivo.  
 
-\begin{center}
-\includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/procesos/pipelined.jpg}
+Los mismos dos procesos con multiprogramación: mientras uno espera su E/S, el otro usa la CPU.
 
-\vspace{0.3em}
-{\small\itshape\color{gray!65}
-Diagrama de ejecución pipeline, donde las etapas de una instrucción (fetch, decode, execute y writeback) se superponen en distintos ciclos de reloj para mejorar el rendimiento.
-}
-\end{center}
-<!-- 
-![Diagrama de ejecución pipeline, donde las etapas de una instrucción (fetch, decode, execute y writeback) se superponen en distintos ciclos de reloj para mejorar el rendimiento.](src/images/procesos/pipelined.jpg){width=0.9\linewidth}
- -->
+```
+Tiempo →    0  1  2  3  4  5  6  7
+CPU:       P1 P1 P2 P2 -- P1 -- P2
+```
+
 El multiprocesamiento tomó un camino diferente: en lugar de mejorar cómo se usa una CPU, agregó múltiples CPUs físicos a la misma máquina. Esto permitió verdadero paralelismo a nivel hardware, donde cada CPU puede ejecutar un proceso completamente diferente al mismo tiempo. Los sistemas SMP (Symmetric Multiprocessing) democratizaron este enfoque, permitiendo que cualquier CPU ejecute cualquier proceso sin restricciones especiales.  
 La multitarea extendió la multiprogramación con un concepto revolucionario: time-sharing. No solo los procesos comparten la CPU durante operaciones de I/O, sino que el sistema operativo puede interrumpir forzosamente un proceso en ejecución (preemptive scheduling) para darle turno a otro. Cada proceso recibe pequeños intervalos de tiempo llamados quantum o time slices, típicamente de 10-100 milisegundos. Esta rapidez en el cambio crea la ilusión de que todos los programas se ejecutan simultáneamente, logrando la interactividad que esperamos de los sistemas modernos.
 \begin{warning}
-Es común confundir multiprogramación con multitarea. La diferencia clave está en la preemption: en multiprogramación pura, un proceso solo cede la CPU voluntariamente (al hacer I/O). En multitarea, el sistema operativo puede quitarle la CPU a un proceso en cualquier momento, garantizando que ningún proceso monopolice el sistema.
+Es común confundir multiprogramación con multitarea. La diferencia clave está en la preemption: en multiprogramación pura, un proceso solo libera la CPU cuando se bloquea (por ejemplo, al hacer I/O), termina o la cede voluntariamente. En multitarea, el sistema operativo puede quitarle la CPU a un proceso en cualquier momento, garantizando que ningún proceso monopolice el sistema.
 \end{warning}
 
 ### Grado de Multiprogramación
@@ -98,8 +90,6 @@ La **tabla de procesos** actúa como punto de entrada hacia todas las demás tab
 
 La **tabla de memoria** rastrea cómo se asigna la memoria del sistema. Registra qué bloques de memoria están asignados a cada proceso, qué memoria está libre y disponible, los atributos de protección de cada región (lectura, escritura, ejecución), y toda la información necesaria para memoria virtual, como tablas de páginas y segmentos.  
 
-La **tabla de I/O** gestiona los dispositivos del sistema. Mantiene el estado actual de cada dispositivo (libre, ocupado, error), las colas de operaciones pendientes por dispositivo, los buffers asociados a cada operación en curso, y referencias a los controladores de dispositivos activos. Esta tabla es crucial para la multiprogramación: cuando un proceso se bloquea esperando I/O, el sistema necesita saber exactamente qué está esperando.
-
 \begin{center}
 \includegraphics[width=\linewidth,height=\textheight,keepaspectratio]{src/images/tables/cap02-memoryTable.png}
 \end{center}
@@ -107,6 +97,8 @@ La **tabla de I/O** gestiona los dispositivos del sistema. Mantiene el estado ac
 \begin{center}
 \includegraphics[width=\linewidth,height=\textheight,keepaspectratio]{src/images/tables/cap02-memoryTable01.png}
 \end{center}
+
+La **tabla de I/O** gestiona los dispositivos del sistema. Mantiene el estado actual de cada dispositivo (libre, ocupado, error), las colas de operaciones pendientes por dispositivo, los buffers asociados a cada operación en curso, y referencias a los controladores de dispositivos activos. Esta tabla es crucial para la multiprogramación: cuando un proceso se bloquea esperando I/O, el sistema necesita saber exactamente qué está esperando.
 
 \begin{center}
 \includegraphics[width=\linewidth,height=\textheight,keepaspectratio]{src/images/tables/cap02-ioTable.png}
@@ -149,6 +141,11 @@ El PCB existe porque el sistema operativo debe ser capaz de suspender un proceso
 \end{theory}
 
 ```c
+#include <sys/types.h>
+#include <signal.h>
+
+struct list_head { struct list_head *next, *prev; };
+
 struct process_control_block {
     // Identificación del proceso
     pid_t pid;                    // Process ID único
@@ -196,7 +193,7 @@ struct process_control_block {
     // Enlaces en listas del SO
     struct list_head run_list;    // Lista de procesos READY
     struct list_head children;    // Lista de procesos hijos
-    struct pcb *parent;           // Puntero al proceso padre
+    struct process_control_block *parent; // Puntero al proceso padre
 };
 ```
 
@@ -208,7 +205,7 @@ La información de memoria describe el mapa de memoria del proceso: dónde comie
 El manejo de señales registra qué señales están pendientes de entrega y los handlers definidos para cada señal. Finalmente, la información de scheduling incluye el quantum restante del proceso, el tiempo de CPU acumulado, y enlaces a las diferentes listas del sistema operativo (ready queue, wait queues, lista de hijos, etc.).  
 
 \begin{example}
-Cuando presionás Ctrl+Z en tu terminal para suspender un programa, el sistema operativo guarda el estado completo del proceso en su PCB y lo mueve a una lista de procesos suspendidos. Cuando después ejecutás \texttt{fg} para continuarlo, el sistema restaura ese estado desde el PCB, y el programa continúa exactamente donde lo dejaste, completamente inconsciente de que estuvo suspendido.
+Cuando presionás Ctrl+Z en tu terminal para suspender un programa, el sistema operativo guarda el estado completo del proceso en su PCB y lo deja en estado *detenido* (*stopped*, `T` en `ps`). No confundir con los estados *suspended* del modelo de siete estados, que implican que el proceso fue llevado a disco. Cuando después ejecutás \texttt{fg} para continuarlo, el sistema restaura ese estado desde el PCB, y el programa continúa exactamente donde lo dejaste, completamente inconsciente de que estuvo suspendido.
 \end{example}
 
 ### Diagramas de Estado de Procesos
@@ -230,6 +227,7 @@ La razón por la cual BLOCKED va a READY y no directamente a RUNNING es fundamen
 ```c
 void dispatcher() {
     while (sistema_activo) {
+        proceso_anterior = proceso_actual;
         proceso_actual = scheduler();  // Seleccionar próximo proceso
         context_switch(proceso_anterior, proceso_actual);
         // Al retornar aquí, proceso_actual ha ejecutado
@@ -246,7 +244,7 @@ Este loop nunca termina mientras el sistema esté activo. Llama al scheduler par
 \end{center}
 
 
-El modelo de siete estados extiende el modelo básico para incorporar *swapping*, la capacidad del sistema operativo de mover procesos entre memoria principal y disco para gestionar escasez de memoria. Esto agrega dos estados nuevos: **READY/SUSPENDED**, donde un proceso está listo para ejecutar pero ha sido swappeado a disco, y **BLOCKED/SUSPENDED**, donde el proceso está esperando un evento y también ha sido movido a disco.  
+El modelo de siete estados extiende el modelo básico para incorporar *swapping*, la capacidad del sistema operativo de mover procesos entre memoria principal y disco para gestionar escasez de memoria. Esto agrega dos estados nuevos: **READY/SUSPENDED**, donde un proceso está listo para ejecutar pero ha sido swappeado a disco, y **BLOCKED/SUSPENDED**, donde el proceso está esperando un evento y también ha sido movido a disco. Si el evento ocurre mientras está en disco, el proceso pasa de BLOCKED/SUSPENDED a READY/SUSPENDED, sin necesidad de traerlo antes a memoria.  
 
 Las razones para hacer swapping son pragmáticas. Cuando la memoria es insuficiente para mantener todos los procesos activos, el sistema debe liberar espacio moviendo algunos procesos a disco. Los procesos que llevan mucho tiempo inactivos son candidatos naturales. El sistema operativo también puede decidir hacer swapping para balancear la carga del sistema, priorizando procesos más importantes o con mayor actividad.  
 
@@ -263,7 +261,7 @@ El **Long-Term Scheduler** (también llamado *job scheduler* o *admission schedu
 
 El **Medium-Term Scheduler** (o *swapper*) decide qué procesos mover entre memoria y disco. Opera en una escala de tiempo intermedia, ejecutando cada varios segundos, y gestiona qué procesos deben permanecer en memoria activa. Típicamente suspende procesos que no están usando la CPU activamente o que llevan mucho tiempo bloqueados.  
 
-El **Short-Term Scheduler** (o *CPU scheduler* o *dispatcher*) es el más frecuente y crítico. Ejecuta cada 10-100 milisegundos y decide qué proceso de la ready queue debe recibir la CPU en cada momento. Implementa los algoritmos de scheduling como FIFO, Shortest Job First, Round Robin, scheduling por prioridades, etc.  
+El **Short-Term Scheduler** (o *CPU scheduler*) es el más frecuente y crítico. Se invoca cada vez que puede haber un cambio de proceso (interrupción de reloj, bloqueo, fin de una E/S, terminación), típicamente cada pocos milisegundos, y decide qué proceso de la ready queue debe recibir la CPU en cada momento. Implementa los algoritmos de scheduling como FIFO, Shortest Job First, Round Robin, scheduling por prioridades, etc. El *dispatcher* es el módulo que luego le entrega la CPU al proceso elegido.  
 
 \begin{infobox}
 La frecuencia de ejecución del short-term scheduler explica por qué debe ser extremadamente eficiente. Si el scheduler tarda 1 ms en tomar una decisión y otorga quanta de 10 ms, entonces el 10\% del tiempo de CPU se desperdicia en overhead de scheduling. Esta es la razón por la cual los algoritmos de scheduling deben ser no solo justos y eficientes, sino también computacionalmente baratos.
@@ -310,7 +308,7 @@ Cuando ejecutás un comando en tu shell como ls -l, el shell primero hace \textt
 ### Terminación de Procesos
 
 Los procesos pueden terminar de dos maneras fundamentalmente diferentes: normalmente o anormalmente. Cada una tiene implicaciones distintas para el sistema.  
-La **terminación normal** ocurre cuando un proceso completa su tarea exitosamente. Puede llamar explícitamente a `exit(status)` con un código de salida que indica el resultado de su ejecución, o puede simplemente ejecutar un return en la función `main()`, que el compilador traduce automáticamente a una llamada a `exit()` con el valor retornado.  
+La **terminación normal** ocurre cuando un proceso completa su tarea exitosamente. Puede llamar explícitamente a `exit(status)` con un código de salida que indica el resultado de su ejecución, o puede simplemente ejecutar un return en la función `main()`, ya que el código de arranque de la biblioteca de C llama a `exit()` con el valor retornado.  
 La **terminación anormal** sucede cuando algo sale mal. Las señales son el mecanismo principal: SIGKILL termina el proceso inmediatamente sin posibilidad de cleanup, `SIGSEGV` indica un acceso inválido a memoria, `SIGABRT` es enviada cuando el programa llama a `abort()`, etc. Estas terminaciones a menudo indican errores de programación o condiciones excepcionales.  
 Después de la terminación, el proceso entra en estados especiales que merecen atención particular. Un **proceso zombie** es aquel que ha terminado completamente su ejecución pero cuyo PCB permanece en el sistema porque el proceso padre aún no ha leído su código de salida mediante `wait()`. **Un proceso huérfano** es aquel cuyo padre murió antes que él, dejándolo sin supervisor.  
 
@@ -330,12 +328,12 @@ if (fork() == 0) {
 sleep(60);  // Hijo queda zombie por 1 minuto
 ```
 
-La solución a los zombies tiene dos enfoques principales. El padre debe llamar a `wait()` o `waitpid()` oportunamente para leer el estado de terminación de sus hijos. Alternativamente, puede configurar un handler para la señal `SIGCHLD` que haga el cleanup automáticamente. Es importante notar que ejecutar kill sobre un proceso zombie no tiene efecto: ya está muerto, solo esperando que su padre lea su estado final.
+La solución a los zombies tiene dos enfoques principales. El padre debe llamar a `wait()` o `waitpid()` oportunamente para leer el estado de terminación de sus hijos. Alternativamente, puede configurar un handler para la señal `SIGCHLD` que haga el cleanup llamando a `waitpid(-1, NULL, WNOHANG)` en un bucle. Es importante notar que ejecutar kill sobre un proceso zombie no tiene efecto: ya está muerto, solo esperando que su padre lea su estado final.
 \begin{warning}
 Un proceso zombie no consume memoria ni CPU, solo una entrada en la tabla de procesos. Sin embargo, en un sistema con miles de procesos, esta puede ser una fuga de recursos significativa. Los zombies son síntoma de programación descuidada, no un bug del sistema operativo.
 \end{warning}
 
-Un **proceso huérfano** tiene una historia diferente. Ocurre cuando el padre de un proceso muere antes que el hijo, dejándolo sin supervisor. El sistema operativo no permite esta orfandad permanente: automáticamente reasigna el proceso huérfano como hijo del proceso `init` (PID 1, o systemd en sistemas modernos). Este proceso especial adopta a todos los huérfanos del sistema. El comportamiento del huérfano no cambia; continúa ejecutándose normalmente. Cuando eventualmente termina, `init` hace `wait()` automáticamente, evitando que se convierta en zombie.
+Un **proceso huérfano** tiene una historia diferente. Ocurre cuando el padre de un proceso muere antes que el hijo, dejándolo sin supervisor. El sistema operativo no permite esta orfandad permanente: automáticamente reasigna el proceso huérfano como hijo del proceso `init` (PID 1, o systemd en sistemas modernos). Este proceso especial adopta a los huérfanos (en Linux, también puede adoptarlos un proceso intermedio registrado como *subreaper*, como `systemd --user`). El comportamiento del huérfano no cambia; continúa ejecutándose normalmente. Cuando eventualmente termina, `init` hace `wait()` automáticamente, evitando que se convierta en zombie.
 
 *Ejemplo de Huérfano:*
 ```c
@@ -365,6 +363,7 @@ int main() {
     int status;
     
     printf("Antes del fork - PID: %d\n", getpid());
+    fflush(stdout);  // Evita que el hijo herede el buffer y repita el mensaje
     
     // Crear proceso hijo
     pid = fork();
@@ -405,11 +404,11 @@ int main() {
 ```
 Este ejemplo demuestra todos los elementos fundamentales del uso de `fork()`. La línea con `getpid()` muestra el PID del proceso antes del fork, estableciendo un punto de referencia. El llamado a `fork()` es el momento crucial donde un proceso se convierte en dos.  
 
-El manejo de errores en las líneas 15-18 es esencial: `fork()` puede fallar si el sistema ha alcanzado límites de procesos o si no hay recursos disponibles. Las líneas 19-26 contienen código que SOLO ejecuta el proceso hijo, identificado porque `fork()` retornó 0. El hijo puede llamar a `getppid()` para obtener el PID de su padre, confirmando la relación padre-hijo.  
+El manejo del error (`pid == -1`) es esencial: `fork()` puede fallar si el sistema ha alcanzado límites de procesos o si no hay recursos disponibles. El bloque `pid == 0` contiene código que SOLO ejecuta el proceso hijo, identificado porque `fork()` retornó 0. El hijo puede llamar a `getppid()` para obtener el PID de su padre, confirmando la relación padre-hijo.  
 
-El código del padre en las líneas 27-38 es igualmente importante. La llamada a `wait(&status)` es bloqueante: el padre se suspende hasta que el hijo termine. Las macros `WIFEXITED()` y `WEXITSTATUS()` extraen información del status: si el hijo terminó normalmente y cuál fue su código de salida.
+El código del padre (el último bloque `else`) es igualmente importante. La llamada a `wait(&status)` es bloqueante: el padre se suspende hasta que el hijo termine. Las macros `WIFEXITED()` y `WEXITSTATUS()` extraen información del status: si el hijo terminó normalmente y cuál fue su código de salida.
 \begin{example}
-La última línea printf("Proceso \%d terminando", \texttt{getpid()}) se ejecutará dos veces: una por el padre y otra por el hijo. Sin embargo, verás que la línea del hijo aparece antes de que el padre imprima el análisis del status, porque el padre estaba bloqueado en \texttt{wait()}.
+La última línea, \texttt{printf("Proceso \%d terminando\textbackslash n", getpid())}, la ejecuta solo el padre, porque el hijo sale antes con \texttt{exit(42)}. Además, la salida del hijo aparece antes del análisis del status, ya que el padre está bloqueado en \texttt{wait()}. El \texttt{fflush()} previo al \texttt{fork()} importa cuando la salida se redirige (\texttt{./programa | cat}): sin él, ``Antes del fork'' aparece dos veces.
 \end{example}
 
 ### Usando exec() para cargar programas
@@ -432,6 +431,7 @@ int main() {
     else if (pid == 0) {
         // HIJO: ejecutar comando "ls -l"
         printf("Hijo antes de exec - PID: %d\n", getpid());
+        fflush(stdout);  // exec() descarta el buffer no escrito
         
         // execl: último parámetro debe ser NULL
         execl("/bin/ls", "ls", "-l", NULL);
@@ -453,11 +453,11 @@ int main() {
 }
 ```
 
-Este código ilustra el patrón clásico fork-exec que todos los shells utilizan. El proceso padre hace `fork()` para crear un hijo que se sacrificará transformándose en otro programa. En la línea 18, antes del `exec()`, imprimimos el PID del hijo, demostrando que existe como proceso independiente.  
+Este código ilustra el patrón clásico fork-exec que todos los shells utilizan. El proceso padre hace `fork()` para crear un hijo que se sacrificará transformándose en otro programa. Antes del `exec()` imprimimos el PID del hijo, demostrando que existe como proceso independiente.  
 
-La llamada a `execl()` en la línea 20 es el momento de transformación. El primer argumento es el path completo al ejecutable, el segundo es el `argv[0]` que el programa verá (por convención, el nombre del programa), seguido de los argumentos reales, y terminando obligatoriamente con `NULL`.  
+La llamada a `execl()` es el momento de transformación. El primer argumento es el path completo al ejecutable, el segundo es el `argv[0]` que el programa verá (por convención, el nombre del programa), seguido de los argumentos reales, y terminando obligatoriamente con `NULL`.  
 
-Las líneas 22-24 son código que idealmente nunca se ejecuta. Si `exec()` tiene éxito, el proceso se transforma completamente y este código deja de existir. Solo si `exec()` falla (archivo no encontrado, sin permisos, formato inválido) se ejecutarán estas líneas para reportar el error.  
+Las líneas que siguen a `execl()` son código que idealmente nunca se ejecuta. Si `exec()` tiene éxito, el proceso se transforma completamente y este código deja de existir. Solo si `exec()` falla (archivo no encontrado, sin permisos, formato inválido) se ejecutarán estas líneas para reportar el error.  
 
 El padre espera pacientemente con `wait()`, y cuando el comando termina, examina su código de salida. Es notable que el padre puede esperar al hijo con `wait()` incluso después de que hizo `exec()`: el PID del hijo no cambió, solo su contenido.
 
@@ -511,11 +511,11 @@ int main() {
 }
 ```
 
-Este ejemplo demuestra cómo manejar varios hijos simultáneamente, un escenario común en servidores y aplicaciones paralelas. El loop en las líneas 13-30 crea tres hijos secuencialmente, pero hay un detalle sutil: después de cada `fork()`, AMBOS procesos (padre e hijo) continúan ejecutando el loop. Sin embargo, el hijo encuentra `hijos[i] == 0` e inmediatamente ejecuta su código y termina, evitando crear sus propios hijos.  
+Este ejemplo demuestra cómo manejar varios hijos simultáneamente, un escenario común en servidores y aplicaciones paralelas. El primer loop crea tres hijos secuencialmente, pero hay un detalle sutil: después de cada `fork()`, AMBOS procesos (padre e hijo) continúan ejecutando el loop. Sin embargo, el hijo encuentra `hijos[i] == 0` e inmediatamente ejecuta su código y termina, evitando crear sus propios hijos.  
 
-Cada hijo simula trabajo diferente (línea 25) durmiendo por `i + 1` segundos, lo que significa que terminarán en orden diferente al que fueron creados. Esto es crucial para el siguiente punto.  
+Cada hijo simula trabajo diferente durmiendo por `i + 1` segundos, lo que significa que terminarán en orden diferente al que fueron creados. Esto es crucial para el siguiente punto.  
 
-El segundo loop (líneas 36-41) es donde el padre recolecta a sus hijos. Nota que usa `wait()` sin especificar qué hijo esperar, lo que significa que `wait()` retorna para el primer hijo que termine, sin importar su orden de creación. La variable `pid_terminado` contiene el PID del hijo que terminó, permitiendo al padre identificarlo.
+El segundo loop es donde el padre recolecta a sus hijos. Nota que usa `wait()` sin especificar qué hijo esperar, lo que significa que `wait()` retorna para el primer hijo que termine, sin importar su orden de creación. La variable `pid_terminado` contiene el PID del hijo que terminó, permitiendo al padre identificarlo.
 \begin{infobox}
 Si necesitás esperar a un hijo específico, usá waitpid(pid, \&status, 0) en lugar de wait(\&status). Esto bloquea hasta que el hijo específico con ese PID termine, ignorando otros hijos que pudieran terminar antes.
 \end{infobox}
@@ -575,11 +575,11 @@ int main() {
 }
 ```
 Los pipes son el mecanismo más simple de IPC (Inter-Process Communication) en Unix, perfecto para comunicación unidireccional entre procesos relacionados. Este ejemplo muestra el flujo completo.
-La llamada a `pipe(pipefd)` en la línea 13 crea el pipe ANTES del fork, lo cual es esencial. Esto asegura que tanto padre como hijo tengan acceso a los mismos file descriptors del pipe. El array pipefd recibe dos descriptores: `pipefd[0]` es el extremo de lectura, `pipefd[1]` es el extremo de escritura.  
+La llamada a `pipe(pipefd)` crea el pipe ANTES del fork, lo cual es esencial. Esto asegura que tanto padre como hijo tengan acceso a los mismos file descriptors del pipe. El array pipefd recibe dos descriptores: `pipefd[0]` es el extremo de lectura, `pipefd[1]` es el extremo de escritura.  
 
-Después del fork, cada proceso cierra el extremo que no va a usar (líneas 25 y 35). Esto no es opcional: es crítico para el correcto funcionamiento. Si el hijo no cierra `pipefd[0]`, el pipe nunca indicará EOF cuando el escritor termine. Si el padre no cierra `pipefd[1]`, podría bloquearse indefinidamente esperando datos que nunca llegarán.  
+Después del fork, cada proceso cierra el extremo que no va a usar. Esto no es opcional: es crítico para el correcto funcionamiento. `read()` solo devuelve EOF cuando *todos* los descriptores de escritura están cerrados: si el padre no cierra `pipefd[1]`, podría bloquearse indefinidamente esperando datos que nunca llegarán. Y si el hijo no cierra `pipefd[0]` y el padre muere, el pipe sigue teniendo un lector (el propio hijo), por lo que `write()` no recibe `SIGPIPE` y puede quedar bloqueado.  
 
-El hijo escribe su mensaje (línea 28) y cierra su extremo de escritura (línea 30). El padre lee del pipe (línea 38) y el sistema garantiza que recibirá exactamente los bytes que el hijo escribió, en orden. La llamada a `read()` es bloqueante: si no hay datos disponibles, el padre espera.
+El hijo escribe su mensaje y cierra su extremo de escritura. El padre lee del pipe y recibe los bytes en el mismo orden en que se escribieron. En general, un único `read()` puede devolver menos bytes que los pedidos, por lo que para mensajes largos hay que leer en un bucle hasta EOF. La llamada a `read()` es bloqueante: si no hay datos disponibles, el padre espera.
 \begin{warning}
 Los pipes tienen un buffer limitado (típicamente 4KB-64KB). Si un proceso escribe más datos de los que el buffer puede contener sin que nadie los lea, \texttt{write()} se bloqueará. Esto puede causar deadlocks si no se maneja correctamente la comunicación bidireccional.
 \end{warning}
@@ -670,7 +670,7 @@ int main() {
 ```
 
 \begin{warning}
-Ignorar \texttt{SIGCHLD} no es equivalente a no hacer nada. El comportamiento default de \texttt{SIGCHLD} es \textit{ser ignorado} (no terminar el proceso), pero eso NO previene zombies. Solo establecer explícitamente \texttt{$signal(SIGCHLD, SIG_IGN)$} activa el auto-reaping. Esta distinción confunde a muchos programadores.
+Ignorar \texttt{SIGCHLD} no es equivalente a no hacer nada. El comportamiento default de \texttt{SIGCHLD} es \textit{ser ignorado} (no terminar el proceso), pero eso NO previene zombies. Para activar el auto-reaping hay que pedirlo explícitamente, con \texttt{signal(SIGCHLD, SIG\_IGN)} o con el flag \texttt{SA\_NOCLDWAIT} de \texttt{sigaction()}. Esta distinción confunde a muchos programadores.
 \end{warning}
 
 
@@ -679,7 +679,7 @@ Ignorar \texttt{SIGCHLD} no es equivalente a no hacer nada. El comportamiento de
 ### Puntos Clave para Parcial
 
 Esta sección destila los conceptos que más frecuentemente aparecen en exámenes y que forman la base conceptual del capítulo.  
-La diferencia entre *proceso y programa* es fundamental: un programa es código estático en disco, mientras que un proceso es esa código ejecutándose con contexto completo (registros, memoria, archivos abiertos, etc.). El PCB es la estructura de datos que materializa esta diferencia, conteniendo absolutamente todo lo que el sistema operativo necesita saber sobre un proceso.  
+La diferencia entre *proceso y programa* es fundamental: un programa es código estático en disco, mientras que un proceso es ese código ejecutándose con contexto completo (registros, memoria, archivos abiertos, etc.). El PCB es la estructura de datos que materializa esta diferencia, conteniendo absolutamente todo lo que el sistema operativo necesita saber sobre un proceso.  
 
 Los *estados de un proceso* no son arbitrarios sino que reflejan las realidades del hardware y la concurrencia: NEW cuando está siendo creado, READY cuando está listo pero esperando CPU, RUNNING cuando está ejecutándose, BLOCKED cuando espera un evento externo, y TERMINATED cuando ha finalizado. Los modelos extendidos agregan estados SUSPENDED para manejar swapping.  
 
@@ -694,7 +694,7 @@ Los diagramas de estado formalizan las transiciones posibles. El modelo de 5 est
 Identificar errores típicos ayuda a evitarlos en código propio y reconocerlos en exámenes.
 No verificar el retorno de `fork()` es el error más básico pero sorprendentemente común. Sin verificación, el código del padre y del hijo se mezcla indistinguiblemente.  
 
-No cerrar extremos no usados de pipes causa bloqueos sutiles. Si el proceso que lee no cierra el extremo de escritura, `read()` nunca retornará EOF. Si el escritor no cierra el extremo de lectura, desperdicia recursos y puede causar condiciones de carrera.  
+No cerrar extremos no usados de pipes causa bloqueos sutiles. Si el proceso que lee no cierra el extremo de escritura, `read()` nunca retornará EOF. Si el escritor no cierra el extremo de lectura, desperdicia descriptores y no se entera (`SIGPIPE`) si el lector desaparece.  
 
 No hacer `wait()` de los hijos crea zombies que acumulan recursos. En un sistema de producción, esto puede eventualmente agotar la tabla de procesos, causando que `fork()` falle para todos los usuarios.
 Asumir orden de ejecución entre padre e hijo es un error conceptual profundo. Después de un `fork()`, el orden de ejecución es completamente no determinístico. Nunca escribas código que dependa de que el padre o el hijo ejecute primero.  
@@ -738,7 +738,7 @@ Estas preguntas van más allá de la memorización, requiriendo síntesis de mú
 \begin{excerpt}
 \textbf{Pregunta de reflexión final}: Si entendiste este capítulo, deberías poder explicar por qué cuando terminás un programa con Ctrl+C en la terminal, no se "rompe" el resto del sistema. ¿Cuál es el mecanismo de aislamiento?
 \end{excerpt}
-Respuesta: Cada programa ejecuta en un proceso separado con su propio espacio de direcciones protegido por la MMU (Memory Management Unit). Ctrl+C envía la señal SIGINT solo al proceso en foreground del terminal, no afecta otros procesos ni al kernel. El sistema operativo mantiene aislamiento estricto mediante protección de memoria por hardware (cada proceso solo puede acceder a su propio espacio de direcciones) y separación de PCBs (el estado de cada proceso está completamente independiente). Incluso si el proceso mata termina de manera anormal (segmentation fault, abort), solo ese proceso muere, el resto del sistema continúa normalmente.
+Respuesta: Cada programa ejecuta en un proceso separado con su propio espacio de direcciones protegido por la MMU (Memory Management Unit). Ctrl+C envía la señal SIGINT a los procesos del grupo en primer plano (foreground) de la terminal, no afecta otros procesos ni al kernel. El sistema operativo mantiene aislamiento estricto mediante protección de memoria por hardware (cada proceso solo puede acceder a su propio espacio de direcciones) y separación de PCBs (el estado de cada proceso está completamente independiente). Incluso si el proceso termina de manera anormal (segmentation fault, abort), solo ese proceso muere, el resto del sistema continúa normalmente.
 
 ---
 
