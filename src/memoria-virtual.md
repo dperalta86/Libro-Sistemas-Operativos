@@ -75,13 +75,13 @@ Un proceso de 1 GiB puede correr con aprox. 37 MiB en RAM, y el resto en almacen
 }
 \end{center}
 
-## Recap: Conceptos del Capítulo 7
+## Recap: Conceptos del Capítulo 8
 
-Antes de sumergirnos en los detalles de la memoria virtual, necesitamos repasar brevemente los conceptos de paginación que estudiamos en el Capítulo 7. Estos conceptos son la base sobre la cual construiremos nuestra comprensión de la memoria virtual.
+Antes de sumergirnos en los detalles de la memoria virtual, necesitamos repasar brevemente los conceptos de paginación que estudiamos en el Capítulo 8. Estos conceptos son la base sobre la cual construiremos nuestra comprensión de la memoria virtual.
 
 ### Paginación Básica (Recap)
 
-En el Capítulo 7 aprendimos que el espacio lógico se divide en *páginas* de tamaño fijo (típicamente 4 KiB), mientras que la memoria física se divide en *marcos* del mismo tamaño. Una tabla de páginas mapea páginas lógicas a marcos físicos, y la MMU (Memory Management Unit) traduce direcciones automáticamente en hardware.
+En el Capítulo 8 aprendimos que el espacio lógico se divide en *páginas* de tamaño fijo (típicamente 4 KiB), mientras que la memoria física se divide en *marcos* del mismo tamaño. Una tabla de páginas mapea páginas lógicas a marcos físicos, y la MMU (Memory Management Unit) traduce direcciones automáticamente en hardware.
 
 \begin{center}
 \includegraphics[width=0.8\linewidth,keepaspectratio]{src/images/memoria-virtual/logica-fisica.png}
@@ -98,17 +98,17 @@ El TLB es crítico en memoria virtual, donde cada acceso requiere traducción. S
 
 ### Lo Nuevo en Memoria Virtual
 
-En el Capítulo 7, todas las páginas del proceso estaban en RAM. Esta es la diferencia fundamental con memoria virtual: ahora, no todas las páginas están en RAM simultáneamente. Algunas páginas residen en disco (en el swap space), y el *bit presente* en la tabla de páginas indica dónde está cada página. Cuando se intenta acceder a una página no presente, se produce un **page fault**.
+En el Capítulo 8, todas las páginas del proceso estaban en RAM. Esta es la diferencia fundamental con memoria virtual: ahora, no todas las páginas están en RAM simultáneamente. Algunas páginas residen en disco (en el swap space), y el *bit presente* en la tabla de páginas indica dónde está cada página. Cuando se intenta acceder a una página no presente, se produce un **page fault**.
 
 \begin{warning}
 \textbf{Diferencia clave:}
 
-Capítulo 7: La tabla de páginas mapea TODAS las páginas a marcos físicos.
+Capítulo 8: La tabla de páginas mapea TODAS las páginas a marcos físicos.
 
-Capítulo 8: La tabla de páginas puede indicar "esta página NO está en RAM".
+Capítulo 9: La tabla de páginas puede indicar "esta página NO está en RAM".
 \end{warning}
 
-Para más detalles sobre paginación básica, tablas multinivel, TLB y segmentación, podés consultar el Capítulo 7.
+Para más detalles sobre paginación básica, tablas multinivel, TLB y segmentación, podés consultar el Capítulo 8.
 
 ## Conceptos Fundamentales
 
@@ -159,10 +159,10 @@ Ambos procesos pueden usar la misma dirección virtual 0x1000, se mapean a marco
 
 ### El Bit Presente (Present bit): El Héroe de Memoria Virtual
 
-En el Capítulo 7, cada entrada de tabla de páginas era simplemente un número de marco. Ahora, agregamos información crucial que hace posible la memoria virtual. La estructura expandida incluye varios bits de control, siendo el más importante el *bit presente*.
+En el Capítulo 8 vimos las entradas de la tabla de páginas. Ahora, detallamos información crucial que hace posible la memoria virtual. La estructura expandida incluye varios bits de control, siendo el más importante el *bit presente*.
 
 \begin{highlight}
-En la mayoría de arquitecturas (x86, ARM), el bit se llama bit válido (Valid), para mantener relación con la cátedra, en el presente capítulo lo llamaremos bit P (presente).
+Según la arquitectura, el bit se llama Present (x86) o Valid (ARM y buena parte de la bibliografía); para mantener relación con la cátedra, en el presente capítulo lo llamaremos bit P (presente).
 \end{highlight}
 
 \begin{center}
@@ -198,10 +198,10 @@ La ventaja es crítica: un proceso de 1 GiB puede ejecutarse con solo 50 MiB en 
 
 ### Page Fault: Evento Normal, NO Error
 
-Este es un punto que genera mucha confusión en estudiantes, y es importante aclararlo desde el principio. Un page fault es una interrupción generada por la MMU cuando el CPU intenta acceder a una página cuyo bit presente está en 0 (página no presente en RAM). Contrario a lo que el nombre podría sugerir, es un mecanismo normal y esperado del sistema de memoria virtual, no un error de programación.
+Este es un punto que genera mucha confusión en estudiantes, y es importante aclararlo desde el principio. Un page fault es una excepción generada por la MMU cuando el CPU intenta acceder a una página cuyo bit presente está en 0 (página no presente en RAM). Contrario a lo que el nombre podría sugerir, es un mecanismo normal y esperado del sistema de memoria virtual, no un error de programación.
 
 \begin{highlight}
-Un page fault es una interrupción generada por la MMU cuando el CPU intenta acceder a una página cuyo bit presente está en 0. Es un mecanismo normal y esperado del sistema de memoria virtual, NO un error de programación.
+Un page fault es una excepción generada por la MMU cuando el CPU intenta acceder a una página cuyo bit presente está en 0. Es un mecanismo normal y esperado del sistema de memoria virtual, NO un error de programación.
 \end{highlight}
 
 \begin{warning}
@@ -232,7 +232,7 @@ En Linux, podemos ver la configuración del swap con el comando `swapon --show`.
 La estructura del disco duro típicamente incluye una o más particiones para el sistema de archivos, y una partición o archivo dedicado al swap. Esta área almacena las páginas que no están actualmente en RAM, organizadas en bloques que corresponden a las páginas de los diferentes procesos.
 
 \begin{warning}
-El swap es aproximadamente 1000 veces más lento que la RAM cuando se usa un disco duro tradicional (HDD). Con SSDs, la diferencia se reduce a unas 100 veces, pero sigue siendo significativa. Por eso es crítico minimizar los page faults. El sistema operativo intenta mantener las páginas "calientes" (frecuentemente accedidas) en RAM.
+El swap en un disco duro tradicional (HDD) es del orden de 100.000 veces más lento que la RAM. Con SSDs, la diferencia se reduce a unas 1.000 veces, pero sigue siendo significativa. Por eso es crítico minimizar los page faults. El sistema operativo intenta mantener las páginas "calientes" (frecuentemente accedidas) en RAM.
 \end{warning}
 
 La relación entre el tamaño de la RAM y el swap ha evolucionado con el tiempo. En sistemas con 8 GiB de RAM, es común configurar entre 8 y 16 GiB de swap. Con 16 GiB de RAM, típicamente se usa entre 8 y 16 GiB de swap. En sistemas con 32 GiB o más de RAM, el swap puede ser de solo 4 a 8 GiB, o incluso menos. La razón es simple: con más RAM disponible, hay menos page faults y, por lo tanto, se necesita menos espacio de swap.
@@ -245,7 +245,7 @@ Ahora que entendemos qué es un page fault y por qué es necesario, veamos en de
 
 El proceso comienza cuando el CPU ejecuta una instrucción como `MOV R1, [0x2000]`. La MMU intenta traducir la dirección virtual `0x2000` a una dirección física, determinando que corresponde a la página 2. Al consultar la tabla de páginas, descubre que el bit presente está en 0, lo que indica que la página no está en RAM.
 
-En este punto, la MMU genera una interrupción especial llamada *trap*, específicamente un trap de page fault. El hardware automáticamente guarda el estado completo del proceso, incluyendo todos los registros y el contador de programa (PC). El control pasa entonces al sistema operativo, específicamente al manejador de page faults.
+En este punto, la MMU genera una excepción (un *trap*), en este caso de page fault. El hardware guarda automáticamente lo mínimo (el contador de programa y la palabra de estado), y el manejador del SO guarda el resto de los registros. El control pasa entonces al sistema operativo, específicamente al manejador de page faults.
 
 El sistema operativo tiene varias responsabilidades críticas. Primero, debe verificar si el acceso es válido. Si el acceso es a una dirección completamente fuera del espacio válido del proceso, el SO envía una señal SIGSEGV (segmentation fault) y termina el proceso. Si el acceso es válido, el proceso continúa.
 
@@ -262,11 +262,11 @@ Solo en el tercer caso se termina el proceso. Los primeros dos son situaciones n
 
 El siguiente paso es buscar un marco libre en RAM. Si hay un marco disponible, se usa directamente. Si no hay marcos libres, el SO debe ejecutar un algoritmo de reemplazo para seleccionar una página víctima que será desalojada. Si esta página víctima tiene el bit modificado (M=1), lo que significa que fue modificada desde que se cargó, debe escribirse a disco antes de ser reemplazada. Esta escritura toma entre 5 y 10 milisegundos en un disco duro tradicional.
 
-Una vez que tenemos un marco disponible (ya sea porque estaba libre o porque desalojamos una página), el SO lee la página necesaria desde disco. Esta operación también toma entre 5 y 10 milisegundos en HDD. Después de cargar la página en el marco seleccionado, el SO actualiza la tabla de páginas, estableciendo el número de marco, poniendo P=1, y reiniciando los bits U y M a 0.
+Una vez que tenemos un marco disponible (ya sea porque estaba libre o porque desalojamos una página), el SO lee la página necesaria desde disco. Esta operación también toma entre 5 y 10 milisegundos en HDD. Mientras dura la E/S de disco, el proceso queda bloqueado y el CPU se asigna a otro. Después de cargar la página en el marco seleccionado, el SO actualiza la tabla de páginas, estableciendo el número de marco, poniendo P=1, y dejando los bits U y M en 0 (el hardware pondrá U=1, y M=1 si es una escritura, cuando se reintente la instrucción).
 
 Un detalle importante es la invalidación del TLB. Si existía una entrada anterior para esta página en el TLB (por ejemplo, de cuando la página estaba en RAM anteriormente), debe invalidarse para forzar una nueva traducción que use la tabla de páginas actualizada.
 
-Finalmente, el SO retorna de la interrupción. El hardware restaura automáticamente los registros del proceso, y el CPU reintenta la instrucción `MOV R1, [0x2000]`. Esta vez, como P=1, la traducción es exitosa y el acceso a RAM se completa normalmente.
+Finalmente, cuando el proceso vuelve a ejecutarse, el SO restaura sus registros, retorna de la excepción, y el CPU reintenta la instrucción `MOV R1, [0x2000]`. Esta vez, como P=1, la traducción es exitosa y el acceso a RAM se completa normalmente.
 
 ### Resumen de Casos de Page Fault
 
@@ -295,17 +295,17 @@ Total con SSD SATA: 0.2-1 milisegundo\\
 Total con NVMe: 0.06-0.2 milisegundos
 \end{infobox}
 
-Para poner estos números en perspectiva, comparémoslos con un acceso normal a RAM. Un acceso con TLB hit toma aproximadamente 10 nanosegundos (0.00001 ms). Un acceso con TLB miss requiere unos 100 nanosegundos (0.0001 ms). Un page fault con NVMe toma alrededor de 100 microsegundos (0.1 ms), lo que es aproximadamente 10,000 veces más lento. Un page fault con SSD SATA toma alrededor de 300 microsegundos (0.3 ms), lo que es aproximadamente 30,000 veces más lento. Un page fault con HDD toma unos 10 milisegundos, lo que es aproximadamente 1,000,000 veces más lento que un acceso normal a RAM.
+Para poner estos números en perspectiva, comparémoslos con un acceso normal a RAM, del orden de 100 nanosegundos (0.0001 ms) cuando la traducción está en el TLB, y algo más si hay un TLB miss. Un page fault con NVMe toma alrededor de 100 microsegundos (0.1 ms), aproximadamente 1.000 veces más. Con SSD SATA toma alrededor de 300 microsegundos (0.3 ms), unas 3.000 veces más. Con HDD toma unos 10 milisegundos, aproximadamente 100.000 veces más que un acceso a RAM.
 
 \begin{warning}
 \textbf{Consecuencia crítica:}
 
-Un solo page fault equivale a aproximadamente 100,000 accesos normales a RAM. Por eso el principio de localidad es fundamental para el rendimiento del sistema. Minimizar page faults es esencial para mantener un rendimiento aceptable.
+Un solo page fault con HDD equivale a aproximadamente 100.000 accesos normales a RAM. Por eso el principio de localidad es fundamental para el rendimiento del sistema. Minimizar page faults es esencial para mantener un rendimiento aceptable.
 \end{warning}
 
 \begin{warning}
 En un CPU de 3 GHz, un ciclo de reloj dura aproximadamente 0.33 ns.\\
-Un acceso a RAM de 10 ns equivale a unos 30 ciclos de CPU, mientras que un page fault con SSD puede costar más de 1.5 millones de ciclos, y con HDD más de \textbf{30 millones de ciclos.}
+Un acceso a RAM de 100 ns equivale a unos 300 ciclos de CPU, mientras que un page fault con SSD SATA cuesta cerca de 1 millón de ciclos, y con HDD alrededor de \textbf{30 millones de ciclos.}
 \end{warning}
 
 ### Casos Especiales
@@ -356,7 +356,7 @@ El ejemplo clásico de localidad temporal son las variables en un bucle:
 #include <stdio.h>
 
 int main() {
-    int suma = 0;        // Variable local en stack
+    long long suma = 0;  // Variable local en stack
     int contador = 0;    // Variable local en stack
     
     // Estas dos variables se acceden repetidamente
@@ -368,7 +368,7 @@ int main() {
         // → Muy probable que estén en caché y en RAM
     }
     
-    printf("Suma: %d\n", suma);
+    printf("Suma: %lld\n", suma);
     return 0;
 }
 ```
@@ -390,8 +390,8 @@ El ejemplo clásico es el recorrido secuencial de un array:
 #define SIZE 1000000
 
 int main() {
-    int array[SIZE];  // 4 MiB en heap
-    int suma = 0;
+    static int array[SIZE];  // ~4 MB en la zona de datos
+    long long suma = 0;
     
     // Inicializar array
     for (int i = 0; i < SIZE; i++) {
@@ -407,7 +407,7 @@ int main() {
         // → Localidad espacial
     }
     
-    printf("Suma: %d\n", suma);
+    printf("Suma: %lld\n", suma);
     return 0;
 }
 ```
@@ -416,18 +416,18 @@ Para entender el impacto, consideremos cómo se organizan estos datos en página
 
 Cuando accedemos `array[0]`, traemos la página 0 completa (que contiene `array[0..1023]`). Los próximos 1023 accesos no generan page faults porque todos esos elementos ya están en RAM, en la misma página.
 
-El impacto en page faults es dramático. Para un array de 1,000,000 elementos (4 MiB total), necesitamos 1024 páginas. Con acceso secuencial (que tiene localidad espacial), tenemos exactamente 1024 page faults: uno por página, la primera vez que la accedemos. Los restantes 998,976 accesos no generan page faults.
+El impacto en page faults es dramático. Para un array de 1,000,000 elementos (unos 3,8 MiB), necesitamos 977 páginas. Con acceso secuencial (que tiene localidad espacial), al recorrerlo por primera vez tenemos unos 977 page faults: uno por página. Los restantes 999.023 accesos no generan page faults.
 
-Con acceso aleatorio (sin localidad espacial), cada acceso potencialmente va a una página diferente. Podríamos tener cientos de miles de page faults, resultando en un rendimiento desastroso.
+Con acceso aleatorio (sin localidad espacial), cada acceso potencialmente va a una página diferente. Si el proceso no tiene marcos suficientes para todas, podríamos tener cientos de miles de page faults, resultando en un rendimiento desastroso.
 
 \begin{example}
 \textbf{Impacto medible de la localidad espacial:}\\
 
-Array de 1,000,000 elementos (int): 4 MiB de tamaño y 1024 páginas ncesarias.\\
+Array de 1,000,000 elementos (int): unos 3,8 MiB y 977 páginas necesarias.\\
 
-Acceso secuencial: 1024 page faults (uno por página), 998,976 accesos sin PF con una duración estimada de ~10 ms + tiempo de procesamiento.\\
+Acceso secuencial: unos 977 page faults (uno por página), 999.023 accesos sin PF con una duración estimada de ~10 ms + tiempo de procesamiento.\\
 
-Acceso aleatorio: potencialmente cientos de miles de page faults, rendimiento de 100-1000 veces peor
+Acceso aleatorio con pocos marcos disponibles: potencialmente cientos de miles de page faults, rendimiento de 100-1000 veces peor
 \end{example}
 
 ### Localidad en Programas Reales
@@ -503,7 +503,7 @@ int main() {
 }
 ```
 
-Este programa tendría un rendimiento ~1000 veces peor que uno con acceso secuencial, porque viola completamente el principio de localidad. Cada acceso aleatorio tiene alta probabilidad de ir a una página diferente, generando page faults constantes.
+Este programa viola completamente el principio de localidad. Si hay RAM libre de sobra, cada página genera un solo page fault (a lo sumo 10.000) y la penalidad se debe sobre todo a los fallos de caché y de TLB. Pero si el proceso tiene menos marcos que las páginas que toca, los page faults son constantes y el rendimiento puede caer miles de veces.
 
 ## Demand Paging vs Prepaging
 
@@ -568,7 +568,7 @@ Las ventajas de prepaging son claras cuando la predicción es correcta. Se reduc
 \begin{warning}
 \textbf{Desventajas de prepaging:}
 
-Si la predicción falla, desperdiciamos I/O y memoria cargando páginas que nunca se usan. La implementación es más compleja que demand paging simple, requiriendo mantener estadísticas y hacer predicciones. El trade-off fundamental es: prepaging solo vale la pena si la predicción es correcta más del 80\% del tiempo.
+Si la predicción falla, desperdiciamos I/O y memoria cargando páginas que nunca se usan. La implementación es más compleja que demand paging simple, requiriendo mantener estadísticas y hacer predicciones. El trade-off fundamental es: prepaging solo vale la pena si lo que se ahorra en page faults supera el costo de cargar las páginas que no se usan.
 \end{warning}
 
 En sistemas operativos reales, vemos mayormente demand paging con prepaging limitado en casos específicos. Linux usa principalmente demand paging, pero implementa *readahead* para archivos que se acceden secuencialmente, y carga páginas de código contiguas cuando detecta ejecución secuencial. Windows es similar, usando demand paging como base pero con un sistema de *prefetch* que almacena patrones de inicio de aplicaciones y precarga páginas según el histórico de arranques previos.
@@ -637,7 +637,7 @@ Proceso Hijo:
  └────┴───────┴───┴───┴───┘
 \end{verbatim}
 \begin{example}
-\textbf{Estadísticas reales de COW:}
+\textbf{Estimaciones orientativas de COW:}
 
 En el caso común de `fork()` seguido de `exec()`:
 - Sin COW: copiar 100 MiB → ~100 ms
@@ -668,8 +668,12 @@ La syscall principal es `mmap()`. Cuando mapeamos un archivo de 1 MiB, la llamad
 #include <unistd.h>
 
 int main() {
-    // Abrir archivo
-    int fd = open("datos.bin", O_RDWR);
+    // Abrir (o crear) el archivo y asegurar que mida 1 MiB
+    int fd = open("datos.bin", O_RDWR | O_CREAT, 0644);
+    if (fd == -1 || ftruncate(fd, 1024*1024) == -1) {
+        perror("datos.bin");
+        return 1;
+    }
     
     // Mapear archivo a memoria (1 MiB)
     void *addr = mmap(
@@ -680,6 +684,10 @@ int main() {
         fd,                     // File descriptor
         0                       // Offset en archivo
     );
+    if (addr == MAP_FAILED) {
+        perror("mmap");
+        return 1;
+    }
     
     // Ahora 'addr' apunta a las páginas mapeadas
     // NO se cargó nada en RAM todavía (demand paging)
@@ -689,6 +697,7 @@ int main() {
     // → Page fault
     // → SO carga página desde archivo (no desde swap)
     // → Ahora página está en RAM
+    printf("Primer byte: %d\n", c);
     
     // Escritura
     ((char*)addr)[100] = 'X';
@@ -714,7 +723,7 @@ Las ventajas de memory-mapped files son sustanciales. El I/O se simplifica dram�
 \begin{example}
 \textbf{Casos de uso de memory-mapped files:}
 
-Bases de datos: Mapean el archivo de BD completo y acceden a registros directamente sin `read/write`, permitiendo índices eficientes y acceso aleatorio rápido.
+Bases de datos: Algunas (como LMDB) mapean el archivo de BD completo y acceden a registros directamente sin `read/write`, permitiendo índices eficientes y acceso aleatorio rápido.
 
 Librerías compartidas (.so, .dll): Múltiples procesos mapean `libc.so`, compartiendo el código en RAM y ahorrando masivamente memoria.
 
@@ -748,7 +757,7 @@ El problema surge cuando el working set excede el TLB reach. Un proceso con work
 \begin{infobox}
 \textbf{Uso en sistemas reales:}
 
-Las bases de datos modernas usan huge pages de 2 MiB o 1 GiB para reducir la presión sobre el TLB. Las máquinas virtuales usan páginas grandes para las Extended Page Tables (EPT), reduciendo el overhead de virtualización anidada. La computación de alto rendimiento (HPC) frecuentemente usa páginas de 1 GiB para grandes datasets científicos.
+Las bases de datos modernas usan huge pages de 2 MiB o 1 GiB para reducir la presión sobre el TLB. Las máquinas virtuales usan páginas grandes para las Extended Page Tables (EPT), reduciendo el overhead de la paginación anidada. La computación de alto rendimiento (HPC) frecuentemente usa páginas de 1 GiB para grandes datasets científicos.
 \end{infobox}
 
 ## Algoritmos de Reemplazo de Páginas
@@ -773,7 +782,7 @@ Secuencia de 20 referencias, 5 page faults
 PF Rate = 5/20 = 0.25 = 25%
 ```
 
-La métrica clave para evaluar estos algoritmos es la *page fault rate*, que se calcula como el número de page faults dividido por el número total de referencias a memoria. Por ejemplo, si en una secuencia de 20 referencias ocurren 5 page faults, la tasa es 5/20 = 0.25 o 25%. Cuanto menor sea este número, mejor está funcionando el algoritmo.
+Cuanto menor sea este número, mejor está funcionando el algoritmo.
 
 ### FIFO (First-In-First-Out)
 
@@ -867,24 +876,22 @@ Las páginas se clasifican en cuatro clases según sus bits:
 - **Clase 2 (U=1, M=0):** Usada recientemente pero no modificada. Tercera opción.
 - **Clase 3 (U=1, M=1):** Usada recientemente y modificada. La peor víctima.
 
-La razón para esta clasificación está en el costo de reemplazo. Reemplazar una página dirty (M=1) requiere escribirla a disco antes de descartarla, lo que toma aproximadamente 10 ms en un disco duro tradicional. Luego debemos leer la nueva página, otros 10 ms, para un total de 20 ms. Por otro lado, reemplazar una página clean (M=0) no requiere escritura: simplemente la descartamos y leemos la nueva página (10 ms). Es 50% más rápido.
+La razón para esta clasificación está en el costo de reemplazo. Reemplazar una página dirty (M=1) requiere escribirla a disco antes de descartarla, lo que toma aproximadamente 10 ms en un disco duro tradicional. Luego debemos leer la nueva página, otros 10 ms, para un total de 20 ms. Por otro lado, reemplazar una página clean (M=0) no requiere escritura: simplemente la descartamos y leemos la nueva página (10 ms). Lleva la mitad del tiempo.
 
 El algoritmo Clock-M puede hacer hasta cuatro vueltas alrededor del anillo:
 
-**Vuelta 1:** Buscar clase 0 (U=0, M=0) sin modificar ningún bit. Si existe una página no usada y no modificada, la encontraremos rápidamente.
+**Vuelta 1:** Buscar clase 0 (U=0, M=0) sin modificar ningún bit.
 
-**Vuelta 2:** Buscar clase 1 (U=0, M=1) sin modificar bits. Si no había clase 0, buscamos páginas no usadas pero dirty.
+**Vuelta 2:** Buscar clase 1 (U=0, M=1). A cada página que se descarta en esta vuelta se le pone U=0 (segunda oportunidad).
 
-**Vuelta 3:** Buscar clase 0 nuevamente, pero ahora SÍ modificando U. En cada página con U=1, la ponemos en U=0 (segunda oportunidad). Si encontramos U=0, M=0, la tomamos.
+**Vuelta 3:** Repetir la vuelta 1. Ahora las páginas que tenían U=1 tienen U=0.
 
-**Vuelta 4:** Buscar clase 1 modificando U. En este punto, todas las páginas que tenían U=1 ahora tienen U=0. Tomamos la primera página con M=1 que encontremos.
+**Vuelta 4:** Repetir la vuelta 2. En este punto seguro se encuentra una víctima.
 
 \begin{theory}
 \textbf{Lógica de las cuatro vueltas de Clock-M:}
 
-Las vueltas 1 y 2 intentan encontrar una víctima sin dar segundas oportunidades. Si existe una página de clase 0 o 1, la encontraremos rápidamente sin resetear bits U. Esto es eficiente para el caso común.
-
-Las vueltas 3 y 4 dan segundas oportunidades. Si todas las páginas tenían U=1, ahora las reseteamos a U=0. Esto garantiza que eventualmente encontraremos una víctima, pero también da a las páginas recientemente usadas otra oportunidad antes de ser reemplazadas.
+La vuelta 1 busca la víctima ideal sin tocar nada. La vuelta 2 busca la segunda mejor opción y, de paso, apaga los bits U, lo que da una segunda oportunidad a las páginas usadas recientemente. Si tampoco hubo suerte, todos los bits U quedaron en 0, por lo que las vueltas 3 y 4 garantizan encontrar una víctima.
 \end{theory}
 
 ### Ejercicio Comparativo de Algoritmos
@@ -909,12 +916,18 @@ FIFO genera 15 page faults en esta secuencia. Podemos ver que a veces reemplaza 
 
 El algoritmo óptimo, conociendo todo el futuro, toma decisiones perfectas:
 
-\begin{center}
-\includegraphics[width=0.95\linewidth,keepaspectratio]{src/images/memoria-virtual/opt_table.png}
-\end{center}
+\footnotesize
+```
+Ref     7  0  1  2  0  3  0  4  2  3  0  3  2  1  2  0  1  7  0  1
+M0      7  7  7  2  2  2  2  2  2  2  2  2  2  2  2  2  2  7  7  7
+M1         0  0  0  0  0  0  4  4  4  0  0  0  0  0  0  0  0  0  0
+M2            1  1  1  3  3  3  3  3  3  3  3  1  1  1  1  1  1  1
+PF      F  F  F  F     F     F        F        F           F      
+```
+\normalsize
 Total Page Faults: 9
 
-OPT logra solo 9 page faults. Las decisiones clave incluyen: en la referencia 6 (página 3), reemplaza la página 7 porque su próxima referencia está muy lejos (posición 18). En la referencia 8 (página 4), reemplaza la página 1 cuya próxima referencia está en la posición 14. En la referencia 10 (página 3), reemplaza la página 4 que nunca se vuelve a usar.
+OPT logra solo 9 page faults. Las decisiones clave: en la referencia 4 (página 2) reemplaza la página 7, cuya próxima referencia es la 18. En la referencia 6 (página 3) reemplaza la página 1, que se vuelve a usar en la 14. En la referencia 8 (página 4) reemplaza la página 0, que se usa en la 11, más tarde que las páginas 2 y 3.
 
 #### Algoritmo Clock-M
 
@@ -922,75 +935,57 @@ Ahora veamos Clock-M con el detalle completo de los bits U y M. Para este ejempl
 
 `7R, 0R, 1W, 2R, 0R, 3W, 0W, 4R, 2W, 3R, 0R, 3R, 2R, 1R, 2W, 0R, 1R, 7W, 0R, 1R`
 
-Las páginas cargadas desde disco inician con U=0, M=0. Al acceder una página, se pone U=1. Al escribir una página, se pone M=1 (además de U=1).
+Al cargar una página queda con U=1 (por la referencia que produjo el page fault) y con M=1 solo si esa referencia es una escritura. Cada acceso posterior pone U=1, y cada escritura además pone M=1. Al cargar una página, el puntero avanza al marco siguiente. Cada celda se lee página(U,M), y el estado es el que queda después de la referencia:
 
-Analicemos algunos momentos clave del algoritmo:
-
+\footnotesize
 ```
-Ref 1: Acceso 7 (lectura)
-- Page fault, cargar en marco 0
-- Marcos: [7(0,0)] [ ] [ ]
-- Puntero: marco 1
-PF: 1
-
-Ref 4: Acceso 2 (lectura)
-- Page fault, necesita reemplazar
-- Puntero en marco 0: [7(0,0)] ← U=0,M=0 (clase 0)
-  → Víctima encontrada en vuelta 1
-  → Reemplazar 7 por 2
-- Marcos: [2(0,0)] [0(0,0)] [1(0,1)]
-PF: 4
-
-Ref 6: Acceso 3 (escritura)
-- Page fault, necesita reemplazar
-- Estado actual: [2(0,0)] [0(1,0)] [1(0,1)]
-- Puntero en marco 1:
-  
-  Vuelta 1: Buscar (U=0,M=0)
-  - Marco 1: [0(1,0)] → U=1, siguiente
-  - Marco 2: [1(0,1)] → M=1, siguiente
-  - Marco 0: [2(0,0)] → U=0,M=0 - ¡Víctima!
-  
-- Reemplazar página 2 por página 3
-- Marcos: [3(0,1)] [0(1,0)] [1(0,1)]
-PF: 5
-
-Ref 8: Acceso 4 (lectura)
-- Page fault, necesita reemplazar
-- Estado actual: [3(0,1)] [0(1,1)] [1(0,1)]
-- Todas las páginas tienen M=1 o U=1
-  
-  Vuelta 1: No encuentra clase 0
-  Vuelta 2: Buscar (U=0,M=1)
-  - Marco 2: [1(0,1)] → U=0,M=1 - ¡Víctima!
-  
-- Debe escribir página 1 a disco (dirty)
-- Reemplazar página 1 por página 4
-- Marcos: [3(0,1)] [0(1,1)] [4(0,0)]
-PF: 6
+Ref  Acceso  M0       M1       M2       Puntero  PF  Víctima (vuelta)
+1    7R      7(1,0)   -        -        M1       F
+2    0R      7(1,0)   0(1,0)   -        M2       F
+3    1W      7(1,0)   0(1,0)   1(1,1)   M0       F
+4    2R      2(1,0)   0(0,0)   1(0,1)   M1       F   7 (3)
+5    0R      2(1,0)   0(1,0)   1(0,1)   M1
+6    3W      2(1,0)   0(0,0)   3(1,1)   M0       F   1 (2) escribe
+7    0W      2(1,0)   0(1,1)   3(1,1)   M0
+8    4R      4(1,0)   0(0,1)   3(0,1)   M1       F   2 (3)
+9    2W      4(1,0)   2(1,1)   3(0,1)   M2       F   0 (2) escribe
+10   3R      4(1,0)   2(1,1)   3(1,1)   M2
+11   0R      0(1,0)   2(0,1)   3(0,1)   M1       F   4 (3)
+12   3R      0(1,0)   2(0,1)   3(1,1)   M1
+13   2R      0(1,0)   2(1,1)   3(1,1)   M1
+14   1R      1(1,0)   2(0,1)   3(0,1)   M1       F   0 (3)
+15   2W      1(1,0)   2(1,1)   3(0,1)   M1
+16   0R      1(1,0)   2(0,1)   0(1,0)   M0       F   3 (2) escribe
+17   1R      1(1,0)   2(0,1)   0(1,0)   M0
+18   7W      1(0,0)   7(1,1)   0(1,0)   M2       F   2 (2) escribe
+19   0R      1(0,0)   7(1,1)   0(1,0)   M2
+20   1R      1(1,0)   7(1,1)   0(1,0)   M2
 ```
+\normalsize
 
-El algoritmo continúa de esta manera, clasificando páginas en las cuatro clases y prefiriendo víctimas clean sobre dirty cuando es posible. Al final de la secuencia, Clock-M logra 10 page faults.
+En la referencia 4 no hay ninguna página con U=0: la vuelta 1 falla, la vuelta 2 apaga todos los bits U, y en la vuelta 3 la página 7 (que ahora es clase 0) resulta víctima. En la referencia 6 la víctima es la página 1, que está modificada y hay que escribirla a disco. Al final, Clock-M produce 11 page faults y 4 escrituras a disco.
 
 \begin{example}
 \textbf{Observaciones del ejercicio comparativo:}
 
-Clock-M realizó dos vueltas completas en las referencias 6 y 8, demostrando el mecanismo de búsqueda en múltiples vueltas. En la referencia 8, no encontró páginas de clase 0 en la vuelta 1, así que buscó clase 1 en la vuelta 2. Las escrituras incrementan M, haciendo a las páginas menos deseables como víctimas, lo cual es correcto porque reemplazarlas requiere I/O adicional. El algoritmo evitó escribir páginas dirty cuando pudo encontrar víctimas clean.
+En las referencias 4, 8, 11 y 14 se llegó a la vuelta 3, porque todas las candidatas tenían U=1 o M=1. En las referencias 6, 9, 16 y 18 la víctima se encontró en la vuelta 2 y estaba modificada, por lo que hubo que escribirla a disco. Clock-M prefiere víctimas limpias, pero solo entre las que no fueron usadas recientemente.
 \end{example}
 
 ### Comparación Final
 
 Resumiendo los resultados de todos los algoritmos en esta secuencia:
 
-| Algoritmo    | Page Faults | Complejidad | Hardware Requerido |
-|--------------|-------------|-------------|--------------------|
-| FIFO         | 15          | O(1)        | Ninguno            |
-| Óptimo (OPT) | 9           | O(n)        | Conocer futuro     |
-| LRU          | 12          | O(n)        | Timestamp          |
-| Clock        | 11          | O(n)        | Bit U              |
-| Clock-M      | 10          | O(n)        | Bits U y M         |
+| Algoritmo    | Page Faults | Escrituras a disco | Complejidad | Requiere |
+|--------------|-------------|--------------------|-------------|----------|
+| FIFO         | 15          | 5                  | O(1)        | Nada especial |
+| Óptimo (OPT) | 9           | 4                  | O(n)        | Conocer el futuro |
+| LRU          | 12          | 4                  | O(n)        | Timestamp |
+| Clock        | 14          | 5                  | O(n)        | Bit U |
+| Clock-M      | 11          | 4                  | O(n)        | Bits U y M |
 
-Las conclusiones son claras. El algoritmo óptimo es inalcanzable en la práctica pero nos da una cota inferior: sabemos que ningún algoritmo real puede hacer mejor que 9 page faults en esta secuencia. Clock-M se acerca bastante al óptimo (10 vs 9), logrando solo un page fault más. FIFO es el peor, con 15 page faults (67% más que el óptimo). El bit M realmente ayuda: Clock-M es mejor que Clock simple gracias a evitar escrituras a disco cuando es posible.
+Para contar las escrituras usamos las mismas lecturas y escrituras en todos los algoritmos.
+
+El algoritmo óptimo es inalcanzable en la práctica pero nos da una cota inferior: ningún algoritmo real puede hacer menos de 9 page faults en esta secuencia. LRU (12) y Clock-M (11) quedan relativamente cerca, mientras que FIFO es el peor, con 15. En esta secuencia Clock-M supera a Clock en page faults y en escrituras, aunque su objetivo principal es evitar escrituras y no siempre produce menos page faults.
 
 ## Thrashing
 
@@ -1013,7 +1008,7 @@ Thrashing es un estado del sistema donde se dedica más tiempo a manejar page fa
 
 Los síntomas son inconfundibles y dramáticos. La utilización de CPU cae a niveles muy bajos (menos del 20%), mientras el disco trabaja constantemente al 100% de su capacidad. Los procesos avanzan extremadamente lento, y el sistema se vuelve prácticamente inutilizable para los usuarios.
 
-Veamos un ejemplo numérico concreto. Consideremos un sistema con 1 GiB de RAM y 10 procesos ejecutando simultáneamente. Cada proceso necesita un working set de 150 MiB para funcionar eficientemente. El total necesario sería 10 × 150 MiB = 1500 MiB, pero solo tenemos 1000 MiB disponibles. Hay un déficit de 500 MiB.
+Veamos un ejemplo numérico concreto. Consideremos un sistema con 1000 MiB de RAM disponibles y 10 procesos ejecutando simultáneamente. Cada proceso necesita un working set de 150 MiB para funcionar eficientemente. El total necesario sería 10 × 150 MiB = 1500 MiB, pero solo tenemos 1000 MiB disponibles. Hay un déficit de 500 MiB.
 
 ¿Qué sucede en esta situación? Solo aproximadamente 6 procesos caben cómodamente en memoria (6 × 150 = 900 MiB). Los otros 4 procesos generan page faults constantemente. Cuando cargamos páginas del proceso A, debemos quitar páginas del proceso B. Entonces el proceso B genera page faults, quitando páginas del proceso C. El proceso C genera page faults, quitando páginas del proceso A. El resultado es un ciclo vicioso sin fin.
 
@@ -1045,7 +1040,7 @@ Para prevenir o recuperarse del thrashing, primero debemos detectarlo. Existen v
 
 La primera es la *page fault rate*. Si la tasa de page faults por segundo excede un umbral (por ejemplo, 10 page faults por segundo por proceso), es una señal clara de thrashing.
 
-La segunda es la relación entre actividad de disco y CPU. Si (Disk I/O %) / (CPU %) es mayor que 5, el thrashing es probable. En condiciones normales, con 20% de disco y 80% de CPU, el ratio es 0.25. Durante thrashing, con 95% de disco y 5% de CPU, el ratio es 19, indicando claramente el problema.
+La segunda es la relación entre actividad de disco y CPU. Si (Disk I/O %) / (CPU %) es mucho mayor que 1 (por ejemplo, 4 o más), el thrashing es probable. En condiciones normales, con 20% de disco y 80% de CPU, el ratio es 0.25. Durante thrashing, con 95% de disco y 5% de CPU, el ratio es 19, indicando claramente el problema.
 
 La tercera métrica es el tiempo promedio de servicio de page faults. Si el tiempo promedio para resolver un page fault excede 50 milisegundos, es señal de que el disco no da abasto con la carga de trabajo.
 
@@ -1075,11 +1070,11 @@ La respuesta depende del contexto. Si el thrashing es causado por una genuina fa
 
 **Pregunta 3:** *Un sistema tiene 20% de utilización de CPU y 90% de utilización de disco. ¿Está en thrashing? ¿Qué hacer?*
 
-Este es un caso claro de thrashing. El ratio Disk/CPU es 90/20 = 4.5, que es muy alto (lo normal sería menos de 1). Las acciones inmediatas incluyen identificar los procesos con alta tasa de page faults, suspender procesos menos críticos, verificar que los working sets no excedan la RAM disponible, y definitivamente no agregar más procesos al sistema.
+Muy probablemente sí (conviene confirmarlo con la tasa de page faults, porque también podría ser E/S normal de archivos). El ratio Disk/CPU es 90/20 = 4.5, que es muy alto (lo normal sería menos de 1). Las acciones inmediatas incluyen identificar los procesos con alta tasa de page faults, suspender procesos menos críticos, verificar que los working sets no excedan la RAM disponible, y definitivamente no agregar más procesos al sistema.
 
 **Pregunta 4:** *¿Puede ocurrir thrashing con mucha RAM libre?*
 
-Sorprendentemente, la respuesta es sí, aunque en casos raros. Esto puede ocurrir si el algoritmo de reemplazo es muy malo. Por ejemplo, FIFO podría reemplazar constantemente páginas que están siendo usadas, si todas las páginas del working set son "viejas" según el criterio de FIFO. El resultado serían page faults continuos a pesar de tener RAM libre. Sin embargo, este escenario es muy poco común; el thrashing típico es causado por falta genuina de memoria física.
+Sí, si el proceso tiene un límite de marcos menor que su working set (por ejemplo, con reemplazo local o con un límite de memoria como el de los *cgroups* de Linux). En ese caso el proceso reemplaza una y otra vez sus propias páginas, aunque haya memoria libre en el resto del sistema. Con reemplazo global y sin límites, en cambio, mientras haya marcos libres no se reemplaza ninguna página.
 
 \begin{infobox}
 \textbf{Prevención vs. Recuperación:}
@@ -1113,6 +1108,7 @@ typedef struct {
     Frame frames[NUM_FRAMES];
     int clock_hand;         // Puntero del reloj
     int page_faults;        // Contador de page faults
+    int accesses;           // Contador de referencias
 } SystemState;
 
 // Tipo de acceso
@@ -1130,6 +1126,7 @@ void init_system(SystemState *sys) {
     }
     sys->clock_hand = 0;
     sys->page_faults = 0;
+    sys->accesses = 0;
 }
 
 // Imprimir estado de marcos
@@ -1194,8 +1191,8 @@ int clock_m_find_victim(SystemState *sys) {
         printf("Siguiente\n");
     }
     
-    // Vuelta 2: Buscar clase 1 (U=0, M=1) sin modificar bits
-    printf("  Vuelta 2: Buscando (U=0, M=1)\n");
+    // Vuelta 2: Buscar clase 1 (U=0, M=1), reseteando U
+    printf("  Vuelta 2: Buscando (U=0, M=1) y reseteando U\n");
     for (int i = 0; i < NUM_FRAMES; i++) {
         int idx = (start + i) % NUM_FRAMES;
         Frame *f = &sys->frames[idx];
@@ -1209,22 +1206,21 @@ int clock_m_find_victim(SystemState *sys) {
             sys->clock_hand = (idx + 1) % NUM_FRAMES;
             return victim;
         }
+        if (f->referenced) {
+            f->referenced = false;  // Segunda oportunidad
+            printf("Resetear U=0, ");
+        }
         printf("Siguiente\n");
     }
     
-    // Vuelta 3: Buscar clase 0 (U=0, M=0) reseteando U
-    printf("  Vuelta 3: Buscando (U=0, M=0) y reseteando U\n");
+    // Vuelta 3: igual que la vuelta 1, con los bits U ya en 0
+    printf("  Vuelta 3: Buscando (U=0, M=0)\n");
     for (int i = 0; i < NUM_FRAMES; i++) {
         int idx = (start + i) % NUM_FRAMES;
         Frame *f = &sys->frames[idx];
         
         printf("    Marco %d: pág %d (U=%d, M=%d) → ",
                idx, f->page, f->referenced, f->modified);
-        
-        if (f->referenced) {
-            printf("Resetear U=0, ");
-            f->referenced = false;
-        }
         
         if (!f->referenced && !f->modified) {
             printf("Clase 0 - Víctima encontrada!\n");
@@ -1265,7 +1261,7 @@ void access_page(SystemState *sys, int page, AccessType type) {
     
     printf("\n─────────────────────────────────────────\n");
     printf("Acceso %d: Página %d (%s)\n", 
-           sys->page_faults + 1, page, access_str);
+           ++sys->accesses, page, access_str);
     
     // Buscar página en marcos
     int frame_idx = find_page(sys, page);
@@ -1289,6 +1285,7 @@ void access_page(SystemState *sys, int page, AccessType type) {
             // Hay marco vacío, cargar directamente
             printf("  Marco %d está vacío, cargar página %d\n", 
                    frame_idx, page);
+            sys->clock_hand = (frame_idx + 1) % NUM_FRAMES;
         } else {
             // No hay marcos vacíos, ejecutar algoritmo de reemplazo
             printf("  No hay marcos vacíos, ejecutar Clock-M\n");
@@ -1387,7 +1384,7 @@ El simulador define estructuras para representar marcos de memoria, cada uno con
 
 Las funciones clave implementan la lógica del algoritmo. `find_page()` busca si una página está en RAM. `find_empty_frame()` busca marcos vacíos. La función más importante es `clock_m_find_victim()`, que implementa las cuatro vueltas del algoritmo Clock-M con salida detallada para propósitos educativos.
 
-La vuelta 1 busca páginas de clase 0 (U=0, M=0) sin modificar bits. Si encuentra una, la selecciona inmediatamente como víctima. La vuelta 2 busca páginas de clase 1 (U=0, M=1), también sin modificar bits. La vuelta 3 busca nuevamente clase 0, pero ahora resetea los bits U de las páginas con U=1, dándoles una segunda oportunidad. La vuelta 4 busca clase 1 con los bits U ya reseteados por la vuelta 3, garantizando que eventualmente encontrará una víctima.
+La vuelta 1 busca páginas de clase 0 (U=0, M=0) sin modificar bits. Si encuentra una, la selecciona inmediatamente como víctima. La vuelta 2 busca páginas de clase 1 (U=0, M=1) y resetea los bits U de las que descarta, dándoles una segunda oportunidad. La vuelta 3 busca nuevamente clase 0. La vuelta 4 busca clase 1 con los bits U ya reseteados por la vuelta 2, garantizando que eventualmente encontrará una víctima.
 
 La función `access_page()` maneja tanto hits como page faults. En un hit, simplemente actualiza los bits referenced y modified según el tipo de acceso. En un page fault, primero busca un marco vacío; si no hay, llama al algoritmo de reemplazo. Si la víctima está modificada, simula escribirla a disco antes de reemplazarla.
 
@@ -1402,29 +1399,35 @@ Formato: [pág(U,M)] donde U=Referenced, M=Modified
 
 ─────────────────────────────────────────
 Acceso 1: Página 7 (LECTURA)
-  PAGE FAULT: Página 7 no está en RAM
+PAGE FAULT: Página 7 no está en RAM
   Marco 0 está vacío, cargar página 7
   [I/O] Leer página 7 desde disco
-Marcos: [7(0,0)] [  -  ] [  -  ] [  -  ]  Clock→1
+Marcos: [7(1,0)] [  -  ] [  -  ] [  -  ]  Clock→1
+
+[...]
 
 ─────────────────────────────────────────
 Acceso 8: Página 4 (LECTURA)
-  PAGE FAULT: Página 4 no está en RAM
+PAGE FAULT: Página 4 no está en RAM
   No hay marcos vacíos, ejecutar Clock-M
   Buscando víctima con Clock-M...
   Vuelta 1: Buscando (U=0, M=0)
-    Marco 0: pág 7 (U=0, M=0) → Clase 0 - Víctima encontrada!
-  Reemplazar página 7 (en marco 0)
+    Marco 1: pág 0 (U=1, M=1) → Siguiente
+    Marco 2: pág 1 (U=0, M=1) → Siguiente
+    Marco 3: pág 2 (U=0, M=0) → Clase 0 - Víctima encontrada!
+  Reemplazar página 2 (en marco 3)
   [I/O] Leer página 4 desde disco
-Marcos: [4(0,0)] [0(1,1)] [1(0,1)] [3(0,1)]  Clock→1
+Marcos: [3(1,1)] [0(1,1)] [1(0,1)] [4(1,0)]  Clock→0
+
+[...]
 
 ═══════════════════════════════════════════
   RESUMEN FINAL
 ═══════════════════════════════════════════
 Total de referencias: 15
-Total de page faults: 9
-Hit rate: 40.00%
-Page fault rate: 60.00%
+Total de page faults: 8
+Hit rate: 46.67%
+Page fault rate: 53.33%
 ```
 
 El simulador es una herramienta educativa valiosa. Permite ver exactamente cómo el algoritmo toma decisiones, cómo maneja los bits U y M, cuándo da segundas oportunidades, y por qué ciertas páginas son seleccionadas como víctimas. Modificar la secuencia de referencias en el código permite experimentar con diferentes patrones de acceso y observar cómo responde el algoritmo.
@@ -1445,6 +1448,6 @@ Los algoritmos de reemplazo de páginas son fundamentales para el rendimiento de
 
 El thrashing representa el límite de lo que la memoria virtual puede lograr. Ocurre cuando intentamos ejecutar demasiados procesos simultáneamente, excediendo la capacidad de la memoria física. La prevención del thrashing requiere controlar el grado de multiprogramación, estimar working sets, y estar dispuesto a suspender procesos cuando la memoria es insuficiente.
 
-Los sistemas operativos modernos combinan todas estas técnicas: demand paging para cargar páginas solo cuando se necesitan, algoritmos sofisticados de reemplazo como Clock-M, monitoreo continuo para detectar condiciones de thrashing, y mecanismos de prevención basados en working sets o page fault frequency. El resultado es un sistema que puede ejecutar eficientemente muchos procesos grandes en hardware con memoria física limitada, todo de manera transparente para las aplicaciones.
+Los sistemas operativos modernos combinan todas estas técnicas: demand paging para cargar páginas solo cuando se necesitan, algoritmos de reemplazo que aproximan LRU (de la familia de Clock), monitoreo continuo para detectar condiciones de thrashing, y mecanismos de prevención basados en working sets o page fault frequency. El resultado es un sistema que puede ejecutar eficientemente muchos procesos grandes en hardware con memoria física limitada, todo de manera transparente para las aplicaciones.
 
 La memoria virtual es un ejemplo perfecto de cómo la abstracción en sistemas operativos puede simplificar la programación mientras mejora la utilización de recursos. Los programadores escriben código como si tuvieran acceso ilimitado a memoria contigua, mientras el sistema operativo y el hardware colaboran detrás de escena para hacer realidad esta ilusión, manejando la complejidad de la paginación, el reemplazo, y la gestión de memoria física de manera completamente transparente.
