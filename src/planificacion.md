@@ -58,9 +58,9 @@ Operando en una escala temporal de segundos, el planificador a mediano plazo dec
 Este mecanismo es crucial para mantener el balance entre rendimiento y utilización de memoria. Un proceso suspendido no consume RAM, pero reactivarlo requiere traerlo de vuelta desde el disco, una operación costosa en tiempo.
 
 #### Planificación a Corto Plazo (CPU Scheduler)
-El planificador a corto plazo (dispatcher) es el corazón del sistema de planificación y el enfoque principal de este capítulo. Opera a velocidades de milisegundos, decidiendo constantemente qué proceso de la cola READY debe ejecutarse en el CPU.
+El planificador a corto plazo (CPU scheduler) es el corazón del sistema de planificación y el enfoque principal de este capítulo. Opera a velocidades de milisegundos, decidiendo constantemente qué proceso de la cola READY debe ejecutarse en el CPU. El *dispatcher* es el módulo que luego le entrega el CPU al proceso elegido.
 \begin{example}
-En un sistema típico, el planificador a corto plazo puede tomar decisiones cada 10-100 milisegundos, mientras que el planificador a largo plazo puede tomar decisiones cada varios segundos o incluso minutos.
+En un sistema típico, el planificador a corto plazo puede tomar decisiones cada pocos milisegundos, mientras que el planificador a largo plazo puede tomar decisiones cada varios segundos o incluso minutos.
 \end{example}
 
 ### Tipos de Planificación
@@ -92,13 +92,15 @@ Las métricas orientadas al usuario capturan la experiencia percibida. El **tiem
 El **tiempo de espera** (waiting time) cuantifica cuánto tiempo un proceso pasó esperando en la cola READY, sin ejecutarse:
 
   $$
-  t_{espera} = t_{retorno} - t_{ejecucion}
+  t_{espera} = t_{retorno} - t_{CPU} - t_{E/S}
   $$
+
+En procesos sin operaciones de E/S se reduce a $t_{retorno} - t_{CPU}$.
 
 El **tiempo de respuesta** (response time) es particularmente importante en sistemas interactivos, midiendo cuánto tiempo transcurre desde que un proceso llega hasta que comienza su primera ejecución:  
 
   $$ 
-  t_{respuesta} = t_{primera_ejecucion} - t_{llegada}
+  t_{respuesta} = t_{primera\ ejecución} - t_{llegada}
   $$
 \begin{highlight}
 Un usuario percibe la velocidad de un sistema principalmente a través del tiempo de respuesta, no del tiempo de retorno. Un proceso que comienza a ejecutarse inmediatamente pero tarda mucho en terminar puede sentirse más responsivo que uno que termina rápido pero tarda en comenzar.
@@ -120,7 +122,7 @@ Esta clasificación importa porque un buen algoritmo de planificación debería 
 
 ### Eventos que Provocan Planificación
 
-El planificador no toma decisiones en momentos arbitrarios, sino que se invoca en respuesta a eventos específicos del sistema. Estos eventos tienen diferentes prioridades, lo que determina su orden de procesamiento cuando ocurren simultáneamente.  
+El planificador no toma decisiones en momentos arbitrarios, sino que se invoca en respuesta a eventos específicos del sistema. En los ejercicios se les asigna por convención un orden, que determina cómo se procesan cuando ocurren simultáneamente.  
 
 La **interrupción de reloj** tiene la prioridad más alta. Ocurre cuando el quantum de tiempo asignado a un proceso se agota en un sistema preemptivo. Esta interrupción garantiza que el sistema operativo retome el control periódicamente, evitando que un proceso monopolice el CPU.  
 
@@ -145,7 +147,7 @@ Su implementación es trivial: una simple cola enlazada donde nuevos procesos se
 La característica definitoria de FCFS es su justicia absoluta en términos de orden de llegada. No puede haber starvation (inanición) porque todos los procesos eventualmente llegarán al frente de la cola. El algoritmo es completamente predecible: si conocés el orden de llegada y los tiempos de ejecución, podés calcular exactamente cuándo ejecutará cada proceso.
 
 \begin{theory}
-FCFS es óptimo en un sentido limitado: minimiza la varianza del tiempo de espera. Todos los procesos esperan aproximadamente lo mismo (relativo a su posición en la cola), sin favorecimientos ni discriminación.
+FCFS es óptimo en un sentido limitado: entre los algoritmos para una sola CPU, minimiza el máximo tiempo de retorno (ningún proceso queda postergado en favor de otros que llegaron después).
 \end{theory}
 
 Sin embargo, FCFS sufre del **efecto convoy**: un proceso largo puede retener todos los procesos cortos que llegan después, resultando en tiempos de espera promedio pobres. Imaginá una fila de supermercado donde alguien con un carrito lleno está adelante de cinco personas con un solo artículo cada una. El tiempo de espera promedio es terrible, aunque técnicamente sea "justo".  
@@ -158,7 +160,7 @@ SJF adopta un enfoque radicalmente diferente: en lugar de orden de llegada, ejec
 Cuando un proceso termina o se bloquea, el planificador examina todos los procesos en la cola READY, identifica el que requiere menos tiempo de CPU, y lo ejecuta hasta su terminación. No hay preemptividad: una vez que un proceso comienza, continúa hasta bloquearse o terminar.
 
 \begin{highlight}
-SJF es matemáticamente óptimo para minimizar el tiempo de retorno promedio. Ningún otro algoritmo no preemptivo puede lograr un mejor tiempo de retorno promedio que SJF. Esta es una garantía teórica demostrable.
+SJF es matemáticamente óptimo para minimizar el tiempo de retorno promedio. Cuando todos los procesos están disponibles al mismo tiempo y se conocen sus duraciones, ningún otro algoritmo logra un mejor tiempo de retorno promedio. Con llegadas en distintos instantes, la versión no preemptiva ya no lo garantiza.
 \end{highlight}
 
 La intuición detrás de esta optimalidad es simple: ejecutar primero trabajos cortos significa que muchos procesos terminan rápidamente, reduciendo el tiempo promedio de espera. Pensá en la fila del supermercado: si las personas con pocos artículos pasan primero, el tiempo de espera promedio disminuye dramáticamente.  
@@ -186,7 +188,7 @@ Comparación entre la duración real de los procesos y la estimación de CPU uti
 }
 \end{center}
 
-En la práctica, sistemas operativos modernos suelen usar valores de α entre 0.5 y 0.8, favoreciendo levemente la reactividad sobre la estabilidad. Algunos sistemas incluso ajustan α dinámicamente basándose en la variabilidad observada del proceso.
+En la práctica, los sistemas de propósito general no implementan SJF puro, pero la idea de estimar el comportamiento futuro a partir del pasado reciente aparece en muchos de sus mecanismos.
 
 El segundo problema que enfrenta **SJF** es más serio: starvation severa. Un proceso largo puede nunca ejecutarse si constantemente llegan procesos más cortos. En un sistema ocupado, un trabajo de varias horas podría quedar perpetuamente postergado, esperando un momento de calma que nunca llega.
 \begin{warning}
@@ -208,7 +210,7 @@ al_llegar_nuevo_proceso(proceso_nuevo):
 ```
 
 Esta agresividad en la preempción mejora aún más el tiempo de retorno promedio comparado con SJF. Procesos cortos que llegan tarde no necesitan esperar a que termine el proceso largo actualmente en ejecución; pueden apropiarse del CPU inmediatamente.  
-Sin embargo, el costo es considerable. El overhead de context switches puede volverse prohibitivo en sistemas con muchos procesos cortos llegando constantemente. Cada cambio de contexto implica guardar registros, actualizar tablas de páginas, invalidar cachés del CPU, y restaurar el estado del nuevo proceso.  
+Sin embargo, el costo es considerable. El overhead de context switches puede volverse prohibitivo en sistemas con muchos procesos cortos llegando constantemente. Cada cambio de contexto implica guardar registros, cambiar de tablas de páginas, perder localidad en cachés y TLB, y restaurar el estado del nuevo proceso.  
 Peor aún, la starvation se vuelve aún más severa que en SJF. Un proceso largo puede iniciarse, ejecutarse unos milisegundos, ser expropiado por un proceso corto, volver a iniciar brevemente, ser expropiado nuevamente, y así sucesivamente sin nunca llegar a completarse.
 \begin{example}
 En un servidor web procesando miles de requests cortos por segundo, un proceso de backup que requiere 10 minutos de CPU podría ser constantemente expropiado y tomar horas o días en completarse, aunque técnicamente solo necesita 10 minutos de CPU.
@@ -225,7 +227,7 @@ El algoritmo mantiene una cola circular de procesos READY. El planificador asign
 1. Asignar quantum Q a cada proceso
 2. Ejecutar proceso por máximo Q unidades de tiempo
 3. Si no termina, mover al final de cola READY
-4. Si se bloquea antes de Q, no pierde el quantum restante
+4. Si se bloquea antes de Q, al volver recibe un quantum completo
 5. Seleccionar siguiente proceso de la cola
 ```
 
@@ -237,7 +239,7 @@ El tiempo de respuesta en Round Robin está acotado: un proceso con $n$ procesos
 
 La selección del quantum es un arte sutil que requiere balance cuidadoso. Un quantum demasiado pequeño (por ejemplo, 1 milisegundo) resulta en overhead excesivo: el sistema pasa más tiempo cambiando entre procesos que realmente ejecutándolos. Un quantum demasiado grande (por ejemplo, 1 segundo) degrada Round Robin prácticamente a FCFS: la mayoría de procesos terminarán antes de agotar su quantum.  
 
-La regla práctica tradicional sugiere quantums de 10-100 milisegundos, significativamente mayores que el tiempo de context switch (típicamente 0.1-1 milisegundo en hardware moderno). Esto mantiene el overhead de cambio de contexto bajo 1-10% del tiempo total de CPU.  
+La regla práctica tradicional sugiere quantums de 10-100 milisegundos, significativamente mayores que el tiempo de context switch (del orden de microsegundos en hardware moderno, aunque el costo indirecto por cachés y TLB puede ser mayor). Esto mantiene bajo el overhead del cambio de contexto.  
 
 Round Robin no es óptimo para tiempo de retorno. De hecho, puede tener uno de los peores tiempos de retorno promedio entre todos los algoritmos. Un proceso que requiere 100 milisegundos de CPU y es el único en el sistema terminará en exactamente 100ms con cualquier algoritmo. Pero con Round Robin compartiendo el CPU con otros 9 procesos (Q=10ms), ese mismo proceso tardará aproximadamente 1 segundo en completarse: 10ms por turno, 10 turnos total, con 90ms de espera entre cada turno.  
 
@@ -251,7 +253,7 @@ Sin embargo, para sistemas interactivos modernos, este compromiso vale la pena. 
 
 Esta frase, cuando la dijo el profe, sonó casi zen y sin sentido, pero resume un principio crítico que aparece en ejercicios de planificación: **una operación atómica no puede ser interrumpida, ni siquiera cuando expira el quantum**. 
 
-Una operación atómica es indivisible: o se ejecuta completa o no se ejecuta. Para garantizar esta propiedad, el sistema debe deshabilitar interrupciones durante su ejecución. Esto significa que el timer interrupt que normalmente causa un context switch al expirar el quantum simplemente no puede ocurrir mientras la operación atómica está en progreso.
+Una operación atómica es indivisible: o se ejecuta completa o no se ejecuta. A nivel de hardware son instrucciones muy breves; el kernel puede además deshabilitar interrupciones en secciones cortas. En los ejercicios, una operación atómica larga se modela como un intervalo durante el cual el timer no puede expropiar al proceso. No hay que confundirla con una sección crítica protegida por un mutex o semáforo: durante ella el proceso sí puede ser expropiado.
 
 \begin{warning}
 En ejercicios de planificación con Round-Robin:
@@ -259,7 +261,7 @@ En ejercicios de planificación con Round-Robin:
 Si un proceso está ejecutando una operación atómica de 15ms y su quantum es de 10ms, el proceso \textbf{NO} será expropiado a los 10ms. Continuará hasta completar los 15ms de la operación atómica, y recién entonces el scheduler podrá actuar. El quantum efectivo en ese caso fue de 15ms, no 10ms.
 \end{warning}
 
-Este comportamiento puede parecer una violación del algoritmo RR, pero es necesario para mantener la corrección del sistema. La atomicidad es una garantía de seguridad que tiene prioridad sobre las políticas de planificación.
+Este comportamiento puede parecer una violación del algoritmo RR, pero en el modelo del ejercicio la atomicidad tiene prioridad sobre la política de planificación.
 
 
 ### Virtual Round Robin (VRR)
@@ -276,15 +278,15 @@ Estado inicial: Cola READY = [P1, P2, P3], Q=10ms
 
 t=0-8: P1 ejecuta 8ms, se bloquea para I/O → va a AUXILIARY con quantum_restante=2ms
 t=8-18: P2 ejecuta 10ms completos → va al final de READY
-t=18-20: I/O de P1 termina
-t=20-22: P1 (desde AUXILIARY) ejecuta sus 2ms restantes, termina
-t=22-32: P3 ejecuta su turno
+t=15:    termina la I/O de P1 → entra a AUXILIARY
+t=18-20: P1 (desde AUXILIARY) ejecuta sus 2ms restantes, termina
+t=20-30: P3 ejecuta su turno
 ```
 
 Esta modificación beneficia desproporcionadamente a procesos interactivos y editores de texto que se bloquean frecuentemente esperando input del usuario. Estos procesos obtienen respuesta más rápida sin penalizar significativamente a procesos CPU-bound.
 
 \begin{infobox}
-VRR implementa una forma sutil de aging: el quantum restante efectivamente actúa como un boost de prioridad temporal. Procesos que se comportan "bien" bloqueándose voluntariamente reciben trato preferencial la próxima vez que necesiten el CPU.
+VRR compensa la desventaja que Round Robin impone a los procesos I/O-bound: la cola AUXILIARY actúa como un boost de prioridad temporal. Procesos que se comportan "bien" bloqueándose voluntariamente reciben trato preferencial la próxima vez que necesiten el CPU.
 \end{infobox}
 
 El costo es complejidad de implementación adicional: el sistema operativo debe rastrear quantum restante para cada proceso y gestionar dos colas separadas. En la práctica, el overhead es modesto y el beneficio en responsividad justifica la complejidad extra.
@@ -295,7 +297,7 @@ HRRN intenta capturar lo mejor de SJF y FCFS en un solo algoritmo, balanceando l
 
 La métrica central es el *response ratio* (ratio de respuesta), calculado para cada proceso como:
 $$
-Response Ratio = (t_{espera} + t_{servicio}) / t_{servicio}
+\text{Response Ratio} = (t_{espera} + t_{servicio}) / t_{servicio}
 $$
 
 El planificador siempre selecciona el proceso con el mayor response ratio. Miremos qué significa esta fórmula. Un proceso que acaba de llegar tiene tiempo de espera cero, entonces su ratio es simplemente 1.0. A medida que espera, el numerador crece linealmente, aumentando su ratio y por lo tanto su prioridad.  
@@ -303,8 +305,8 @@ El planificador siempre selecciona el proceso con el mayor response ratio. Mirem
 Procesos cortos (Tiempo_servicio pequeño) naturalmente tienen ratios más altos, dándoles preferencia similar a SJF. Pero procesos largos que han esperado mucho tiempo eventualmente tendrán ratios muy altos también, garantizando que eventualmente ejecuten.  
 
 \begin{example}
-Proceso A: $t_{servicio} = 5ms, t_{espera} = 10ms -> ratio = (10+5)/5 = 3.0$\\
-Proceso B: $t_{servicio} = 20ms, t_{espera} = 40ms -> ratio = (40+20)/20 = 3.0$
+Proceso A: $t_{servicio} = 5ms, t_{espera} = 10ms \rightarrow ratio = (10+5)/5 = 3.0$\\
+Proceso B: $t_{servicio} = 20ms, t_{espera} = 40ms \rightarrow ratio = (40+20)/20 = 3.0$
 
 Ambos tienen el mismo ratio, aunque B es más largo. El tiempo de espera de B compensa su mayor longitud.
 \end{example}
@@ -331,10 +333,10 @@ Planificación por prioridades sin aging sufre de starvation severa. Procesos de
 
 El aging en sistemas de prioridad típicamente incrementa la prioridad de un proceso en función de su tiempo de espera:
 $$
-prioridad_{efectiva} = prioridad_{base} + (tiempo_{espera} / factor_{aging})
+prioridad_{efectiva} = prioridad_{base} - (tiempo_{espera} / factor_{aging})
 $$
 
-El `factor_aging` controla qué tan rápido crece la prioridad. Un factor pequeño significa que procesos de baja prioridad rápidamente alcanzan prioridad competitiva. Un factor grande significa que deben esperar mucho tiempo antes de volverse relevantes.  
+Con la convención usada arriba (0 es la prioridad máxima), restar mejora la prioridad; si un número mayor significa más prioridad, hay que sumar. El `factor_aging` controla qué tan rápido mejora. Un factor pequeño significa que procesos de baja prioridad rápidamente alcanzan prioridad competitiva. Un factor grande significa que deben esperar mucho tiempo antes de volverse relevantes.  
 
 Los sistemas de prioridades brillan en contextos de tiempo real donde ciertos procesos tienen deadlines estrictos. Un controlador de motor en un auto autónomo debe ejecutarse cada 10ms sin excepción, mientras que la actualización de la pantalla de entretenimiento puede esperar. Las prioridades proporcionan las garantías necesarias para estos escenarios.
 
@@ -366,7 +368,7 @@ Multilevel Feedback Queue implementa una forma de machine learning primitivo: ob
 \end{theory}
 Este enfoque adaptativo es poderoso pero tiene costos. La complejidad de implementación es considerable: el sistema operativo debe rastrear múltiples colas, implementar múltiples algoritmos simultáneamente, aplicar reglas de promoción y demotion, y prevenir starvation mediante aging cuidadoso entre colas.
 Tuning el sistema también es un desafío.¿Cuántas colas? ¿Qué quantum para cada una? ¿Cuándo promover procesos? ¿Con qué frecuencia aplicar aging? Cada parámetro afecta el comportamiento global del sistema de maneras a veces contraintuitivas.  
-A pesar de esta complejidad, muchos sistemas operativos modernos utilizan variantes de Multilevel Feedback Queue porque, cuando está bien tuneado, proporciona excelente rendimiento para cargas de trabajo heterogéneas. Linux, por ejemplo, utiliza el "Completely Fair Scheduler" (CFS) que incorpora ideas similares.
+A pesar de esta complejidad, muchos sistemas operativos modernos utilizan variantes de Multilevel Feedback Queue porque, cuando está bien tuneado, proporciona excelente rendimiento para cargas de trabajo heterogéneas. Windows y macOS, por ejemplo, usan esquemas de este tipo. Linux, en cambio, usa un planificador de reparto justo (CFS y, desde la versión 6.6, EEVDF), que no se basa en múltiples colas de realimentación.
 
 ## Casos de Estudio
 
@@ -383,34 +385,36 @@ P3      |    2    |     4     |     -     |     -
 P4      |    3    |     2     |     3     |     1
 ```
 
-Aplicaremos Round Robin con un quantum de Q=3. La clave está en trackear cuidadosamente el estado de cada proceso: cuánto tiempo de CPU ha consumido en su ráfaga actual, si está bloqueado esperando I/O, y cuándo puede volver a la cola READY.
-\begin{center}
-\includegraphics[width=\linewidth,height=\textheight,keepaspectratio]{src/images/tables/cap03-gantt-RR.png}
-\end{center}
-Desarrollemos el timeline paso a paso. En t=0, P1 es el único proceso en el sistema y comienza a ejecutarse. Usará 3 de sus 5 milisegundos de CPU antes de que su quantum expire. Mientras tanto, P2 y P3 llegan al sistema en t=1 y t=2 respectivamente, ingresando a la cola READY.  
-En t=3, P1 ha agotado su quantum habiendo ejecutado solo 3 de sus 5ms necesarios. Va al final de la cola READY con 2ms de CPU pendientes. P2, que ha estado esperando desde t=1, ahora obtiene el CPU. Simultáneamente, P4 llega y se agrega a la cola.  
-P2 completa su primera ráfaga de CPU (3ms) en t=6, justo agotando su quantum. Se bloquea inmediatamente para realizar I/O durante 1ms. P3 ahora obtiene su turno, ejecutando durante 3ms de su ráfaga de 4ms total.  
-En t=7, P2 completa su I/O y vuelve a la cola READY, pero debe esperar su turno detrás de P1 y P4. P3 continúa ejecutando hasta t=9, cuando agota su quantum con 1ms de CPU aún pendiente.  
-Este patrón continúa: procesos ejecutan por su quantum o hasta bloquearse, nuevos procesos completan I/O y vuelven a la cola, y el planificador rota sistemáticamente entre todos los procesos READY.  
-Calculemos las métricas finales. Los tiempos de terminación son: P1 termina en t=18, P2 en t=14, P3 en t=15, y P4 en t=19.
+Aplicaremos Round Robin con un quantum de Q=3. Convención: si en el mismo instante llega un proceso nuevo y otro agota su quantum, el nuevo entra primero a READY. La clave está en trackear cuidadosamente el estado de cada proceso: cuánto tiempo de CPU ha consumido en su ráfaga actual, si está bloqueado esperando I/O, y cuándo puede volver a la cola READY.
+Cada columna es un milisegundo (`C` = CPU, `E` = E/S, `.` = en READY):
+
+```
+t    0 1 2 3 4 5 6 7 8 9 10  12  14  16  18  20
+P1   C C C . . . . . . . . C C E E . . C C C |
+P2     . . C C C E . . . . . . C C |
+P3       . . . . C C C . . . . . . C |
+P4         . . . . . . C C E E E . . C |
+```
+
+Desarrollemos el timeline. P1 ejecuta de 0 a 3 y agota su quantum (le quedan 2ms). En ese instante llega P4, que entra a READY antes que P1: la cola queda P2, P3, P4, P1. P2 ejecuta de 3 a 6 y se bloquea por E/S hasta t=7. P3 ejecuta de 6 a 9 (le queda 1ms). P4 ejecuta sus 2ms (9-11) y se bloquea hasta t=14. P1 termina su primera ráfaga (11-13) y hace E/S hasta t=15. Luego P2 termina (13-15), P3 termina (15-16), P4 termina (16-17) y P1 termina (17-20).
 
 ```
 Tiempos de terminación:
-P1: 18, P2: 14, P3: 15, P4: 19
+P1: 20, P2: 15, P3: 16, P4: 17
 
 Tiempos de retorno:
-P1: 18-0 = 18
-P2: 14-1 = 13
-P3: 15-2 = 13  
-P4: 19-3 = 16
-Promedio: (18+13+13+16)/4 = 15
+P1: 20-0 = 20
+P2: 15-1 = 14
+P3: 16-2 = 14
+P4: 17-3 = 14
+Promedio: (20+14+14+14)/4 = 15.5
 
-Tiempos de espera:
-P1: 18-(5+3) = 10
-P2: 13-(3+2) = 8
-P3: 13-4 = 9
-P4: 16-(2+1) = 13
-Promedio: (10+8+9+13)/4 = 10
+Tiempos de espera (retorno - CPU - E/S):
+P1: 20-8-2 = 10
+P2: 14-5-1 = 8
+P3: 14-4-0 = 10
+P4: 14-3-3 = 8
+Promedio: (10+8+10+8)/4 = 9
 
 Tiempo de respuesta (primera ejecución):
 P1: 0-0 = 0
@@ -420,49 +424,53 @@ P4: 9-3 = 6
 Promedio: (0+2+4+6)/4 = 3
 ```
 
-Observá cómo el tiempo de respuesta promedio es excelente (solo 3ms), confirmando que Round Robin proporciona buena responsividad. Sin embargo, el tiempo de retorno promedio (15ms) es relativamente alto porque los procesos se turnan el CPU en lugar de completarse rápidamente.
+Observá cómo el tiempo de respuesta promedio es excelente (solo 3ms), confirmando que Round Robin proporciona buena responsividad. Sin embargo, el tiempo de retorno promedio (15.5ms) es relativamente alto porque los procesos se turnan el CPU en lugar de completarse rápidamente.
 
 ### Caso de Estudio: Planificación con SJF
 
 Ahora analicemos el mismo conjunto de procesos usando SJF no preemptivo. Este algoritmo tomará decisiones completamente diferentes, priorizando la minimización del tiempo de retorno promedio sobre la justicia y la responsividad.
 
-\begin{center}
-\includegraphics[width=\linewidth,height=\textheight,keepaspectratio]{src/images/tables/cap03-gantt-SJF.png}
-\end{center}
+Se supone que cada proceso hace su E/S de forma independiente (sin cola en el dispositivo).
 
-En t=0, P1 es el único proceso disponible y ejecuta sus 5ms completos, terminando su primera ráfaga en t=5 y bloqueándose para I/O. Durante este tiempo, P2, P3 y P4 han llegado y están esperando.  
-Aquí está la primera decisión interesante de SJF. En t=5, tenemos tres procesos en la cola READY con las siguientes ráfagas de CPU pendientes: P2 necesita 3ms, P3 necesita 4ms, y P4 necesita 2ms. SJF selecciona P4 porque tiene la ráfaga más corta.  
-Pero hay un problema: P1 aún está usando el recurso de I/O. Dependiendo de la implementación del sistema, esto puede o no bloquear a P4. Asumiendo que el I/O es independiente, P4 ejecuta sus 2ms y se bloquea para su propio I/O en t=7.  
-En t=7, P1 ha completado su I/O y tiene una segunda ráfaga de CPU de 3ms pendiente. La cola READY ahora contiene: P1 (3ms), P2 (3ms), P3 (4ms). Con dos procesos empatados en tiempo más corto, SJF aplica FCFS como criterio de desempate: P2 llegó antes que P1 volvió de I/O, entonces P2 ejecuta.
-P2 completa su primera ráfaga en t=10, va a I/O brevemente, y vuelve en t=11 con su segunda ráfaga de 2ms. Mientras tanto, P3 finalmente obtiene su oportunidad en t=12, ejecutando sus 4ms completos y terminando en t=16.  
-En este punto las colas se reordenan constantemente basándose en las ráfagas restantes. P4 completa su I/O y tiene una ráfaga final de 1ms (la más corta), P2 necesita 2ms, y P1 necesita 3ms. El orden de ejecución final es P4, luego P2, finalmente P1.
+```
+t    0 1 2 3 4 5 6 7 8 9 10  12  14  16  18  20
+P1   C C C C C E E . . . . . . C C C |
+P2     . . . . . . C C C E C C |
+P3       . . . . . . . . . . . . . . C C C C |
+P4         . . C C E E E C |
+```
+
+En t=0, P1 es el único proceso y ejecuta sus 5ms; en t=5 se bloquea por E/S. En READY están P2 (3ms), P3 (4ms) y P4 (2ms): SJF elige P4, que ejecuta de 5 a 7 y se bloquea hasta t=10.
+
+En t=7, P1 vuelve de E/S con una ráfaga de 3ms, empatado con P2. Se desempata por FCFS: P2 está en READY desde antes, así que ejecuta de 7 a 10. En t=10 vuelve P4 con su ráfaga de 1ms, la más corta, y ejecuta de 10 a 11. En t=11 vuelve P2 con 2ms y ejecuta de 11 a 13. Después ejecutan P1 (13-16) y finalmente P3 (16-20).
 
 ```
 Tiempos de terminación:
-P1: 20, P2: 13, P3: 16, P4: 16
+P1: 16, P2: 13, P3: 20, P4: 11
 
 Tiempos de retorno:
-P1: 20-0 = 20
+P1: 16-0 = 16
 P2: 13-1 = 12
-P3: 16-2 = 14
-P4: 16-3 = 13
-Promedio: (20+12+14+13)/4 = 14.75
+P3: 20-2 = 18
+P4: 11-3 = 8
+Promedio: (16+12+18+8)/4 = 13.5
 
-Tiempos de espera:
-P1: 20-(5+3) = 12
-P2: 12-(3+2) = 7  
-P3: 14-4 = 10
-P4: 13-(2+1) = 10
-Promedio: (12+7+10+10)/4 = 9.75
+Tiempos de espera (retorno - CPU - E/S):
+P1: 16-8-2 = 6
+P2: 12-5-1 = 6
+P3: 18-4-0 = 14
+P4: 8-3-3 = 2
+Promedio: (6+6+14+2)/4 = 7
 
 Tiempo de respuesta:
 P1: 0-0 = 0
 P2: 7-1 = 6
-P3: 12-2 = 10
-P4: 5-3 = 2 (ejecuta cuando P1 va a I/O)
-Promedio: (0+6+10+2)/4 = 4.5
+P3: 16-2 = 14
+P4: 5-3 = 2
+Promedio: (0+6+14+2)/4 = 5.5
 ```
-Comparado con Round Robin, SJF logra mejor tiempo de retorno promedio (14.75 vs 15) y mejor tiempo de espera promedio (9.75 vs 10), confirmando su optimalidad teórica. Sin embargo, el tiempo de respuesta promedio es significativamente peor (4.5 vs 3), y notá cómo P3 tiene un tiempo de respuesta terrible de 10ms porque llegó cuando había procesos más cortos esperando.
+
+Comparado con Round Robin, SJF logra en este ejemplo mejor tiempo de retorno promedio (13.5 vs 15.5) y mejor tiempo de espera promedio (7 vs 9). Sin embargo, el tiempo de respuesta promedio es significativamente peor (5.5 vs 3), y P3 espera 14ms para ejecutar por primera vez porque siempre había una ráfaga más corta antes.
 
 ### Manejo de Prioridades en Eventos Simultáneos
 Un aspecto sutil pero crítico de la planificación es cómo manejar múltiples eventos que ocurren en el mismo instante. Este escenario aparece frecuentemente en sistemas reales debido a la granularidad finita del reloj del sistema.  
@@ -497,7 +505,7 @@ El criterio de desempate cuando múltiples procesos tienen igual prioridad y est
 | **SJF** | No | Bajo | Sí | Necesario | Batch conocido |
 | **SRT** | Sí | Alto | Sí (severo) | Crítico | Trabajos cortos |
 | **RR** | Sí | Medio | No | No necesario | Interactivo |
-| **VRR** | Sí | Medio-Alto | No | Implícito | I/O intensivo |
+| **VRR** | Sí | Medio-Alto | No | No necesario | I/O intensivo |
 | **HRRN** | No | Medio | No | Incorporado | Balanceado |
 | **Prioridades** | Ambos | Bajo-Medio | Sí | Esencial | Tiempo real |
 | **Multilevel** | Sí | Alto | Posible | Necesario | Propósito general |
@@ -505,11 +513,11 @@ El criterio de desempate cuando múltiples procesos tienen igual prioridad y est
 **Fórmulas esenciales:**  
 ```
 t_retorno = t_terminacion - t_llegada
-t_espera = t_retorno - t_CPU-total
+t_espera = t_retorno - t_CPU-total - t_E/S
 t_respuesta = t_primera-ejecucion - t_llegada
 
 HRRN: Response Ratio = (t_espera + t_servicio) / t_servicio
-Aging: Nueva Prioridad = prioridad-base + (t_espera / factor-aging)
+Aging: Nueva Prioridad = prioridad-base - (t_espera / factor-aging)   [0 = máxima]
 ```
 
 Cuando resuelvas ejercicios de planificación, seguí esta metodología sistemática:  
@@ -524,6 +532,8 @@ Finalmente, calculá todas las métricas solicitadas para cada proceso individua
 ```c
 #include <stdio.h>
 #include <stdlib.h>
+
+#define MAX_PROC 10
 
 typedef struct {
     int pid;
@@ -540,9 +550,14 @@ typedef struct {
 void round_robin_schedule(Process processes[], int n, int quantum) {
     int current_time = 0;
     int completed = 0;
-    int queue[100];  // Cola circular simple
-    int front = 0, rear = 0;
-    int in_queue[10] = {0};  // Marca si proceso está en cola
+    int queue[MAX_PROC];  // Cola circular (cada proceso está a lo sumo una vez)
+    int front = 0, rear = 0, count = 0;
+    int in_queue[MAX_PROC] = {0};  // Marca si proceso está en cola
+    
+    if (n > MAX_PROC || quantum <= 0) {
+        fprintf(stderr, "Parámetros inválidos\n");
+        return;
+    }
     
     printf("Round Robin (Quantum = %d):\n", quantum);
     printf("Tiempo\tProceso ejecutándose\n");
@@ -556,19 +571,23 @@ void round_robin_schedule(Process processes[], int n, int quantum) {
     // Agregar procesos que llegan en tiempo 0
     for (int i = 0; i < n; i++) {
         if (processes[i].arrival_time == 0) {
-            queue[rear++] = i;
+            queue[rear] = i;
+            rear = (rear + 1) % MAX_PROC;
+            count++;
             in_queue[i] = 1;
         }
     }
     
     while (completed < n) {
-        if (front == rear) {
+        if (count == 0) {
             // Cola vacía, avanzar tiempo hasta próxima llegada
             current_time++;
             // Verificar nuevas llegadas
             for (int i = 0; i < n; i++) {
                 if (processes[i].arrival_time == current_time && !in_queue[i]) {
-                    queue[rear++] = i;
+                    queue[rear] = i;
+                    rear = (rear + 1) % MAX_PROC;
+                    count++;
                     in_queue[i] = 1;
                 }
             }
@@ -576,7 +595,9 @@ void round_robin_schedule(Process processes[], int n, int quantum) {
         }
         
         // Obtener proceso del frente de la cola
-        int current_process = queue[front++];
+        int current_process = queue[front];
+        front = (front + 1) % MAX_PROC;
+        count--;
         in_queue[current_process] = 0;
         
         // Marcar primera respuesta
@@ -596,13 +617,15 @@ void round_robin_schedule(Process processes[], int n, int quantum) {
         processes[current_process].remaining_time -= execution_time;
         current_time += execution_time;
         
-        // Verificar nuevas llegadas durante la ejecución
-        for (int i = 0; i < n; i++) {
-            if (processes[i].arrival_time <= current_time && 
-                processes[i].arrival_time > (current_time - execution_time) &&
-                !in_queue[i] && processes[i].remaining_time > 0) {
-                queue[rear++] = i;
-                in_queue[i] = 1;
+        // Encolar, en orden de llegada, lo que llegó durante la ejecución
+        for (int t = current_time - execution_time + 1; t <= current_time; t++) {
+            for (int i = 0; i < n; i++) {
+                if (processes[i].arrival_time == t) {
+                    queue[rear] = i;
+                    rear = (rear + 1) % MAX_PROC;
+                    count++;
+                    in_queue[i] = 1;
+                }
             }
         }
         
@@ -618,7 +641,9 @@ void round_robin_schedule(Process processes[], int n, int quantum) {
                 processes[current_process].burst_time;
         } else {
             // Proceso no terminado, vuelve a la cola
-            queue[rear++] = current_process;
+            queue[rear] = current_process;
+            rear = (rear + 1) % MAX_PROC;
+            count++;
             in_queue[current_process] = 1;
         }
     }
@@ -650,7 +675,7 @@ int main() {
     return 0;
 }
 ```
-Este código muestra todos los detalles sutiles de una implementación real: gestión de la cola circular, tracking del tiempo restante de cada proceso, cálculo preciso de todas las métricas, y manejo correcto de procesos que terminan antes de agotar su quantum.  
+Este código (una simulación que no modela E/S) muestra los detalles principales: gestión de la cola circular, tracking del tiempo restante de cada proceso, cálculo preciso de todas las métricas, y manejo correcto de procesos que terminan antes de agotar su quantum.  
 
 Cuando estudies para el parcial, no solo memorices algoritmos; entendé por qué toman las decisiones que toman. ¿Por qué SJF minimiza el tiempo de retorno? Porque ejecutar trabajos cortos primero minimiza el tiempo total que todos los procesos pasan en el sistema. ¿Por qué Round Robin garantiza responsividad? Porque ningún proceso espera más de n × Q unidades de tiempo, sin importar cuán largo sea.
 
@@ -670,10 +695,10 @@ Para **sistemas batch** que procesan trabajos largos sin intervención humana, a
 
 Los **sistemas interactivos** como laptops, smartphones, o estaciones de trabajo tienen prioridades completamente diferentes. El tiempo de respuesta es crítico porque los usuarios perciben demoras de más de 100-200ms como lentitud frustrante. Algoritmos como Round Robin, VRR, o Multilevel Feedback Queue son ideales porque garantizan que todas las aplicaciones progresen constantemente. Un usuario puede tener 20 aplicaciones abiertas; todas deben sentirse responsivas aunque ninguna esté usando el CPU intensivamente.  
 
-**Sistemas de tiempo real** enfrentan restricciones más estrictas aún: ciertos procesos deben completarse antes de deadlines absolutos. Perder un deadline puede resultar en fallas catastróficas (considerá un controlador de airbag que debe activarse en 10ms). Estos sistemas requieren planificación por prioridades con garantías matemáticamente verificables. La justicia es irrelevant; lo único que importa es cumplir deadlines.
+**Sistemas de tiempo real** enfrentan restricciones más estrictas aún: ciertos procesos deben completarse antes de deadlines absolutos. Perder un deadline puede resultar en fallas catastróficas (considerá un controlador de airbag que debe activarse en 10ms). Estos sistemas requieren planificación por prioridades con garantías matemáticamente verificables. La justicia es irrelevante; lo único que importa es cumplir deadlines.
 
 \begin{excerpt}
-Los sistemas de propósito general modernos como Linux o Windows enfrentan el desafío más complejo: deben manejar simultáneamente procesos batch de larga duración, aplicaciones interactivas que requieren respuesta instantánea, y componentes de tiempo real del sistema operativo. La solución es típicamente alguna variante de Multilevel Feedback Queue que se adapta dinámicamente a patrones de carga heterogéneos.
+Los sistemas de propósito general modernos como Linux o Windows enfrentan el desafío más complejo: deben manejar simultáneamente procesos batch de larga duración, aplicaciones interactivas que requieren respuesta instantánea, y componentes de tiempo real del sistema operativo. La solución es un planificador que se adapta (Multilevel Feedback Queue en Windows, reparto justo en Linux) dinámicamente a patrones de carga heterogéneos.
 \end{excerpt}
 
 Finalmente, recordá que la planificación de CPU es solo una pieza del rompecabezas de rendimiento del sistema. La gestión de memoria, el sistema de I/O, y el diseño de las aplicaciones mismas frecuentemente tienen mayor impacto en la experiencia del usuario que el algoritmo de planificación específico. Un algoritmo de planificación brillante no puede compensar aplicaciones mal diseñadas que bloquean la interfaz de usuario o realizan I/O ineficientemente.
