@@ -1289,6 +1289,107 @@ Los escritores tienen un protocolo más simple: simplemente esperan acceso exclu
 Esta solución favorece a los lectores: mientras lleguen lectores nuevos, los escritores esperarán indefinidamente (starvation de escritores). Existen variantes que dan prioridad a escritores o implementan fairness, cada una con diferentes trade-offs. La elección depende del patrón de acceso esperado: sistemas con lecturas frecuentes y escrituras raras favorecen esta implementación, mientras sistemas con muchas escrituras necesitan variantes con prioridad de escritor.
 \end{infobox}
 
+## Variables de Condición
+
+Con un mutex podemos garantizar exclusión mutua, pero a veces un hilo que ya está dentro de la sección crítica no puede continuar: el consumidor encuentra el buffer vacío, o el productor lo encuentra lleno. Si se queda esperando sin soltar el mutex, nadie podrá modificar el buffer (deadlock). Si lo suelta y vuelve a preguntar una y otra vez, desperdicia CPU (busy waiting).
+
+Una **variable de condición** resuelve este problema: permite que un hilo se bloquee hasta que otro le avise que algo cambió. Siempre se usa junto con un mutex, que protege los datos sobre los que se evalúa la condición.
+
+### Operaciones
+
+- `pthread_cond_wait(&cond, &mutex)`: libera el mutex y bloquea al hilo, ambas cosas de forma atómica. Cuando el hilo despierta, vuelve a tomar el mutex antes de retornar.
+- `pthread_cond_signal(&cond)`: despierta al menos a uno de los hilos que esperan en la variable.
+- `pthread_cond_broadcast(&cond)`: despierta a todos los hilos que esperan en la variable.
+
+\begin{warning}
+La condición siempre se evalúa con \texttt{while}, nunca con \texttt{if}. Despertar no garantiza que la condición se cumpla: otro hilo puede haber tomado el mutex antes y haber cambiado los datos, y POSIX además permite despertares espurios (sin que nadie haya señalizado).
+\end{warning}
+
+### Ejemplo: Productor-Consumidor con Variables de Condición
+
+```c
+#include <stdio.h>
+#include <pthread.h>
+
+#define BUFFER_SIZE 5
+#define NUM_ITEMS 20
+
+int buffer[BUFFER_SIZE];
+int in = 0, out = 0, count = 0;
+
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t no_lleno = PTHREAD_COND_INITIALIZER;
+pthread_cond_t no_vacio = PTHREAD_COND_INITIALIZER;
+
+void* productor(void* arg) {
+    for (int item = 1; item <= NUM_ITEMS; item++) {
+        pthread_mutex_lock(&mutex);
+        
+        while (count == BUFFER_SIZE) {  // Buffer lleno: esperar
+            pthread_cond_wait(&no_lleno, &mutex);
+        }
+        
+        buffer[in] = item;
+        in = (in + 1) % BUFFER_SIZE;
+        count++;
+        printf("Producido %2d (en buffer: %d)\n", item, count);
+        
+        pthread_cond_signal(&no_vacio);  // Avisar al consumidor
+        pthread_mutex_unlock(&mutex);
+    }
+    return NULL;
+}
+
+void* consumidor(void* arg) {
+    for (int i = 0; i < NUM_ITEMS; i++) {
+        pthread_mutex_lock(&mutex);
+        
+        while (count == 0) {  // Buffer vacío: esperar
+            pthread_cond_wait(&no_vacio, &mutex);
+        }
+        
+        int item = buffer[out];
+        out = (out + 1) % BUFFER_SIZE;
+        count--;
+        printf("Consumido %2d (en buffer: %d)\n", item, count);
+        
+        pthread_cond_signal(&no_lleno);  // Avisar al productor
+        pthread_mutex_unlock(&mutex);
+    }
+    return NULL;
+}
+
+int main() {
+    pthread_t prod, cons;
+    
+    pthread_create(&prod, NULL, productor, NULL);
+    pthread_create(&cons, NULL, consumidor, NULL);
+    
+    pthread_join(prod, NULL);
+    pthread_join(cons, NULL);
+    
+    return 0;
+}
+```
+
+Se usan dos variables de condición porque hay dos motivos distintos para esperar. Con varios productores y consumidores, el código sigue siendo correcto gracias al `while`, aunque cada uno debe saber cuántos ítems le toca procesar.
+
+### Diferencias con los Semáforos
+
+| Característica | Semáforo | Variable de condición |
+|----------------|----------|-----------------------|
+| Estado propio | Tiene un contador | No guarda ningún valor |
+| Aviso sin nadie esperando | Se recuerda (incrementa el contador) | Se pierde |
+| Mutex asociado | No requiere | Siempre requiere |
+| Despertar a todos | No hay una operación directa | `pthread_cond_broadcast` |
+| Condición de espera | El valor del contador | Cualquier expresión sobre los datos compartidos |
+
+\begin{infobox}
+Como los avisos no se acumulan, la condición debe estar representada en variables compartidas (en el ejemplo, \texttt{count}). Si el consumidor llega después del aviso, ve que hay elementos y no espera.
+\end{infobox}
+
+Un **monitor** es una construcción de algunos lenguajes que combina estos dos elementos: datos protegidos por exclusión mutua automática y variables de condición para esperar dentro de ellos. En Java, por ejemplo, `synchronized` junto con `wait()` y `notifyAll()` sigue este modelo.
+
 ## Síntesis
 Hemos recorrido un largo camino desde las race conditions hasta soluciones sofisticadas con semáforos. La sincronización es fundamental en sistemas modernos: sin ella, el multithreading y la concurrencia simplemente no funcionarían de manera confiable.  
 
