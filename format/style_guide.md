@@ -265,7 +265,7 @@ El patrón real usado en los capítulos es:
 
 ```latex
 \begin{center}
-\includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/capitulo-01/01.png}
+\includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/arquitectura-de-computadores/01.png}
 
 \vspace{0.3em}
 {\small\itshape\color{gray!65}
@@ -314,7 +314,7 @@ a funciones, direcciones de retorno, y frame pointers.
 \end{minipage}%
 \hspace{0.05\linewidth}%
 \begin{minipage}{0.35\linewidth}
-\includegraphics[width=\linewidth,keepaspectratio]{src/images/capitulo-02/layout-memoria.jpg}
+\includegraphics[width=\linewidth,keepaspectratio]{src/images/procesos/layout-memoria.jpg}
 \end{minipage}
 \end{center}
 ```
@@ -325,31 +325,18 @@ a funciones, direcciones de retorno, y frame pointers.
 - Total debe sumar ≈ 1.0: 0.55 + 0.05 + 0.35 = 0.95 (con margen)
 - La imagen siempre va en la `minipage` derecha
 
-### Rutas de Imágenes
+### Rutas de imágenes
 
-```
-src/images/
-├── capitulo-01/          # Imágenes del capítulo 1
-│   ├── 01.png           # Arquitectura von Neumann
-│   └── ...
-├── capitulo-02/
-│   ├── sequential.jpg
-│   ├── pipelined.jpg
-│   ├── layout-memoria.jpg
-│   └── ...
+Usá rutas relativas a la raíz del repositorio en `\includegraphics`. Por ejemplo, para la distribución de la memoria de un proceso, usá `src/images/procesos/layout-memoria.jpg`.
 
-src/diagrams/            # Diagramas generados por Mermaid
-├── cap01-cicloInstruccion.png
-├── cap02-cincoEstadosProcesos.png
-└── ...
+Las [figuras editoriales](../src/figuras/README.md) se editan en `src/figuras/` y se exportan a `src/images/`. Conservá la ruta relativa y la extensión que usa el capítulo. Estos comandos actualizan el ejemplo anterior y generan ambos PDF desde la raíz del proyecto.
 
-src/tables/              # Tablas exportadas a PNG
-├── cap02-processTable.png
-├── cap02-memoryTable.png
-└── ...
+```bash
+bash scripts/exportar_figuras.sh src/figuras/procesos/layout-memoria.svg
+make print-all
 ```
 
-**Regla de rutas:** Usar rutas relativas desde la raíz del proyecto: `src/images/...`
+Incluí el SVG y su exportación en el mismo commit.
 
 ---
 
@@ -382,14 +369,14 @@ int main() {
 
 ### Workflow de Diagramas
 1. **Crear archivo fuente:** `src/diagrams/capXX-nombreDiagrama.mmd`
-2. **Makefile genera automáticamente:** `src/diagrams/capXX-nombreDiagrama.png`
+2. Ejecutá `make diagrams` para generar los PNG y revisá los cambios antes de incluirlos en el commit.
 3. **Insertar en markdown:** Solo referenciar la imagen PNG
 
 ### Nomenclatura de Archivos
 ```
 src/diagrams/cap01-cicloInstruccion.mmd    → cap01-cicloInstruccion.png
-src/diagrams/cap02-estadosProcesos.mmd     → cap02-estadosProcesos.png
-src/diagrams/cap03-algoritmosScheduling.mmd → cap03-algoritmosScheduling.png
+src/diagrams/cap02-cincoEstadosProcesos.mmd     → cap02-cincoEstadosProcesos.png
+src/diagrams/cap03-gantt-SJF.mmd → cap03-gantt-SJF.png
 ```
 
 **Formato:** `capXX-descripcionCorta.mmd` (sin espacios, camelCase)
@@ -448,7 +435,8 @@ stateDiagram-v2
 **Uso:** Estados de procesos, transiciones del sistema
 
 ### Inserción en Documento
-La configuracióń de metadata.yaml se ocupa del formato.  
+Referenciá el PNG desde el capítulo y ajustá el ancho al espacio disponible.
+
 ```latex
 \includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{src/diagrams/cap02-sieteEstadosProcesos.png}
 ```
@@ -463,7 +451,7 @@ La configuracióń de metadata.yaml se ocupa del formato.
 - **Ventajas:**
   - Control total sobre styling y colores
   - Versionado del código fuente (.mmd)
-  - Regeneración automática via Makefile
+  - Regeneración con `make diagrams`
   - Independiente de dependencias externas en LaTeX
 - **vs. TikZ:** Más simple, mejor para colaboración
 - **vs. Plantillas:** Reutilizable, modificable programáticamente
@@ -586,37 +574,14 @@ $$
 
 ## 12. METADATOS Y CONFIGURACIÓN
 
-### metadata.yaml requerido
-```yaml
-book: true
-classoption: "oneside"
-papersize: "a4"
-figureTitle: "Figura"
-figureAlign: center
+El [Makefile](../Makefile) combina los capítulos en orden y ejecuta Pandoc con XeLaTeX. Usá los archivos correspondientes al formato que quieras ajustar.
 
-header-includes: |
-  \usepackage{float}
-  \usepackage{tcolorbox}
-  \newtcolorbox{definitionbox}{colback=blue!5!white,colframe=blue!50!white,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=6pt,bottom=6pt}
-  \floatplacement{figure}{H}
-  \usepackage{xcolor}
-  \setmainfont{DejaVu Sans}
-```
+| Formato | Metadatos | Primeras páginas | Comando |
+| --- | --- | --- | --- |
+| A4 | [metadata-a4.yaml](../metadata-a4.yaml) | [frontmatter-a4.tex](../frontmatter-a4.tex) | `make` |
+| B5 | [metadata-b5.yaml](../metadata-b5.yaml) | [frontmatter-b5.tex](../frontmatter-b5.tex) | `make print-b5` |
 
-### Comando de compilación
-```bash
-pandoc $(COMBINED_MD) \
-  -o $(OUTPUT_DIR)/$(BOOK_NAME).pdf \
-  --from markdown \
-  --template templates/eisvogel.latex \
-  --pdf-engine xelatex \
-  --top-level-division="chapter" \
-  --number-sections \
-  --highlight-style tango \
-  --listings \
-  --shift-heading-level-by=0 \
-  --verbose
-```
+La [plantilla compartida](../templates/eisvogel-modified.latex) carga Source Sans 3 y Source Code Pro desde [templates/fonts/](../templates/fonts/README.md). Si cambiás la presentación, ejecutá `make print-all` y revisá ambos tamaños de página.
 
 ---
 
@@ -668,18 +633,13 @@ Antes de hacer commit verificar:
 3. **Imagen no aparece**: Ruta incorrecta o archivo no existe
    - **Solución**: Verificar que .png existe y ruta es correcta
 
-### Comandos de Emergencia
+### Diagnóstico de compilación
+
+Ejecutá `make check-deps` para verificar el entorno y `make debug` para inspeccionar el Markdown combinado del A4. Para forzar la regeneración del A4 y guardar los mensajes de error, usá Bash desde la raíz del proyecto.
+
 ```bash
-# Limpiar archivos temporales
-make clean
-
-# Compilar solo un capítulo para debugging
-pandoc capitulo-02.md -o test.pdf --pdf-engine xelatex
-
-# Ver log detallado de errores
-pandoc ... --verbose 2>&1 | tee build.log
+set -o pipefail
+make -B print-a4 2>&1 | tee build.log
 ```
 
----
-
-**Este documento debe estar en `.gitignore` y servir como referencia rápida para mantener la consistencia del proyecto.**
+Consultá la [guía de compilación](../LOCAL_DEPLOY.md) para revisar las dependencias y probar el entorno de publicación.

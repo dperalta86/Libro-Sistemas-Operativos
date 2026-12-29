@@ -49,39 +49,39 @@ combine teoría rigurosa, código funcional y preparación concreta para evaluac
 
 ## Contenido
 
-- [Capítulo 1 — Repaso Arquitectura de Computadores](src/capitulo-01.md)
-- [Capítulo 2 — Fundamentos de los Sistemas Operativos](src/capitulo-02.md)
-- [Capítulo 3 — Procesos](src/capitulo-03.md)
-- [Capítulo 4 — Planificación de Procesos](src/capitulo-04.md)
-- [Capítulo 5 — Hilos (Threads)](src/capitulo-05.md)
-- [Capítulo 6 — Sincronización](src/capitulo-06.md)
-- [Capítulo 7 — Interbloqueo (Deadlock)](src/capitulo-07.md)
-- [Capítulo 8 — Gestión de Memoria Real](src/capitulo-08.md)
-- [Capítulo 9 — Gestión de Memoria Virtual](src/capitulo-09.md)
-- [Capítulo 10 — Sistema de Archivos (File System)](src/capitulo-10.md)
-- [Capítulo 11 — I/O — Gestión de Dispositivos](src/capitulo-11.md)
+- [Capítulo 1 — Repaso Arquitectura de Computadores](src/arquitectura-de-computadores.md)
+- [Capítulo 2 — Fundamentos de los Sistemas Operativos](src/fundamentos-SO.md)
+- [Capítulo 3 — Procesos](src/procesos.md)
+- [Capítulo 4 — Planificación de Procesos](src/planificacion.md)
+- [Capítulo 5 — Hilos (Threads)](src/hilos.md)
+- [Capítulo 6 — Sincronización](src/sincronizacion.md)
+- [Capítulo 7 — Interbloqueo (Deadlock)](src/interbloqueo.md)
+- [Capítulo 8 — Gestión de Memoria Real](src/memoria-real.md)
+- [Capítulo 9 — Gestión de Memoria Virtual](src/memoria-virtual.md)
+- [Capítulo 10 — Sistema de Archivos (File System)](src/filesystem.md)
+- [Capítulo 11 — I/O — Gestión de Dispositivos](src/io.md)
 
 ---
 
 ## Compilación local
 
+En Fedora, Ubuntu o Debian, abrí una terminal en la raíz del repositorio. En Windows, usá Ubuntu dentro de WSL 2. Si todavía no tenés GNU Make, ejecutá primero `bash scripts/setup.sh`.
+
 ```bash
-# Fedora, Ubuntu o WSL con Ubuntu — A4 digital e impresión
-make all
-
-# Versión de imprenta recomendada (B5)
-make print
-
-# Todos los formatos
-make print-all
+make
 ```
 
-PDFs generados en `build/`:
+Este comando genera el **PDF A4**. Comprueba las fuentes incluidas en el repositorio y las dependencias de Pandoc y XeLaTeX. Si falta algún paquete, muestra la lista y pide confirmación antes de instalarlo. Para hacer solo el diagnóstico, usá `make check-deps`.
 
-- `build/Introduccion_a_los_Sistemas_Operativos.pdf`
-- `build/Introduccion_a_los_Sistemas_Operativos-b5.pdf`
+| Para generar | Comando | Archivo en `build/` |
+| --- | --- | --- |
+| A4 para pantalla e impresión | `make` | `Introduccion_a_los_Sistemas_Operativos.pdf` |
+| B5 para imprenta | `make print-b5` | `Introduccion_a_los_Sistemas_Operativos-b5.pdf` |
+| Ambos formatos | `make print-all` | Los dos PDF anteriores |
 
-Para instalación, dependencias y flujo completo: [LOCAL_DEPLOY.md](LOCAL_DEPLOY.md)
+Las imágenes ya están exportadas. Solo necesitás herramientas de dibujo o Mermaid si vas a modificar los diagramas.
+
+Para revisar la paginación con el entorno de GitHub Actions, usá `make release-local` con Podman o Docker. Genera ambos PDF en `build/ubuntu/` sin publicar nada. La [guía de compilación](LOCAL_DEPLOY.md) detalla la instalación, los comandos y las comprobaciones previas al tag.
 
 ---
 
@@ -107,6 +107,7 @@ Canal principal de discusión: [GitHub Discussions](https://github.com/dperalta8
 |---|---|
 | Contenido del libro (textos, ejercicios, diagramas) | [CC BY-SA 4.0](CONTENT_LICENSE) |
 | Código del proyecto (scripts, Makefile, configuraciones) | [MIT](LICENSE) |
+| [Source Sans 3 y Source Code Pro](templates/fonts/README.md) | [SIL Open Font License 1.1](templates/fonts/OFL.txt) |
 
 El contenido puede ser compartido, copiado y adaptado libremente, siempre que se cite al
 autor y los trabajos derivados mantengan la misma licencia.

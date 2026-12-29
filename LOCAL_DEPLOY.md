@@ -1,6 +1,6 @@
 # Compilación local
 
-Desde la raíz del repositorio, con Bash y GNU Make, ejecutá `make`. La primera vez se muestran los componentes faltantes y se pide confirmación antes de instalar. Si todavía no tenés Make, empezá con `bash scripts/setup.sh`.
+Desde la raíz del repositorio, con Bash y GNU Make, ejecutá `make`. En cada ejecución se comprueba el entorno. Si falta algo, se muestran los componentes faltantes y se pide confirmación antes de instalar. Si todavía no tenés Make, empezá con `bash scripts/setup.sh`.
 
 ## Entornos
 
@@ -25,11 +25,19 @@ Sin terminal interactiva, la instalación requiere `--yes`. El workflow de tags 
 
 | Comando | Uso | Archivo en `build/` |
 | --- | --- | --- |
-| `make`, `make pdf` o `make print-a4` | A4 digital e impresión | `Introduccion_a_los_Sistemas_Operativos.pdf` |
+| `make`, `make all`, `make pdf` o `make print-a4` | A4 digital e impresión | `Introduccion_a_los_Sistemas_Operativos.pdf` |
 | `make print` o `make print-b5` | B5 para imprenta | `Introduccion_a_los_Sistemas_Operativos-b5.pdf` |
 | `make print-all` | Ambos formatos | Los dos anteriores |
 
-El A4 conserva la misma configuración para pantalla e impresión. `make clean` elimina los PDF y los archivos intermedios y conserva las fuentes y las imágenes del repositorio.
+El A4 conserva la misma configuración para pantalla e impresión. El alias histórico `make fedora` también genera el A4. El sistema operativo se detecta automáticamente.
+
+Make vuelve a generar los PDF cuando cambian sus entradas. Para compilar los dos formatos en paralelo podés usar `make -j2 print-all`. Si necesitás diagnosticar un problema, usá estas herramientas.
+
+| Comando | Resultado |
+| --- | --- |
+| `make debug` | Prepara `libro-a4.md`, cuenta sus líneas y lista los originales Mermaid. |
+| `make structure` | Lista archivos del proyecto. No valida su contenido. |
+| `make clean` | Elimina los Markdown combinados, `pandoc.log` y los PDF A4 y B5 tanto de `build/` como de `build/ubuntu/`. |
 
 ## Fuentes y revisión antes del tag
 
@@ -41,23 +49,29 @@ Para revisar la paginación antes de enviar a imprenta, ejecutá `make release-l
 
 Para la prueba final, revisá los PDF de `build/ubuntu/` con el commit que vas a etiquetar. La versión de Pandoc y los paquetes de TeX Live pueden cambiar la paginación incluso con las mismas fuentes. La imagen local se reutiliza y los paquetes de Ubuntu pueden actualizarse entre compilaciones.
 
-## Diagramas
+1. Comprobá con `git status --short` qué cambios hay en tu copia. El [script local](scripts/release_local.sh) copia los archivos de trabajo al contenedor, incluidos los cambios sin commit.
+2. Ejecutá `make release-local` después del último cambio. Una compilación con `make print-all` solo actualiza `build/` y puede dejar una versión anterior en `build/ubuntu/`.
+3. Abrí las dos salidas de Ubuntu y comprobá créditos, índice, saltos de página y figuras. El [workflow](.github/workflows/makefile.yml) comprueba que ambos archivos existan y tengan contenido antes de publicar el A4.
 
-La compilación usa los PNG versionados. Si modificaste un archivo Mermaid, ejecutá `make diagrams` y revisá los cambios en los PNG antes de incorporarlos al repositorio. Este paso opcional usa Node.js, npm y el navegador de Puppeteer. `make fix-mermaid` prepara la herramienta local con `npm ci` cuando falta. Si falla un render, se conservan los PNG anteriores.
+## Figuras y diagramas
 
-## Datos editoriales
+La compilación habitual usa las imágenes incluidas en el repositorio. Tanto `make print-all` como `make release-local` requieren que hayas exportado las imágenes si modificaste sus originales.
 
-```bash
-make check-datos
-make edit-datos
-make sync-datos
-```
+- **SVG**. Seguí la [guía de figuras editoriales](src/figuras/README.md). La exportación usa Inkscape 1.x y Fontconfig. Para los JPG también requiere ImageMagick 7.
+- **Mermaid**. Ejecutá `make diagrams` para regenerar los PNG de todos los `.mmd` en `src/diagrams/`. El comando incluye `make fix-mermaid`, que prepara la herramienta local con Node.js, npm y el navegador de Puppeteer. Si falla un render, se conservan los PNG anteriores.
 
-Sugerencia de flujo:
+Revisá los archivos modificados con `git status --short` y volvé a generar ambos PDF.
 
-1. Revisar faltantes con make check-datos.
-2. Completar datos en datos-editoriales.yaml con make edit-datos.
-3. Sincronizar a metadata con make sync-datos.
-4. Regenerar B5 con make print-b5.
+## Datos editoriales y primeras páginas
 
-Para revisar los pendientes usá `make list-todos`. Para abrir el B5 usá `make view-frontmatter`.
+Para cambiar los créditos, revisá [frontmatter-a4.tex](frontmatter-a4.tex) y [frontmatter-b5.tex](frontmatter-b5.tex) junto con [datos-editoriales.yaml](datos-editoriales.yaml). La versión del archivo que aparece en los créditos y el tag de Git se definen por separado.
+
+| Comando | Alcance |
+| --- | --- |
+| `make check-datos` | Ejecuta la verificación de datos editoriales. |
+| `make list-todos` | Busca marcadores pendientes en `metadata-b5.yaml` y `datos-editoriales.yaml`. |
+| `make edit-datos` | Abre `datos-editoriales.yaml` con Nano. |
+| `make sync-datos` | Sustituye marcadores pendientes en los metadatos. Los campos ya completos y los archivos `frontmatter-*.tex` quedan sin cambios. |
+| `make view-frontmatter` | Genera el B5 si hace falta y lo abre con Evince u Okular si están disponibles. |
+
+Después de modificar las primeras páginas, ejecutá `make print-all` y revisá los créditos en ambos formatos.
