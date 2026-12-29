@@ -17,7 +17,7 @@ Al finalizar este capítulo, el estudiante será capaz de:
 ## Introducción: ¿Por qué es complejo el I/O?
 
 En los capítulos anteriores estudiamos la gestión de procesos, memoria y file systems. Todos estos componentes dependen críticamente del subsistema de entrada/salida para funcionar: los procesos necesitan leer datos del disco, la memoria virtual requiere swap a disco, y los file systems almacenan archivos en dispositivos físicos. Ahora llegamos a uno de los componentes más fascinantes y complejos del sistema operativo.  
-El subsistema de I/O enfrenta un desafío único: debe coordinar la comunicación entre la CPU (que opera a gigahertz) y dispositivos que van desde teclados lentos hasta SSDs ultrarrápidos. Esta brecha de velocidad puede ser de seis órdenes de magnitud. Imaginate tratar de coordinar una conversación donde una persona habla a velocidad normal y la otra tarda un año en responder cada palabra.
+El subsistema de I/O enfrenta un desafío único: debe coordinar la comunicación entre la CPU (que opera a gigahertz) y dispositivos que van desde teclados lentos hasta SSDs ultrarrápidos. Esta brecha de velocidad puede ser de ocho o nueve órdenes de magnitud. Imaginate tratar de coordinar una conversación donde una persona habla a velocidad normal y la otra tarda años en responder cada palabra.
 
 ### Desafíos del I/O
 
@@ -37,7 +37,7 @@ SSD NVMe            3-7 GiB/seg            Bloques, latencia baja
 Tarjeta de red      100 Mbps - 100 Gbps   Paquetes, tiempo real
 GPU                 100+ GiB/seg           Paralelo masivo
 ```
-La diferencia entre un teclado y un SSD NVMe es la misma que existe entre caminar (5 km/h) y viajar a 30.000 km/h. El sistema operativo debe hacer que todos estos dispositivos funcionen juntos de manera coordinada.
+La diferencia entre un teclado y un SSD NVMe es comparable a la que existe entre caminar (5 km/h) y viajar a la mitad de la velocidad de la luz. El sistema operativo debe hacer que todos estos dispositivos funcionen juntos de manera coordinada.
 
 ### Objetivos del Subsistema de I/O
 
@@ -57,7 +57,7 @@ Los dispositivos de I/O se clasifican según varias dimensiones, siendo las más
 
 #### Por Unidad de Transferencia
 
-Los dispositivos de bloque transfieren datos en bloques de tamaño fijo, típicamente entre 512 bytes y 4 KiB. Estos dispositivos soportan acceso aleatorio mediante seek: podés saltar a cualquier bloque sin tener que leer todos los anteriores. Cada bloque tiene una dirección única, lo que permite el direccionamiento directo. Los ejemplos clásicos son discos duros (HDD), SSDs, CD-ROMs y cintas magnéticas. Estos dispositivos son los que típicamente asociamos con "almacenamiento persistente".  
+Los dispositivos de bloque transfieren datos en bloques de tamaño fijo, típicamente entre 512 bytes y 4 KiB. Estos dispositivos soportan acceso aleatorio mediante seek: podés saltar a cualquier bloque sin tener que leer todos los anteriores. Cada bloque tiene una dirección única, lo que permite el direccionamiento directo. Los ejemplos clásicos son discos duros (HDD), SSDs y CD-ROMs. Estos dispositivos son los que típicamente asociamos con "almacenamiento persistente".  
 
 En contraste, los **dispositivos de carácter** transfieren datos como un flujo continuo de bytes individuales. Generalmente no soportan seek, solo acceso secuencial: los datos llegan en orden y deben procesarse en ese orden. Pensá en ellos como un río de información que fluye constantemente. 
 
@@ -105,7 +105,7 @@ La CPU usa instrucciones normales de memoria (LOAD/STORE) para interactuar con e
 
 En **Port-Mapped I/O** (o I/O Aislado), existe un espacio de direcciones separado específico para I/O. La CPU usa instrucciones especiales como `IN` y `OUT` (en arquitectura x86) para acceder a estos puertos. Esta arquitectura era común en sistemas antiguos pero ha caído en desuso.  
 
-La mayoría de los sistemas modernos usan exclusivamente Memory-Mapped I/O porque permite usar toda la potencia del caché de CPU y las optimizaciones del pipeline para accesos a dispositivos.
+La mayoría de los sistemas modernos usan principalmente Memory-Mapped I/O, porque permite acceder a los dispositivos con las instrucciones normales de memoria y protegerlos con los mecanismos de la MMU. Eso sí: las direcciones de los registros deben marcarse como **no cacheables**, ya que de lo contrario la CPU podría leer un valor viejo desde el caché en lugar del estado actual del dispositivo.
 
 ## Técnicas de I/O
 
@@ -139,7 +139,7 @@ La ventaja del polling es su simplicidad extrema: no requiere hardware especial 
 \begin{warning}
 Sin embargo, el polling tiene un problema fundamental: la CPU está completamente ocupada durante todo el I/O. Es un desperdicio catastrófico de ciclos de CPU. Mientras esperás que el disco complete una operación de 10 ms, la CPU podría haber ejecutado millones de instrucciones útiles. Además, no puede hacer multitasking: está atrapada en ese bucle de polling.
 \end{warning}
-El polling solo tiene sentido en escenarios muy específicos: cuando el dispositivo responde en menos de 100 ciclos de CPU, o en sistemas embebidos sin sistema operativo donde la CPU está dedicada a una sola tarea. En sistemas de propósito general modernos, el polling es prácticamente inexistente.
+El polling solo tiene sentido en escenarios muy específicos: cuando el dispositivo responde en menos de 100 ciclos de CPU, o en sistemas embebidos sin sistema operativo donde la CPU está dedicada a una sola tarea. En términos generales, conviene cuando la espera esperada es menor que el costo de atender una interrupción. En sistemas de propósito general no es la técnica habitual, pero se sigue usando: por ejemplo, Linux combina interrupciones y polling en las placas de red bajo mucha carga (NAPI), y puede usar polling con dispositivos NVMe muy rápidos.
 
 ### Técnica 2: I/O por Interrupciones
 
@@ -182,7 +182,7 @@ Las interrupciones son el mecanismo fundamental que permite multitasking efectiv
 
 Las ventajas son claras: la CPU queda libre para ejecutar otros procesos durante el I/O, la utilización de CPU es mucho mejor que con polling, y permite multitasking real. Un sistema puede tener docenas de operaciones de I/O en progreso simultáneamente, con la CPU alternando entre procesos productivos.
 
-Sin embargo, las interrupciones introducen su propio overhead. Cada interrupción requiere un *context switch*: guardar el estado del proceso actual, cambiar al kernel, ejecutar el ISR, y restaurar el proceso. Este overhead es típicamente de cientos a miles de ciclos. Si las interrupciones llegan muy frecuentemente (por ejemplo, en dispositivos de red de alta velocidad recibiendo miles de paquetes por segundo), puede ocurrir una *interrupt storm* donde la CPU pasa más tiempo manejando interrupciones que ejecutando código útil.
+Sin embargo, las interrupciones introducen su propio overhead. Cada interrupción obliga a guardar el estado de ejecución, pasar a modo kernel, ejecutar el ISR y restaurar ese estado (no necesariamente implica un cambio de proceso). Este overhead es típicamente de cientos a miles de ciclos. Si las interrupciones llegan muy frecuentemente (por ejemplo, en dispositivos de red de alta velocidad recibiendo miles de paquetes por segundo), puede ocurrir una *interrupt storm* donde la CPU pasa más tiempo manejando interrupciones que ejecutando código útil.
 
 Además, aunque mejor que polling, la CPU sigue involucrada en cada transferencia de datos. Para transferencias grandes (como leer un archivo de varios megabytes), esto significa miles de interrupciones, cada una con su overhead asociado.
 
@@ -206,7 +206,7 @@ CPU <---> Bus <---> Memoria RAM
       DMA Controller <---> Device Controller <---> Dispositivo
 ```
 
-El flujo de operación es elegante. Primero, la CPU configura el DMA controller: le indica la dirección de memoria origen o destino, la cantidad de bytes a transferir, la dirección del dispositivo, y la dirección de control (read/write). Luego, el DMA controller ejecuta la transferencia completa de manera autónoma: "roba" ciclos del bus según necesita (cycle stealing), transfiere datos directamente entre dispositivo y RAM byte por byte o palabra por palabra, e incrementa punteros automáticamente. Finalmente, cuando completa la transferencia completa, el DMA genera una única interrupción para notificar a la CPU.
+El flujo de operación es elegante. Primero, la CPU configura el DMA controller: le indica la dirección de memoria origen o destino, la cantidad de bytes a transferir, la dirección del dispositivo, y el sentido de la transferencia (lectura o escritura). Luego, el DMA controller ejecuta la transferencia completa de manera autónoma: "roba" ciclos del bus según necesita (cycle stealing), transfiere datos directamente entre dispositivo y RAM byte por byte o palabra por palabra, e incrementa punteros automáticamente. Finalmente, cuando completa la transferencia completa, el DMA genera una única interrupción para notificar a la CPU.
 Ejemplo de código:
 
 ```c
@@ -269,7 +269,7 @@ Resumamos las tres técnicas en una tabla comparativa:
 | Aspecto | Polling | Interrupciones | DMA |
 |---------|---------|----------------|-----|
 | **CPU durante I/O** | 100% ocupada | Interrumpida por evento | Libre |
-| **Interrupciones** | Ninguna | Una por transferencia | Una por bloque |
+| **Interrupciones** | Ninguna | Una por byte o palabra | Una por operación completa |
 | **Overhead** | Bajo (simple) | Medio (context switch) | Alto (setup), bajo (ejecución) |
 | **Throughput** | Bajo | Medio | Alto |
 | **Uso de CPU** | Muy alto | Medio | Muy bajo |
@@ -390,9 +390,9 @@ Para cálculos en este libro, utilizaremos el seek promedio simplificado de apro
 #### Latencia Rotacional
 
 Una vez que las cabezas están posicionadas en el cilindro correcto, debemos esperar a que el sector deseado rote bajo la cabeza. Los platos giran a velocidad constante, medida en RPM (revoluciones por minuto).
-El tiempo para una revolución completa es simplemente:
+El tiempo para una revolución completa es $T_{revolución} = 60 / RPM$ segundos, y en promedio hay que esperar media vuelta:
 $$
-T_{rotacional_promedio}​=T_{revolucion} / 2
+T_{rotacional} = T_{revolución} / 2
 $$
 
 **Valores típicos:**
@@ -405,7 +405,7 @@ $$
 | 15000 | 4.0 ms | 2.0 ms |
 
 \begin{warning}
-La latencia rotacional es una limitación física fundamental del disco. No puede mejorarse con algoritmos inteligentes de scheduling. Es simplemente una consecuencia de la velocidad de rotación del motor. La única forma de reducirla es comprar un disco más rápido (o usar un SSD, que no tiene partes móviles y por tanto no tiene latencia rotacional).
+La latencia rotacional es una limitación física del disco. Los algoritmos de scheduling de este capítulo no la reducen, porque solo ordenan por cilindro (algunos discos reordenan internamente los pedidos teniendo en cuenta la rotación, por ejemplo con NCQ). La forma más directa de reducirla es comprar un disco más rápido (o usar un SSD, que no tiene partes móviles y por tanto no tiene latencia rotacional).
 \end{warning}
 
 #### Tiempo de Transferencia
@@ -413,7 +413,7 @@ La latencia rotacional es una limitación física fundamental del disco. No pued
 Una vez que el sector está bajo la cabeza, los datos deben transferirse entre el disco y el controlador. Este tiempo depende de la tasa de transferencia del disco y la cantidad de datos:
 
 $$
-T_{transferencia} = (bytes a transferir) / (tasa de transferencia)
+T_{transferencia} = \frac{\text{bytes a transferir}}{\text{tasa de transferencia}}
 $$
 
 Tasa de transferencia típica:
@@ -426,7 +426,7 @@ Tasa de transferencia típica:
 
 *Ejemplo de cálculo:*
 
-Transferir 4 KiB (un bloque) en HDD a 150 MiB/s:
+Transferir 4 KiB (un bloque) en HDD a 150 MB/s:
 ```
 T_transferencia = 4096 bytes / (150 × 10^6 bytes/seg)
                 = 0.0000273 seg
@@ -434,7 +434,7 @@ T_transferencia = 4096 bytes / (150 × 10^6 bytes/seg)
 ```
 
 \begin{theory}
-Una observación crítica: para discos duros, el tiempo de transferencia es completamente despreciable comparado con seek y rotación. Transferir 4 KiB toma 0.027 ms, mientras que seek + rotación combinados toman ~13 ms. El tiempo de transferencia es menos del 0.2% del total.
+Una observación crítica: para discos duros, el tiempo de transferencia es completamente despreciable comparado con seek y rotación. Transferir 4 KiB toma 0.027 ms, mientras que seek + rotación combinados toman ~13 ms. El tiempo de transferencia es apenas un 0.2% del total.
 Esta es la razón fundamental por la que la localidad espacial es tan importante para el rendimiento de discos: el costo está en llegar al dato, no en transferirlo una vez que lo encontraste.
 \end{theory}
 
@@ -445,7 +445,7 @@ Esta es la razón fundamental por la que la localidad espacial es tan importante
 Se tiene un disco duro con las siguientes características:
 - Velocidad de rotación: 7200 RPM
 - Seek time promedio: 9 ms
-- Tasa de transferencia: 150 MiB/s
+- Tasa de transferencia: 150 MB/s
 - Tamaño de sector: 4 KiB
 
 Calcular el tiempo total para leer:
@@ -494,7 +494,7 @@ Esta es la razón por la que los sistemas operativos modernos implementan prefet
 
 *c) 10 sectores dispersos aleatoriamente:*
 
-Cada sector requiere su propio seek completo, rotación completa, y transferencia:
+Cada sector requiere su propio seek, su propia latencia rotacional y su transferencia:
 ```
 T_total = 10 × (T_seek + T_rot + T_trans_sector)
         = 10 × 13.2 ms
@@ -607,10 +607,10 @@ Movimiento total:
 
 El nombre "Elevator Algorithm" es perfecto: pensá en cómo funciona un ascensor moderno. No va inmediatamente al piso que pediste; primero completa todos los pedidos en su dirección actual, luego da la vuelta.
 \begin{highlight}
-Las ventajas de SCAN son importantes: no hay starvation porque eventualmente el brazo pasa por todos los cilindros, el movimiento es más predecible que SSTF, y el throughput sigue siendo bueno. Es un buen balance entre eficiencia y fairness.
+Las ventajas de SCAN son importantes: no hay starvation porque eventualmente el brazo pasa por todos los cilindros, el movimiento es más predecible que SSTF, y el throughput sigue siendo bueno. Es un buen balance entre eficiencia y fairness. Hay una excepción: si llegan pedidos continuamente sobre el mismo cilindro, el brazo puede quedarse ahí (*arm stickiness*). Le puede pasar a SSTF, SCAN, C-SCAN y sus variantes LOOK, y es lo que resuelven FSCAN y N-STEP-SCAN.
 \end{highlight}
 La desventaja es que hay movimiento innecesario hasta el extremo del disco. En nuestro ejemplo, no había ninguna solicitud entre 183 y 199, pero el brazo se movió hasta allí de todos modos. Además, las solicitudes que acaban de llegar en la dirección opuesta deben esperar todo un barrido completo del disco.  
-SCAN era usado en ascensores reales y en algunos sistemas operativos antiguos. Las variantes modernas (LOOK y C-LOOK) mejoran sobre esta idea básica.
+A pesar del nombre, un ascensor real se comporta más como LOOK, porque no sigue hasta el último piso si nadie lo pidió. LOOK y C-LOOK mejoran sobre esta idea básica.
 
 ### Algoritmo 4: C-SCAN (Circular SCAN)
 
@@ -656,7 +656,7 @@ Movimiento total:
 ```
 
 La mejora sobre SCAN es clara: 299 cilindros vs 331, una reducción del 10%. Eliminamos ese movimiento desperdiciado de 183 a 199. El brazo "mira" (look) hacia adelante, ve que no hay más solicitudes, y da la vuelta inteligentemente.  
-LOOK mantiene todas las ventajas de SCAN (sin starvation, predecible, buen throughput) y elimina su principal desventaja (movimiento innecesario). Es generalmente superior a SCAN en todos los aspectos y es una de las opciones más populares en sistemas operativos modernos.
+LOOK mantiene todas las ventajas de SCAN (sin starvation, predecible, buen throughput) y elimina su principal desventaja (movimiento innecesario). Es generalmente superior a SCAN y es la base de los "elevadores" que se usan en la práctica.
 
 ### Algoritmo 6: C-LOOK (Circular LOOK)
 
@@ -678,7 +678,7 @@ Movimiento total:
 ```
 
 C-LOOK ofrece un excelente balance. Combina la latencia uniforme de C-SCAN con la eliminación de movimiento innecesario de LOOK. Es más eficiente que C-SCAN (322 vs 382 cilindros) pero mantiene su fairness superior a SCAN/LOOK.  
-Este algoritmo es una variante muy popular en sistemas Linux modernos, a menudo implementado como parte del scheduler mq-deadline.
+Una idea muy similar usa el scheduler mq-deadline de Linux, que despacha los pedidos en orden creciente de sector y les agrega plazos máximos de espera.
 
 ### Algoritmo 7: FSCAN (Freeze SCAN)
 
@@ -696,7 +696,7 @@ FSCAN introduce un concepto nuevo: divide la cola en dos sublistas y las procesa
 **Ejemplo:**
 ```
 Queue1 inicial: [98, 183, 37, 122, 14, 124, 65, 67]
-Ejecutar SCAN sobre Queue1: 53 → 65 → 67 → 98 → ... → 183 → 37 → 14
+Ejecutar SCAN sobre Queue1: 53 → 65 → 67 → 98 → ... → 183 → 199 → 37 → 14
 
 Durante este SCAN, llegan solicitudes [50, 175, 80]
 Estas van a Queue2 (esperan al siguiente ciclo)
@@ -710,7 +710,7 @@ Al terminar Queue1:
 La idea detrás de FSCAN es prevenir starvation de una manera diferente a SCAN. En SCAN puro, si constantemente llegan nuevas solicitudes, algunas solicitudes antiguas podrían ser "empujadas" continuamente. FSCAN garantiza que cada solicitud se procesa dentro de dos ciclos de SCAN como máximo: en el peor caso, llegás justo después de que tu Queue comenzó a procesarse, así que esperás ese ciclo completo más el siguiente.
 \end{theory}
 Las ventajas son claras: previene starvation de solicitudes lejanas, el tiempo de espera está acotado (máximo 2 ciclos), y ofrece mejor fairness que SCAN simple. Las desventajas son la mayor complejidad de implementación (dos colas a mantener) y potencialmente mayor latencia para solicitudes nuevas (deben esperar al siguiente ciclo incluso si están cerca de la posición actual).  
-FSCAN es usado en sistemas que requieren garantías de tiempo de respuesta, como sistemas de tiempo real.
+FSCAN resulta útil cuando importa acotar la espera de cada solicitud.
 
 ### Algoritmo 8: N-STEP-SCAN
 
@@ -744,7 +744,7 @@ El parámetro N permite un trade-off configurable. Con N pequeño (por ejemplo, 
 \begin{highlight}
 Las ventajas incluyen tiempo de espera predecible (máximo ceil(K/N) ciclos para K solicitudes), el parámetro N es configurable según las necesidades del sistema, y ofrece un balance ajustable entre responsiveness y throughput. Las desventajas son que requiere tuning del parámetro N para cada sistema específico, y la implementación es más compleja que algoritmos simples.
 \end{highlight}
-N-STEP-SCAN es usado en sistemas de tiempo real donde se necesita acotar las latencias máximas con precisión.
+N-STEP-SCAN permite ajustar, mediante N, cuánto puede llegar a esperar una solicitud.
 
 ### Comparación de Algoritmos
 
@@ -756,14 +756,14 @@ N-STEP-SCAN es usado en sistemas de tiempo real donde se necesita acotar las lat
 | C-SCAN | 382 | No | Buena | Media |
 | LOOK | 299 | No | Media | Media |
 | C-LOOK | 322 | No | Buena | Media |
-| FSCAN | ~300 | No | Buena | Alta |
-| N-STEP | ~300 | No | Muy buena | Alta |
+| FSCAN | 331 (como SCAN) | No | Buena | Alta |
+| N-STEP | Depende de N | No | Muy buena | Alta |
 
 \begin{excerpt}
 Recomendaciones prácticas:\\
 SSTF: Sistemas con baja carga de I/O donde la prioridad es throughput puro y starvation es improbable.\\
-LOOK/C-LOOK: Default en muchos sistemas modernos. Ofrecen el mejor balance entre throughput, fairness y complejidad de implementación.\\
-FSCAN/N-STEP: Sistemas de tiempo real o con garantías estrictas de latencia máxima.\\
+LOOK/C-LOOK: Base de los schedulers usados en la práctica. Ofrecen el mejor balance entre throughput, fairness y complejidad de implementación.\\
+FSCAN/N-STEP: Cuando se necesita acotar la espera máxima.\\
 FCFS: Prácticamente nunca en la práctica, excepto como componente interno de algoritmos más complejos.
 \end{excerpt}
 
@@ -858,8 +858,8 @@ Movimiento:
 
 | Algoritmo | Movimiento total | Observaciones |
 |-----------|------------------|---------------|
-| FCFS | 644 | Peor caso |
-| SSTF | 236 | Minimo movimiento |
+| FCFS | 644 | Mayor movimiento |
+| SSTF | 236 | Menor movimiento en este caso |
 | SCAN | 337 | |
 | C-SCAN | 382 | |
 | LOOK | 299 | Buen balance |
@@ -934,7 +934,7 @@ Disco 1: [A1] [A2] [A3] [A4]  (copia exacta)
 Cada escritura va a ambos discos síncronamente. Las lecturas pueden venir de cualquier disco, lo que permite balance de carga.  
 Las ventajas de RAID 1 son claras para datos críticos:
 
-- Confiabilidad alta: tolera la falla de N-1 discos (con 2 discos, tolerás 1 falla).  
+- Confiabilidad alta: un espejo de N copias tolera la falla de N-1 discos (con 2 discos, tolerás 1 falla).  
 - Rendimiento de lectura mejorado: podés leer de cualquier disco, efectivamente duplicando el throughput de lectura.  
 - Recuperación trivial: el disco espejo es una copia exacta, simplemente copiás y listo.  
 - Sin cálculos complejos: no hay overhead de paridad o reconstrucción  
@@ -943,10 +943,17 @@ Las desventajas son económicas: capacidad útil = 50% (la mitad se usa para el 
 
 Cálculos:
 ```
-N discos de C capacidad cada uno (N par):
-Capacidad útil = (N / 2) × C = C (con 2 discos)
-Tolerancia a fallos = N/2 discos pueden fallar
+Espejo simple (N copias idénticas):
+Capacidad útil = C
+Tolerancia a fallos = N-1 discos
+
+N discos agrupados en pares espejados (N par):
+Capacidad útil = (N / 2) × C
+Tolerancia a fallos = 1 disco por par
+  (hasta N/2, si nunca fallan los dos del mismo par)
 ```
+
+Con 2 discos ambos casos coinciden. Con más discos, los pares espejados combinados con striping se conocen como RAID 1+0 (o RAID 10); algunos textos, como Stallings, ya describen RAID 1 con esta organización.
 
 Ejemplo:  
 - 2 discos de 1 TiB cada uno  
@@ -960,12 +967,13 @@ Ejemplo:
 RAID 5 es el nivel más interesante conceptualmente: combina el rendimiento de RAID 0 con redundancia, pero de manera más eficiente que RAID 1. Los datos y la paridad se distribuyen entre todos los discos.
 
 ```
-4 discos, bloques A1-A6:
+4 discos, cada franja (stripe) tiene 3 bloques de datos y 1 de paridad:
 
-Disco 0: [A1] [A4] [Parity(A5,A6)]
-Disco 1: [A2] [Parity(A3,A4)] [A6]
-Disco 2: [A3] [A5] [Parity(A1,A2)]
-Disco 3: [Parity(A1,A2,A3)] [A6] [...]
+          Disco 0      Disco 1      Disco 2      Disco 3
+Franja 0  [A1]         [A2]         [A3]         [P(A1-A3)]
+Franja 1  [A4]         [A5]         [P(A4-A6)]   [A6]
+Franja 2  [A7]         [P(A7-A9)]   [A8]         [A9]
+Franja 3  [P(A10-A12)] [A10]        [A11]        [A12]
 
 Paridad se calcula con XOR
 ```
@@ -984,11 +992,11 @@ Bloque A3 = 01010011
 
 Paridad = A1 XOR A2 XOR A3
         = 10110101 XOR 11001100 XOR 01010011
-        = 00101110
+        = 00101010
 
 Si falla disco con A2, recuperar:
 A2 = A1 XOR A3 XOR Paridad
-   = 10110101 XOR 01010011 XOR 00101110
+   = 10110101 XOR 01010011 XOR 00101010
    = 11001100 ✓ (recuperado)
 ```
 
@@ -1010,24 +1018,24 @@ Supongamos 3 discos de datos en RAID 5:
 ```
 Disco 0: 11010110
 Disco 1: 10100101
-Disco 2: 01110011
+Disco 2: 01100011
 
 Calcular paridad:
 Paridad = D0 XOR D1 XOR D2
-        = 11010110 XOR 10100101 XOR 01110011
+        = 11010110 XOR 10100101 XOR 01100011
         
 Paso a paso:
   11010110
 XOR 10100101
 -----------
   01110011
-XOR 01110011
+XOR 01100011
 -----------
-  00000000  ← Paridad (Disco 3)
+  00010000  ← Paridad (Disco 3)
 
 Si falla Disco 1, recuperar:
 D1 = D0 XOR D2 XOR Paridad
-   = 11010110 XOR 01110011 XOR 00000000
+   = 11010110 XOR 01100011 XOR 00010000
    = 10100101 ✓
 ```
 Este cálculo se hace a nivel de bloque completo (típicamente 512 bytes o 4 KiB). Cada bit de la paridad protege la posición correspondiente en todos los bloques de datos.  
@@ -1075,7 +1083,7 @@ Ejemplo práctico:
 | Nivel | Discos mín | Capacidad útil | Tolerancia fallos | Rendimiento lectura | Rendimiento escritura | Uso típico |
 |-------|-----------|----------------|-------------------|---------------------|----------------------|------------|
 | RAID 0 | 2 | N × C | 0 | Excelente (N×) | Excelente (N×) | Edición video, cache |
-| RAID 1 | 2 | C (50%) | N-1 | Bueno (N×) | Normal (1×) | Datos críticos |
+| RAID 1 (pares) | 2 | (N/2) × C (50%) | 1 por par | Bueno (N×) | Normal (1×) | Datos críticos |
 | RAID 5 | 3 | (N-1) × C | 1 | Excelente | Medio (paridad) | Servidores, NAS |
 
 \begin{excerpt}
@@ -1100,11 +1108,12 @@ Los buffers son esenciales porque los productores y consumidores de datos rara v
 ```
 Productor → [Buffer] → Consumidor
 
-Mientras Productor llena el buffer, Consumidor espera
-Cuando buffer está lleno, Productor espera mientras Consumidor procesa
+El dispositivo llena el buffer del sistema; el bloque se copia al
+espacio del usuario y, mientras el proceso lo procesa, el
+dispositivo ya puede leer el siguiente (read-ahead)
 ```
 
-Este es el esquema más simple: un solo buffer. El problema es obvio: solo uno puede trabajar a la vez. Cuando el productor está llenando el buffer, el consumidor debe esperar. Cuando el consumidor está procesando, el productor debe esperar. No hay concurrencia real.
+Sin ningún buffer, leer y procesar ocurren uno después del otro. Con un solo buffer las dos tareas ya pueden superponerse, pero hay que pagar la copia del buffer al espacio del usuario, y mientras se copia el dispositivo no puede escribir en él.
 
 **2. Double Buffering:**
 ```
@@ -1117,21 +1126,19 @@ Productor llena Buffer 2
 Luego intercambian (swap)
 ```
 
-Double buffering es una mejora elegante: mientras el consumidor procesa los datos de un buffer, el productor ya está llenando el otro. Cuando ambos terminan, simplemente intercambian roles. Esto permite overlap real: ambos trabajan en paralelo.
+Double buffering es una mejora elegante: mientras el consumidor procesa (o copia) los datos de un buffer, el productor ya está llenando el otro. Cuando ambos terminan, simplemente intercambian roles.
 
-**Ejemplo numérico:**
+**Ejemplo numérico** (tiempo por bloque):
 ```
-Con simple buffer:
-  Tiempo_llenar = 10ms
-  Tiempo_procesar = 15ms
-  Tiempo_total_por_buffer = 25ms
-  
-Con double buffer:
-  Ambos trabajan en paralelo
-  Tiempo_total = max(10ms, 15ms) = 15ms por buffer
-  Mejora = 25/15 = 1.67× más rápido
+T = tiempo de leer un bloque del dispositivo = 10 ms
+C = tiempo de procesarlo                     = 15 ms
+M = tiempo de copiarlo al usuario            =  1 ms
+
+Sin buffer:     T + C          = 25 ms
+Simple buffer:  max(T, C) + M  = 16 ms
+Double buffer:  max(T, C)      = 15 ms  (aproximado)
 ```
-En este ejemplo, double buffering mejora el throughput en 67%. Para dispositivos reales donde la diferencia de velocidad es mayor, las mejoras pueden ser aún más dramáticas.
+En este ejemplo, casi toda la mejora aparece al poder superponer la lectura con el procesamiento; el segundo buffer evita además que la copia frene al dispositivo.
 
 **3. Circular Buffer (Ring Buffer):**
 ```
@@ -1146,36 +1153,47 @@ Ambos avanzan circularmente
 
 El ring buffer extiende la idea de double buffering a N buffers organizados circularmente. Es ampliamente usado en drivers de dispositivos de alta velocidad.
 ```c
+#include <semaphore.h>
+
 #define BUFFER_SIZE 8
 char buffer[BUFFER_SIZE];
-int write_ptr = 0;
-int read_ptr = 0;
-int count = 0;  // Elementos en buffer
+int write_ptr = 0;   // Solo la usa el productor
+int read_ptr = 0;    // Solo la usa el consumidor
+sem_t libres;        // Lugares vacíos
+sem_t ocupados;      // Elementos disponibles
+
+// Llamar una vez, antes de usar el buffer
+void ring_init(void) {
+    sem_init(&libres, 0, BUFFER_SIZE);
+    sem_init(&ocupados, 0, 0);
+}
 
 // Productor escribe
 void produce(char data) {
-    while (count == BUFFER_SIZE);  // Buffer lleno, esperar
+    sem_wait(&libres);              // Buffer lleno: se bloquea
     buffer[write_ptr] = data;
     write_ptr = (write_ptr + 1) % BUFFER_SIZE;
-    count++;
+    sem_post(&ocupados);
 }
 
 // Consumidor lee
 char consume() {
-    while (count == 0);  // Buffer vacío, esperar
+    sem_wait(&ocupados);            // Buffer vacío: se bloquea
     char data = buffer[read_ptr];
     read_ptr = (read_ptr + 1) % BUFFER_SIZE;
-    count--;
+    sem_post(&libres);
     return data;
 }
 ```
+
+Este ejemplo vale para **un** productor y **un** consumidor. Con varios de cada tipo hace falta además un mutex para proteger los índices (ver el capítulo de sincronización).
 
 \begin{highlight}
 Las ventajas del ring buffer son poderosas para I/O de alta velocidad:\\
 
 - Múltiples buffers permiten mayor concurrencia y paralelismo\\
 - Suaviza ráfagas (bursts) de datos: si llega un burst rápido, se almacena en múltiples buffers mientras el consumidor procesa a su ritmo\\
-- Usado extensivamente en drivers de red (para paquetes entrantes), audio (para evitar stuttering), y video streaming\\x
+- Usado extensivamente en drivers de red (para paquetes entrantes), audio (para evitar stuttering), y video streaming\\
 - Permite que productor y consumidor operen a velocidades muy diferentes sin bloqueos frecuentes
 \end{highlight}
 
@@ -1206,7 +1224,7 @@ Buffer:
 
 Cache:
   Datos duplicados
-  Almacenamiento persistente (mientras esté en cache)
+  Se conserva para reutilizarlo (mientras haya lugar)
   Dos copias (origen + cache)
   Propósito: acelerar accesos repetidos
 ```
@@ -1282,7 +1300,7 @@ Sin spooling, cada proceso tendría que esperar a que la impresora terminara com
 - Permite priorización y reordenamiento de trabajos  
 - Facilita cancelación de trabajos antes de que se procesen  
 
-**Ubicación típica en Linux:** `/var/spool/cups/` para impresoras, `/var/spool/mail/` para correo saliente.
+**Ubicación típica en Linux:** `/var/spool/cups/` para impresoras, `/var/spool/mail/` para los buzones de correo recibido.
 
 Spooling es usado no solo para impresoras, sino también para correo saliente, faxes, y cualquier dispositivo dedicado lento donde querés desacoplar la generación de datos de su procesamiento.
 
@@ -1300,7 +1318,9 @@ VFS (Virtual File System)
     |
 File System Driver (ext4, FAT, etc.)
     |
-Block Layer / Page Cache
+Page Cache
+    |
+Block Layer
     |
 Device Driver (SCSI, SATA, NVMe)
     |
@@ -1308,7 +1328,7 @@ Hardware Controller
     |
 Dispositivo Físico
 ```
-Cada capa tiene responsabilidades específicas. El *VFS* (Virtual File System) proporciona la abstracción que permite que todas las operaciones de archivo sean uniformes, sin importar si el archivo está en ext4, NTFS, o incluso NFS remoto. El *Block Layer* maneja el scheduling de I/O, request merging, y coordina el page cache. Los *Device Drivers* específicos traducen comandos genéricos a secuencias específicas de hardware.
+Cada capa tiene responsabilidades específicas. El *VFS* (Virtual File System) proporciona la abstracción que permite que todas las operaciones de archivo sean uniformes, sin importar si el archivo está en ext4, NTFS, o incluso NFS remoto. El *page cache* mantiene en RAM los datos usados recientemente, y el *Block Layer* maneja el scheduling de I/O y el request merging. Los *Device Drivers* específicos traducen comandos genéricos a secuencias específicas de hardware.
 
 Esta arquitectura en capas permite que agregar soporte para un nuevo file system (digamos, BTRFS) no requiera modificar ningún device driver, y viceversa: agregar soporte para un nuevo tipo de disco (digamos, NVMe) no requiere modificar ningún file system.
 
@@ -1346,24 +1366,18 @@ Esta abstracción permite que escribir a `/dev/sda1` sea idéntico sintácticame
 
 Linux provee varios schedulers de disco que se pueden cambiar dinámicamente según las necesidades del sistema. Cada uno implementa diferentes estrategias de los algoritmos que vimos.
 
-**CFQ (Completely Fair Queuing):**  
-- Default en kernels antiguos  
-- Similar a round-robin entre procesos  
-- Busca fairness  
+**Schedulers actuales (multi-cola, `blk-mq`):**  
 
-**Deadline:**  
-- Garantiza tiempo máximo de espera  
-- Usa read deadline y write deadline  
-- Bueno para sistemas de tiempo real  
+- *none:* No reordena. Mínimo overhead, habitual en dispositivos NVMe  
+- *mq-deadline:* Ordena por sector y garantiza un tiempo máximo de espera (plazos distintos para lecturas y escrituras), lo que evita starvation  
+- *BFQ (Budget Fair Queueing):* Reparte el ancho de banda de forma justa entre procesos; bueno para sistemas interactivos y discos lentos  
+- *Kyber:* Pensado para dispositivos rápidos; busca cumplir objetivos de latencia  
 
-**Noop (No Operation):**  
-- Solo merge de requests consecutivos  
-- Mínimo overhead  
-- Óptimo para SSDs (que no tienen seek time)  
+**Schedulers históricos** (eliminados en Linux 5.0, pero presentes en mucha bibliografía):  
 
-**mq-deadline / BFQ / Kyber:**  
-- Schedulers modernos para dispositivos multi-cola (NVMe)  
-- Aprovechan paralelismo de SSDs modernos  
+- *CFQ (Completely Fair Queuing):* Default en kernels antiguos, similar a round-robin entre procesos  
+- *Deadline:* Antecesor de mq-deadline  
+- *Noop:* Solo unía pedidos contiguos; antecesor de none  
 
 Ver y cambiar el scheduler (dinámicamente):
 
@@ -1372,10 +1386,10 @@ Ver y cambiar el scheduler (dinámicamente):
 $ cat /sys/block/sda/queue/scheduler
 [mq-deadline] kyber bfq none
 
-# Cambiar scheduler
-$ echo bfq > /sys/block/sda/queue/scheduler
+# Cambiar scheduler (requiere permisos de root)
+$ echo bfq | sudo tee /sys/block/sda/queue/scheduler
 ```
-La elección del scheduler puede tener impacto significativo en workloads específicos. Para SSDs, `noop` o `none` típicamente dan mejor rendimiento porque el overhead del scheduling es desperdicio. Para HDDs con carga mixta, `mq-deadline` o `bfq` típicamente son mejores.
+La elección del scheduler puede tener impacto significativo en workloads específicos. Para SSDs, `none` o `mq-deadline` típicamente dan mejor rendimiento porque el overhead del scheduling es desperdicio. Para HDDs con carga mixta, `mq-deadline` o `bfq` típicamente son mejores.
 
 ### ioctl: Operaciones Específicas de Dispositivo
 
@@ -1385,28 +1399,44 @@ Syscall que permite ejecutar operaciones específicas de un dispositivo que no s
 \end{infobox}
 No todas las operaciones de dispositivo son simplemente leer o escribir datos. A veces necesitás configurar parámetros, obtener información del dispositivo, o ejecutar comandos especiales. `ioctl` es el syscall catch-all para estas operaciones.
 
-Ejemplo conceptual:
+Ejemplo (requiere permisos para leer el disco, por lo general `sudo`):
 ```c
+#include <stdio.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include <sys/ioctl.h>
+#include <linux/fs.h>   // BLKGETSIZE64, BLKBSZGET
 
-int fd = open("/dev/sda", O_RDONLY);
+int main(int argc, char *argv[]) {
+    const char *disco = argc > 1 ? argv[1] : "/dev/sda";
+    int fd = open(disco, O_RDONLY);
+    if (fd == -1) {
+        perror(disco);
+        return 1;
+    }
 
-// Obtener tamaño del disco
-unsigned long long size;
-ioctl(fd, BLKGETSIZE64, &size);
-printf("Disk size: %llu bytes\n", size);
+    // Obtener tamaño del disco
+    unsigned long long size;
+    if (ioctl(fd, BLKGETSIZE64, &size) == -1)
+        perror("BLKGETSIZE64");
+    else
+        printf("Disk size: %llu bytes\n", size);
 
-// Obtener tamaño de bloque
-int block_size;
-ioctl(fd, BLKBSZGET, &block_size);
-printf("Block size: %d bytes\n", block_size);
+    // Obtener tamaño de bloque
+    int block_size;
+    if (ioctl(fd, BLKBSZGET, &block_size) == -1)
+        perror("BLKBSZGET");
+    else
+        printf("Block size: %d bytes\n", block_size);
 
-close(fd);
+    close(fd);
+    return 0;
+}
 ```
 
 **Uso típico de ioctl:**  
 - Configurar baudrate en puerto serie  
-- Cambiar resolución y modos de color en terminal  
+- Cambiar resolución y modos de color de la pantalla  
 - Obtener geometría de disco (cilindros, heads, sectores)  
 - Controlar volumen en dispositivos de audio  
 - Configurar parámetros de captura de video  
@@ -1416,16 +1446,16 @@ close(fd);
 Cada driver define sus propios códigos de ioctl. Por ejemplo, `BLKGETSIZE64` es específico de block devices, mientras que `TCGETS` es específico de terminales. Esta flexibilidad hace que ioctl sea tremendamente poderoso pero también algo caótico: no hay una interfaz uniforme como con read/write.
 
 
-## 10. Síntesis y Puntos Clave
+## Síntesis y Puntos Clave
 
 ### Conceptos Fundamentales
 
-El *subsistema de I/O* enfrenta una complejidad única en el sistema operativo: debe coordinar una enorme diversidad de dispositivos con rangos de velocidad que van de 6 órdenes de magnitud (desde teclados a 10 bytes/seg hasta SSDs NVMe a 7 GB/seg). La necesidad de abstracción (device independence) permite que las aplicaciones usen interfaces uniformes sin preocuparse por los detalles de cada dispositivo.  
+El *subsistema de I/O* enfrenta una complejidad única en el sistema operativo: debe coordinar una enorme diversidad de dispositivos con rangos de velocidad que abarcan más de 8 órdenes de magnitud (desde teclados a 10 bytes/seg hasta SSDs NVMe a 7 GB/seg). La necesidad de abstracción (device independence) permite que las aplicaciones usen interfaces uniformes sin preocuparse por los detalles de cada dispositivo.  
 Los dispositivos se clasifican por **transferencia** (bloque, carácter, red) y por **acceso** (compartibles, dedicados). Los controladores de dispositivo actúan como interfaz entre el bus del sistema y el dispositivo físico, y el driver del SO interactúa con el controlador, no directamente con el dispositivo.
 
 Las tres *técnicas de I/O* representan una evolución en eficiencia:
 
-**Polling:** CPU espera activamente (busy-wait). Simple pero extremadamente ineficiente. Solo útil si el dispositivo responde en < 100 ciclos.  
+**Polling:** CPU espera activamente (busy-wait). Simple pero extremadamente ineficiente. Útil cuando la espera es muy corta, menor que el costo de una interrupción.  
 **Interrupciones:** Dispositivo avisa cuando termina. Mucho mejor uso de CPU, pero overhead de context switch en cada evento. Ideal para eventos esporádicos y transferencias pequeñas.  
 **DMA:** Transferencia directa sin CPU. Óptimo para bloques grandes. Es obligatorio en dispositivos modernos de alta velocidad.
 
@@ -1455,7 +1485,7 @@ FSCAN/N-STEP: Variantes que congelan la cola para prevenir starvation
 RAID combina múltiples discos para mejorar rendimiento y/o confiabilidad:  
 
 RAID 0 (Striping): Capacidad = $N × C$, Tolerancia = 0 discos, Uso = máximo rendimiento  
-RAID 1 (Mirroring): Capacidad = $C (50%)$, Tolerancia = N-1 discos, Uso = datos críticos  
+RAID 1 (Mirroring): Capacidad = 50% con pares espejados, Tolerancia = 1 disco por par, Uso = datos críticos  
 RAID 5 (Paridad): Capacidad = $(N-1) × C$, Tolerancia = 1 disco, Uso = balance óptimo  
 
 *Propiedad XOR para recuperación:*  
@@ -1468,9 +1498,9 @@ Entonces: A = B XOR C XOR Paridad
 
 *Buffering vs Caching:*  
 - Buffer: Datos en tránsito, temporal, una copia  
-- Cache: Datos duplicados, persistente (en cache), dos copias
+- Cache: Datos duplicados, se conservan para reutilizarlos, dos copias
 
-**Double buffering** permite overlap: mientras el consumidor procesa un buffer, el productor llena el otro. Mejora típica: 50-100% en throughput.  
+**Double buffering** permite overlap: mientras el consumidor procesa un buffer, el productor llena el otro. Frente a no usar buffer, puede llegar a duplicar el throughput cuando producir y consumir tardan parecido.  
 **Ring buffers** extienden esto a N buffers circularmente, suavizando bursts y permitiendo máxima concurrencia.  
 **Buffer cache del SO** es crítico: un hit evita acceso a disco (~10ms → ~100ns), aceleración de 100.000×. Hit rate típico: 85-95%.  
 **Device Independence:** Aplicaciones usan interfaz uniforme (read/write), drivers específicos manejan hardware particular, VFS abstrae diferentes file systems.
@@ -1507,7 +1537,7 @@ LOOK va solo hasta última solicitud
 
 - En C-SCAN/C-LOOK, no contar el salto al inicio
 ```
-C-SCAN: movimiento incluye |MAX-pos| + |MAX-0| + |primera_solicitud-0|
+C-SCAN: movimiento incluye |MAX-pos| + |MAX-0| + |última_solicitud_pendiente-0|
 El salto de MAX a 0 SÍ cuenta como movimiento
 ```
 
@@ -1554,47 +1584,47 @@ LOOK/C-LOOK son mejor balance en la práctica
 2. Fórmulas clave:
    ```
    RAID 0: N × C
-   RAID 1: C (con 2 discos)
+   RAID 1: (N/2) × C (en pares)
    RAID 5: (N-1) × C
    ```
 3. Para paridad XOR: aplicar bit a bit, recordar propiedad asociativa
 
-## 12. Conexiones con Otros Capítulos
+## Conexiones con Otros Capítulos
 
 El I/O no existe en aislamiento. Se conecta profundamente con todos los componentes del sistema operativo que estudiamos anteriormente.  
 
-**Capítulo 1: Introducción**  
+**Capítulo 1: Arquitectura de Computadores**  
 Las interrupciones que mencionamos al principio del curso se usan extensivamente en I/O. Cada vez que un disco completa una operación, genera una interrupción. DMA es un caso especial de hardware especializado que trabaja junto con el mecanismo de interrupciones. Los modos de operación (kernel/user) son críticos para I/O protegido: solo el kernel puede acceder directamente a dispositivos.  
-**Capítulo 2: Procesos**  
+**Capítulo 3: Procesos**  
 Los procesos se bloquean esperando I/O (transición a estado BLOCKED). Cuando solicitás leer un archivo, tu proceso se bloquea hasta que el disco complete la operación. El context switch ocurre precisamente aquí: mientras esperás I/O, otro proceso usa la CPU. Las syscalls read/write que vimos interactúan directamente con el scheduler de procesos.  
-**Capítulo 3: Planificación de CPU**  
+**Capítulo 4: Planificación de CPU**  
 La distinción entre procesos I/O-bound y CPU-bound es fundamental. Los procesos I/O-bound pasan la mayoría del tiempo esperando I/O y tienen bursts de CPU cortos. Los algoritmos de scheduling de CPU consideran estos I/O bursts para dar mejor servicio interactivo. Típicamente, procesos I/O-bound reciben mayor prioridad para mejorar responsiveness.  
-**Capítulo 5: Sincronización**  
-Los drivers de dispositivos usan locks para proteger estructuras compartidas como las colas de I/O. Son posibles race conditions si múltiples CPUs acceden a la cola simultáneamente. Los interrupt handlers deben ser thread-safe porque pueden ejecutarse en cualquier momento, interrumpiendo código del kernel que podría estar accediendo a las mismas estructuras.  
-**Capítulo 7-8: Memoria** 
+**Capítulo 6: Sincronización**  
+Los drivers de dispositivos usan locks para proteger estructuras compartidas como las colas de I/O. Son posibles race conditions si múltiples CPUs acceden a la cola simultáneamente. Como los interrupt handlers pueden ejecutarse en cualquier momento, interrumpiendo código del kernel que accede a las mismas estructuras, no pueden bloquearse y deben sincronizarse con mecanismos como spinlocks combinados con la deshabilitación de interrupciones.  
+**Capítulos 8 y 9: Memoria** 
 El buffer cache reside en memoria RAM. En Linux modernos, el page cache y el buffer cache están unificados. Memory-mapped I/O usa directamente el espacio de direcciones virtual para acceder a dispositivos. El swap (memoria virtual usando disco) es fundamentalmente una operación de I/O: cuando hay page fault y la página está en swap, el SO debe leerla desde disco.  
-**Capítulo 9: File Systems**  
-Los file systems dependen completamente del subsistema de I/O. Los bloques lógicos del file system se mapean a sectores físicos del disco mediante la geometría. Los algoritmos de scheduling que estudiamos afectan directamente el rendimiento del file system: leer un archivo fragmentado es mucho más lento que uno contiguo. RAID típicamente se implementa por debajo del file system, en el block device layer.
+**Capítulo 10: File Systems**  
+Los file systems dependen completamente del subsistema de I/O. Los bloques lógicos del file system se traducen a direcciones de bloque del disco (LBA), que el controlador ubica en la geometría física. Los algoritmos de scheduling que estudiamos afectan directamente el rendimiento del file system: leer un archivo fragmentado es mucho más lento que uno contiguo. RAID típicamente se implementa por debajo del file system, en el block device layer.
 
 **Ejemplo integrador:**
 
 ```
 Aplicación llama read(fd, buf, 4096):
-1. [Cap 9] VFS traduce fd a inodo
-2. [Cap 9] File system (EXT4) determina qué bloque leer
-3. [Cap 8] Verificar si bloque está en buffer cache (memoria)
-4. Si no: [Cap 10] Generar solicitud de I/O a disco
-5. [Cap 10] Scheduler de disco ordena la solicitud (LOOK)
-6. [Cap 10] DMA transfiere datos disco → RAM
-7. [Cap 10] Interrupción notifica completación
-8. [Cap 2] Proceso despierta (BLOCKED → READY)
-9. [Cap 3] Scheduler de CPU lo ejecuta eventualmente
+1. [Cap 10] VFS traduce fd a inodo
+2. [Cap 10] File system (EXT4) determina qué bloque leer
+3. [Cap 11] Verificar si el bloque está en el buffer cache
+4. Si no: [Cap 11] Generar solicitud de I/O a disco
+5. [Cap 11] Scheduler de disco ordena la solicitud (LOOK)
+6. [Cap 11] DMA transfiere datos disco → RAM
+7. [Cap 11] Interrupción notifica completación
+8. [Cap 3] Proceso despierta (BLOCKED → READY)
+9. [Cap 4] Scheduler de CPU lo ejecuta eventualmente
 10. [Cap 8] Copiar datos de buffer cache a espacio usuario
 ```
 
 ---
 
-## 13. Ejercicios Adicionales (Práctica)
+## Ejercicios Adicionales (Práctica)
 
 ### Ejercicio 1: Técnicas de I/O
 
@@ -1609,7 +1639,7 @@ Un dispositivo de red recibe paquetes de 1500 bytes a una tasa de 100 Mbps. ¿Qu
 
 ### Ejercicio 2: Tiempos de Acceso
 
-Se tiene un disco de 10000 RPM, seek promedio 6 ms, transferencia 200 MiB/s. Calcular tiempo para leer 100 sectores de 512 bytes:
+Se tiene un disco de 10000 RPM, seek promedio 6 ms, transferencia 200 MB/s. Calcular tiempo para leer 100 sectores de 512 bytes:
 
 a) Consecutivos en la misma pista
 b) Dispersos aleatoriamente
@@ -1619,7 +1649,7 @@ b) Dispersos aleatoriamente
 Latencia rotacional = (60/10000)/2 = 3 ms
 
 a) Consecutivos:
-   T = 6 ms (seek) + 3 ms (rot) + (100×512)/(200×10^6) = 9.25 ms
+   T = 6 ms (seek) + 3 ms (rot) + (100×512)/(200×10^6) = 9.26 ms
 
 b) Dispersos:
    T = 100 × (6 + 3 + 0.0025) = 900.25 ms
@@ -1639,7 +1669,8 @@ c) RAID 5
 ```
 a) RAID 0: 6 × 2 TiB = 12 TiB (sin redundancia)
 
-b) RAID 1: 3 × 2 TiB = 6 TiB (3 pares espejo)
+b) RAID 1: 3 × 2 TiB = 6 TiB (3 pares espejados)
+   (un único espejo con las 6 copias daría solo 2 TiB)
 
 c) RAID 5: (6-1) × 2 TiB = 10 TiB (1 disco de paridad distribuida)
 ```
