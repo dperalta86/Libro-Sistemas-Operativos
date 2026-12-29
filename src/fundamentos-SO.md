@@ -20,11 +20,11 @@ Un Sistema Operativo es un conjunto de rutinas y procedimientos manuales y autom
 \end{excerpt}  
 
 El sistema operativo no es un programa más: es el programa que hace posible que existan todos los demás programas. Sus responsabilidades abarcan desde el momento en que se enciende la computadora hasta que se apaga, y cada milisegundo de ese tiempo está dedicado a alguna tarea crítica.  
-Sus principales tareas incluyen lanzar el Init Program Loader durante el arranque, gestionar todos los recursos del hardware de manera eficiente y justa, proporcionar servicios estandarizados a los programas de aplicación, actuar como intermediario entre usuarios y el hardware bruto, y mantener la seguridad e integridad de todo el sistema. 
+Sus principales tareas incluyen tomar el control de la máquina una vez que el cargador de arranque (IPL o *bootloader*) lo carga en memoria, gestionar todos los recursos del hardware de manera eficiente y justa, proporcionar servicios estandarizados a los programas de aplicación, actuar como intermediario entre usuarios y el hardware bruto, y mantener la seguridad e integridad de todo el sistema. 
 
 ### ¿Qué es realmente un Sistema Operativo?
 
-Imagina que acabás de comprar una computadora nueva. La conectás, la prendés y... ¿qué esperás ver? No circuitos ni señales eléctricas, sino una interfaz que te permita ejecutar programas, crear archivos, conectarte a internet. Esa "magia" que transforma el hardware crudo en una máquina útil es el **sistema operativo**.
+Imaginá que acabás de comprar una computadora nueva. La conectás, la prendés y... ¿qué esperás ver? No circuitos ni señales eléctricas, sino una interfaz que te permita ejecutar programas, crear archivos, conectarte a internet. Esa "magia" que transforma el hardware crudo en una máquina útil es el **sistema operativo**.
 
 Pero esta descripción, aunque intuitiva, se queda corta. Un sistema operativo es fundamentalmente un *programa que administra recursos*, pero no es cualquier programa: es el programa más privilegiado de tu computadora, el único con acceso directo al hardware, y el responsable de que todos los demás programas funcionen de manera ordenada y eficiente.
 
@@ -78,7 +78,7 @@ Finalmente está el desafío del *rendimiento*. Los usuarios esperan que sus sis
 
 Este libro se centra en sistemas Unix/Linux, no por preferencia ideológica, sino por razones pedagógicas concretas que hacen que estos sistemas sean ideales para aprender cómo funcionan realmente los sistemas operativos.
 
-La primera razón es la *transparencia*. A diferencia de sistemas propietarios donde el funcionamiento interno es opaco, en Unix/Linux el código fuente está disponible para estudiar. Esto significa que cuando decimos "así funciona la planificación de procesos", podés ir al código del kernel y ver exactamente cómo está implementado. Esta capacidad de "ver por dentro" es invaluable para el aprendizaje profundo.
+La primera razón es la *transparencia*. A diferencia de sistemas propietarios donde el funcionamiento interno es opaco, en Linux y los BSD el código fuente está disponible para estudiar. Esto significa que cuando decimos "así funciona la planificación de procesos", podés ir al código del kernel y ver exactamente cómo está implementado. Esta capacidad de "ver por dentro" es invaluable para el aprendizaje profundo.
 
 \begin{theory}
 Unix fue diseñado en los años 70 con una filosofía específica: "cada cosa hace una cosa bien". Esta simplicidad conceptual, donde funciones complejas se construyen componiendo herramientas simples, hace que sea más fácil entender el sistema como un todo. Muchos sistemas modernos han abandonado esta filosofía en favor de características más complejas, pero Unix/Linux mantiene estos principios en su núcleo.
@@ -86,7 +86,7 @@ Unix fue diseñado en los años 70 con una filosofía específica: "cada cosa ha
 
 Los *estándares abiertos* son otra ventaja. POSIX (Portable Operating System Interface) define interfaces estándar que hacen que el código sea portable entre diferentes sistemas Unix-like. Esto significa que lo que aprendés sobre Linux es aplicable a BSD, macOS, y otros sistemas. Esta estandarización también facilita el aprendizaje porque podés confiar en que ciertos comportamientos son consistentes.
 
-La *relevancia industrial* no puede ignorarse. Unix/Linux domina en servidores (más del 90% de los servidores web corren Linux), sistemas embebidos (desde routers hasta SmartTVs), supercomputadoras (el 100% del Top500 corre Linux), y cada vez más en desktop. Aprender Unix/Linux no es un ejercicio académico: es una habilidad directamente aplicable en la industria.
+La *relevancia industrial* no puede ignorarse. Unix/Linux domina en servidores (más del 90% de los sitios web con sistema operativo identificado usan Unix o similares, principalmente Linux), sistemas embebidos (desde routers hasta SmartTVs), supercomputadoras (el 100% del Top500 corre Linux), y cada vez más en desktop. Aprender Unix/Linux no es un ejercicio académico: es una habilidad directamente aplicable en la industria.
 
 Finalmente, el *ambiente de desarrollo* en Unix/Linux es excepcional. Las herramientas para programación en C, el lenguaje en que están escritos los sistemas operativos, son nativas y poderosas. Los compiladores, debuggers, profilers, y otras herramientas que necesitás para experimentar con código de sistemas están integrados y bien documentados.
 
@@ -115,7 +115,7 @@ Aquí llegamos a uno de los conceptos más fundamentales en sistemas operativos:
 Las System Calls son el mecanismo controlado mediante el cual los programas en modo usuario pueden solicitar servicios al sistema operativo, como acceso a hardware, creación de procesos, o manipulación de archivos.
 \end{excerpt}
 
-Las system calls existen por razones fundamentales de protección, abstracción, eficiencia y portabilidad. Sin ellas, cada programa necesitaría incluir código específico para cada modelo de disco duro, cada tarjeta de red, cada tipo de pantalla. Además, cualquier programa podría acceder directamente al hardware de otros procesos, robando datos o causando crashes.  
+Las system calls existen por razones fundamentales de protección, abstracción, eficiencia y portabilidad. Sin ellas, cada programa necesitaría incluir código específico para cada modelo de disco duro, cada tarjeta de red, cada tipo de pantalla. Además, cualquier programa podría acceder directamente al hardware y a la memoria de otros procesos, robando datos o causando crashes.  
 
 El *mecanismo tradicional* de system calls en arquitecturas x86 sigue estos pasos: el programa prepara los parámetros en registros o stack, ejecuta una instrucción INT (interrupt de software), la CPU cambia automáticamente a modo kernel, el kernel identifica qué syscall fue solicitada consultando una tabla, ejecuta la función correspondiente en modo privilegiado, y finalmente retorna el resultado y devuelve control al programa en modo usuario.
 
@@ -147,19 +147,21 @@ int 0x80            ; interrupción de software
 
 ### Fast System Calls
 
-El mecanismo tradicional de syscalls mediante interrupciones de software, aunque funcional, tiene un problema de rendimiento significativo. Las interrupciones requieren guardar todo el contexto del procesador, consultar la tabla de vectores de interrupción, y manejar overhead considerable en el cambio de modo. Para un sistema que realiza millones de syscalls por segundo, esta ineficiencia se vuelve crítica.  
+El mecanismo tradicional de syscalls mediante interrupciones de software, aunque funcional, tiene un problema de rendimiento significativo. Cada interrupción obliga al procesador a consultar la tabla de vectores, realizar verificaciones de privilegio y guardar en el stack del kernel la información de retorno. Para un sistema que realiza millones de syscalls por segundo, este costo se vuelve crítico.  
 
 Los procesadores modernos introducen instrucciones especializadas para hacer syscalls más rápidas. Intel desarrolló SYSENTER/SYSEXIT, mientras que AMD (posteriormente adoptado también por Intel en x86-64) creó SYSCALL/SYSRET.  
 
 
 ```assembly
-; SYSENTER/SYSEXIT (Intel)
-mov eax, syscall_number
-mov edx, return_address
-mov ecx, user_stack
+; SYSENTER/SYSEXIT (esquema conceptual)
+; --- Modo usuario ---
+; guardar dirección de retorno y stack de usuario (convención del SO)
+; cargar número de syscall y argumentos
 sysenter            ; Entrada rápida al kernel
-; ... kernel ejecuta syscall ...
-sysexit             ; Retorno rápido a usuario
+; --- Modo kernel ---
+; ... ejecuta la syscall ...
+; EDX = dirección de retorno, ECX = stack de usuario
+sysexit             ; Retorno rápido (solo puede ejecutarla el kernel)
 ```
 
 ```assembly
@@ -168,13 +170,13 @@ mov rax, syscall_number
 mov rdi, arg1
 mov rsi, arg2
 syscall             ; Entrada directa al kernel
-; Resultado en RAX al retornar
+; Resultado en RAX al retornar (RCX y R11 quedan modificados)
 ```
 
-Estas instrucciones especializadas son *50-70% más rápidas* que INT tradicional. Logran esto reduciendo el overhead de cambio de contexto, usando registros especializados en lugar de stack, y proporcionando transición directa sin necesidad de consultar vectores de interrupción.  
+Estas instrucciones especializadas son considerablemente más rápidas que INT tradicional. Logran esto reduciendo el overhead del cambio de modo, usando registros especializados en lugar de stack, y proporcionando transición directa sin necesidad de consultar vectores de interrupción.  
 
 \begin{infobox}
-En Linux moderno, la biblioteca glibc automáticamente elige el método más eficiente disponible en el procesador. El programador simplemente llama a funciones como \texttt{write()} o \texttt{read()}, y glibc se encarga de usar SYSCALL en x86-64, SYSENTER en x86-32, o SVC en ARM, según corresponda.
+En Linux moderno, la biblioteca glibc automáticamente elige el método más eficiente disponible en el procesador. El programador simplemente llama a funciones como \texttt{write()} o \texttt{read()}, y glibc se encarga de usar SYSCALL en x86-64 o SVC en ARM. En x86-32 delega la elección en el kernel, a través de la vDSO (SYSENTER, SYSCALL o INT 0x80, según el procesador).
 \end{infobox}
 
 ### Arquitecturas de Kernel
@@ -190,7 +192,7 @@ En un kernel monolítico, todo el sistema operativo ejecuta en modo kernel como 
 
 El rendimiento es superior porque no hay overhead de comunicación entre componentes. Un driver puede llamar directamente a una función del filesystem sin cambios de contexto ni paso de mensajes. Esta eficiencia es la razón por la cual Linux, siendo monolítico, puede competir en rendimiento con sistemas diseñados específicamente para alta performance.
 
-La simplicidad de debugging también es notable: cuando algo falla, todo está en un solo lugar. Las herramientas de debugging pueden seguir el flujo de ejecución sin saltar entre diferentes espacios de direcciones.
+El diseño también es más directo: al compartir el espacio de direcciones, los subsistemas acceden a las estructuras comunes sin necesidad de definir protocolos de mensajes.
 \end{highlight}
 
 \begin{warning}
@@ -201,7 +203,7 @@ La menor estabilidad es el precio que se paga por la eficiencia. Un bug en cualq
 La seguridad también sufre: todo el código tiene privilegios máximos. No hay aislamiento entre un driver de red y el código que maneja contraseñas. El tamaño del kernel es considerable, y cada línea de código es un potencial punto de fallo.
 \end{warning}
 
-*Ejemplos:* Linux, Unix tradicional, y parcialmente Windows (que combina elementos monolíticos con diseño en capas)
+*Ejemplos:* Linux, los BSD y Unix tradicional.
 
 **Microkernel:**
 
@@ -226,7 +228,7 @@ El rendimiento sufre debido al overhead de IPC entre componentes. Una operación
 *Ejemplos:* Minix (el sistema usado para enseñar sistemas operativos), QNX (usado en sistemas embebidos críticos), seL4 (kernel formalmente verificado), y GNU Hurd (aún en desarrollo después de décadas).  
 
 *Enfoques Híbridos:*
-La realidad es que la mayoría de sistemas operativos modernos no son puramente monolíticos ni microkernels puros, sino que combinan elementos de ambos enfoques según convenga. Windows NT usa un microkernel modificado pero mueve algunos servicios críticos de performance al kernel. macOS combina el microkernel Mach con componentes monolíticos de BSD. Linux, aunque principalmente monolítico, usa módulos cargables que pueden agregarse y removerse dinámicamente.  
+La realidad es que la mayoría de sistemas operativos modernos no son puramente monolíticos ni microkernels puros, sino que combinan elementos de ambos enfoques según convenga. Windows NT se inspira en el diseño microkernel, pero ejecuta en modo kernel muchos servicios críticos para el rendimiento. macOS combina el microkernel Mach con componentes monolíticos de BSD. Linux, aunque principalmente monolítico, usa módulos cargables que pueden agregarse y removerse dinámicamente.  
 
 \begin{center}
 \includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/fundamentos-SO/02.png}
@@ -264,7 +266,7 @@ El bootloader lee el kernel del sistema operativo desde disco y lo carga en memo
 
 El manejo de interrupciones involucra una estructura de datos crítica llamada *vector de interrupciones* o *Interrupt Descriptor Table* (IDT) en x86. Esta tabla mapea cada número de interrupción a la dirección de memoria de su handler correspondiente.  
 
-Cuando ocurre una interrupción, el proceso completo se desarrolla así: el hardware detiene la ejecución actual y guarda el contexto mínimo (PC y PSW) en el stack. Consulta el vector de interrupciones para encontrar la dirección del handler apropiado. El procesador cambia a modo kernel si no estaba ya en ese modo. El handler ejecuta, realizando las acciones necesarias para atender la interrupción. Al completar, se restaura el contexto guardado y se retorna al punto donde fue interrumpido, como si nada hubiera pasado.  
+Cuando ocurre una interrupción, el proceso completo se desarrolla así: el hardware detiene la ejecución actual y consulta el vector de interrupciones para encontrar la dirección del handler apropiado, cambia a modo kernel (y al stack del kernel) si no estaba ya en ese modo y guarda allí el contexto mínimo (PC y PSW). El handler ejecuta, realizando las acciones necesarias para atender la interrupción. Al completar, se restaura el contexto guardado y se retorna al punto donde fue interrumpido, como si nada hubiera pasado.  
 
 \begin{theory}
 Esta capacidad de interrumpir transparentemente la ejecución, atender un evento, y continuar como si nada hubiera pasado es fundamental para la ilusión de que múltiples cosas están ocurriendo simultáneamente en un procesador que solo puede ejecutar una instrucción a la vez.
@@ -319,19 +321,29 @@ Este programa demuestra varias system calls en acción. La función `uname()` es
 ### Ejemplo: Manejo Básico de Señales
 
 ```c
+#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <signal.h>
 #include <unistd.h>
 
 // Handler para la señal SIGINT (Ctrl+C)
+// Usa write(): printf() no es segura dentro de un handler
 void signal_handler(int sig) {
-    printf("\n¡Recibida señal %d! Pero no me voy a cerrar...\n", sig);
-    printf("Presiona Ctrl+\\ para terminar realmente.\n");
+    (void)sig;  // no se usa
+    const char msg[] = "\n¡Recibida SIGINT! Pero no me voy a cerrar...\n"
+                       "Presiona Ctrl+\\ para terminar realmente.\n";
+    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
 }
 
 int main() {
     // Registrar nuestro handler para SIGINT
-    signal(SIGINT, signal_handler);
+    struct sigaction sa = {0};
+    sa.sa_handler = signal_handler;
+    sigemptyset(&sa.sa_mask);
+    if (sigaction(SIGINT, &sa, NULL) == -1) {
+        perror("sigaction failed");
+        return 1;
+    }
     
     printf("Programa ejecutándose... Presiona Ctrl+C para probar.\n");
     printf("PID: %d\n", getpid());
@@ -339,14 +351,14 @@ int main() {
     // Loop infinito para demostrar el manejo de señales
     while(1) {
         printf("Trabajando...\n");
-        sleep(2);  // Syscall que suspende ejecución por 2 segundos
+        sleep(2);  // Suspende 2 segundos (una señal puede despertarlo antes)
     }
     
     return 0;
 }
 ```
 
-Este ejemplo ilustra el manejo de señales, un mecanismo de comunicación asincrónica fundamental. Cuando presionás Ctrl+C, el terminal envía la señal SIGINT al proceso. Normalmente esto terminaría el programa, pero como registramos nuestro propio handler, nuestro código ejecuta en su lugar.  
+Este ejemplo ilustra el manejo de señales, un mecanismo de comunicación asincrónica fundamental. Cuando presionás Ctrl+C, el terminal envía la señal SIGINT al proceso. Normalmente esto terminaría el programa, pero como registramos nuestro propio handler, nuestro código ejecuta en su lugar. Usamos `sigaction()` en vez de `signal()` porque el comportamiento de esta última varía entre sistemas y opciones de compilación: en algunos casos el handler se desregistra después de la primera señal.  
 
 \begin{example}
 Las señales son un caso fascinante de cómo el sistema operativo puede interrumpir un proceso para entregarle información. El handler se ejecuta en el contexto del proceso interrumpido, pero fue invocado por el kernel. Es un ejemplo perfecto de cómo hardware (la tecla Ctrl+C), kernel (detección y entrega de señal), y proceso de usuario (handler) colaboran.
@@ -369,7 +381,7 @@ La secuencia de ejecución completa es:
 Programa (modo usuario) 
 → printf() 
 → write(1, "Hola mundo\n", 11)
-→ Interrupción de software (trap)
+→ Instrucción de syscall (trap: syscall, sysenter o int 0x80)
 → Modo kernel
 → sys_write() en el kernel
 → Driver de terminal
@@ -418,7 +430,7 @@ Terminemos identificando algunos malentendidos frecuentes que aparecen en exáme
 \end{warning}
 \begin{warning}
 \textbf{Error común:} ``Las interrupciones solo vienen del hardware''
-\textbf{Realidad:} También existen interrupciones de software (syscalls, excepciones). De hecho, las syscalls son típicamente implementadas como interrupciones de software. Las excepciones, como división por cero o acceso a memoria inválida, también son formas de interrupción.
+\textbf{Realidad:} También existen las interrupciones de software (como las syscalls mediante INT) y las excepciones (división por cero, acceso a memoria inválida). Son categorías distintas: las primeras las pide el programa de forma explícita; las segundas las genera el procesador al detectar una condición especial.
 \end{warning}
 \begin{warning}
 \textbf{Error común:} ``El modo kernel es más rápido''
