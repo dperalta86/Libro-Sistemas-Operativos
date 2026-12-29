@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="251" viewBox="0 0 784 251" font-family="Source Sans 3" fill="#163753">
+<title>Campos de una dirección lógica de 16 bits</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Dirección lógica</text>
+<text x="772" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">16 bits</text>
+<path d="M12 59L772 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="20" y="113" width="46.5" height="65" fill="#005A8D" stroke="#FFFFFF" stroke-width="2"/>
+<text x="43.25" y="155.73" font-size="31" fill="#FFFFFF" text-anchor="middle" font-weight="bold"></text>
+<text x="43.25" y="94.26" font-size="22" fill="#405A70" text-anchor="middle">15</text>
+<rect x="66.5" y="113" width="46.5" height="65" fill="#005A8D" stroke="#FFFFFF" stroke-width="2"/>
+<text x="89.75" y="155.73" font-size="31" fill="#FFFFFF" text-anchor="middle" font-weight="bold"></text>
+<rect x="113" y="113" width="46.5" height="65" fill="#005A8D" stroke="#FFFFFF" stroke-width="2"/>
+<text x="136.25" y="155.73" font-size="31" fill="#FFFFFF" text-anchor="middle" font-weight="bold"></text>
+<rect x="159.5" y="113" width="46.5" height="65" fill="#005A8D" stroke="#FFFFFF" stroke-width="2"/>
+<text x="182.75" y="155.73" font-size="31" fill="#FFFFFF" text-anchor="middle" font-weight="bold"></text>
+<text x="182.75" y="94.26" font-size="22" fill="#405A70" text-anchor="middle">12</text>
+<rect x="206" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="229.25" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<text x="229.25" y="94.26" font-size="22" fill="#405A70" text-anchor="middle">11</text>
+<rect x="252.5" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="275.75" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<rect x="299" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="322.25" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<rect x="345.5" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="368.75" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<rect x="392" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="415.25" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<rect x="438.5" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="461.75" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<rect x="485" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="508.25" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<rect x="531.5" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="554.75" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<rect x="578" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="601.25" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<rect x="624.5" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="647.75" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<rect x="671" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="694.25" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<rect x="717.5" y="113" width="46.5" height="65" fill="#D6F0ED" stroke="#006F72" stroke-width="2"/>
+<text x="740.75" y="155.73" font-size="31" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<text x="740.75" y="94.26" font-size="22" fill="#405A70" text-anchor="middle">0</text>
+<text x="113" y="217.92" font-size="24" fill="#005A8D" text-anchor="middle" font-weight="bold">Página · 4 bits</text>
+<text x="485" y="218.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">Desplazamiento · 12 bits</text>
+</svg>

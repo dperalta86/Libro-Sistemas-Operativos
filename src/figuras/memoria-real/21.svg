@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" font-family="Source Sans 3" fill="#163753">
+<title>Comprobación de límites para dos direcciones del segmento de datos</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Traducción por segmentos</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Segmento 1 · Datos</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="13" y="81" width="974" height="58" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="500" y="118.25" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Base = 5000     ·     Límite = 500     ·     Desplazamientos válidos de 0 a 499</text>
+<rect x="14" y="170" width="171" height="73" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="99.5" y="215.74" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="bold">(1, 250)</text>
+<path d="M185 206L241 206" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M241 213 L255 206 L241 199 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="256" y="170" width="226" height="73" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="369" y="215.41" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">¿250 &lt; 500?</text>
+<path d="M482 206L582 206" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M582 213 L596 206 L582 199 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<text x="539" y="191.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">Sí</text>
+<rect x="597" y="170" width="390" height="73" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="792" y="215.41" font-size="27" fill="#006F72" text-anchor="middle" font-weight="bold">5000 + 250 = 5250</text>
+<rect x="14" y="280" width="171" height="73" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="99.5" y="325.74" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="bold">(1, 600)</text>
+<path d="M185 316L241 316" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M241 323 L255 316 L241 309 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="256" y="280" width="226" height="73" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="369" y="325.41" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">¿600 &lt; 500?</text>
+<path d="M482 316L582 316" fill="none" stroke="#9B490D" stroke-width="3"/>
+<path d="M582 323 L596 316 L582 309 Z" fill="#9B490D" stroke="#9B490D" stroke-width="1"/>
+<text x="539" y="301.25" font-size="25" fill="#9B490D" text-anchor="middle" font-weight="bold">No</text>
+<rect x="597" y="280" width="390" height="73" fill="#FFEDD2" stroke="none" stroke-width="2"/>
+<text x="792" y="325.41" font-size="27" fill="#9B490D" text-anchor="middle" font-weight="bold">TRAP por acceso inválido</text>
+</svg>

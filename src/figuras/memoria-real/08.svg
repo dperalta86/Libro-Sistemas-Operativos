@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="339" viewBox="0 0 1000 339" font-family="Source Sans 3" fill="#163753">
+<title>Comprobación de una dirección física con base y límite</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Protección por rango</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Dirección física D</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="12" y="100" width="126" height="74" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="75" y="146.9" font-size="30" fill="#FFFFFF" text-anchor="middle" font-weight="bold">CPU</text>
+<path d="M138 137L189 137" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M189 144 L203 137 L189 130 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="204" y="100" width="230" height="74" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="319" y="146.24" font-size="28" fill="#163753" text-anchor="middle" font-weight="bold">¿D ≥ base?</text>
+<path d="M434 137L487 137" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M487 144 L501 137 L487 130 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<text x="468" y="119.92" font-size="24" fill="#006F72" text-anchor="middle" font-weight="bold">Sí</text>
+<rect x="502" y="100" width="270" height="74" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="637" y="145.91" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">¿D &lt; base + límite?</text>
+<path d="M772 137L837 137" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M837 144 L851 137 L837 130 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<text x="811" y="119.92" font-size="24" fill="#006F72" text-anchor="middle" font-weight="bold">Sí</text>
+<rect x="852" y="100" width="136" height="74" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="920" y="146.24" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="bold">RAM</text>
+<path d="M319 174L319 240" fill="none" stroke="#9B490D" stroke-width="3"/>
+<path d="M312 240 L319 254 L326 240 Z" fill="#9B490D" stroke="#9B490D" stroke-width="1"/>
+<text x="332" y="219.92" font-size="24" fill="#9B490D" text-anchor="start" font-weight="bold">No</text>
+<path d="M637 174L637 240" fill="none" stroke="#9B490D" stroke-width="3"/>
+<path d="M630 240 L637 254 L644 240 Z" fill="#9B490D" stroke="#9B490D" stroke-width="1"/>
+<text x="650" y="219.92" font-size="24" fill="#9B490D" text-anchor="start" font-weight="bold">No</text>
+<rect x="170" y="255" width="618" height="64" fill="#FFEDD2" stroke="none" stroke-width="2"/>
+<text x="479" y="294.92" font-size="24" fill="#9B490D" text-anchor="middle" font-weight="bold">TRAP al sistema operativo por acceso fuera de rango</text>
+</svg>

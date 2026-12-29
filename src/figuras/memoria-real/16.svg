@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="356" viewBox="0 0 950 356" font-family="Source Sans 3" fill="#163753">
+<title>Dirección lógica de 32 bits en paginación de dos niveles</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Paginación de dos niveles</text>
+<text x="938" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Páginas de 4 KiB</text>
+<path d="M12 59L938 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="15" y="93" width="287.5" height="70" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="158.75" y="136.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">p1  ·  10 bits</text>
+<rect x="302.5" y="93" width="287.5" height="70" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="446.25" y="136.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">p2  ·  10 bits</text>
+<path d="M302.5 93L302.5 163" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="590" y="93" width="345" height="70" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="762.5" y="136.58" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">d  ·  12 bits</text>
+<path d="M590 93L590 163" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="15" y="93" width="920" height="70" fill="none" stroke="#163753" stroke-width="2"/>
+<path d="M159 163L159 206" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M152 206 L159 220 L166 206 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="39" y="221" width="240" height="59" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="159" y="258.75" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Directorio</text>
+<text x="159" y="323.92" font-size="24" fill="#405A70" text-anchor="middle">Selecciona la tabla</text>
+<path d="M446 163L446 206" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M439 206 L446 220 L453 206 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="326" y="221" width="240" height="59" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="446" y="258.75" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Tabla de páginas</text>
+<text x="446" y="323.92" font-size="24" fill="#405A70" text-anchor="middle">Indica el marco</text>
+<path d="M762 163L762 206" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M755 206 L762 220 L769 206 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="642" y="221" width="240" height="59" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="762" y="258.75" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Marco físico</text>
+<text x="762" y="323.92" font-size="24" fill="#405A70" text-anchor="middle">d localiza el byte</text>
+<path d="M279 250L311 250" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M311 257 L325 250 L311 243 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<path d="M566 250L627 250" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M627 257 L641 250 L627 243 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="594" viewBox="0 0 560 594" font-family="Source Sans 3" fill="#163753">
+<title>Correspondencia entre páginas lógicas y marcos físicos</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Páginas y marcos</text>
+<path d="M12 59L548 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<text x="18" y="106.92" font-size="24" fill="#163753" text-anchor="start" font-weight="bold">Tabla del proceso</text>
+<rect x="18" y="133" width="102" height="59" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="69" y="170.75" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Página</text>
+<rect x="120" y="133" width="102" height="59" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="171" y="170.75" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Marco</text>
+<path d="M120 139L120 186" fill="none" stroke="#7392A6" stroke-width="1.5"/>
+<rect x="18" y="192" width="102" height="59" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="69" y="229.75" font-size="25" fill="#163753" text-anchor="middle">0</text>
+<rect x="120" y="192" width="102" height="59" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="171" y="229.75" font-size="25" fill="#163753" text-anchor="middle">1</text>
+<path d="M120 198L120 245" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="18" y="251" width="102" height="59" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="69" y="288.75" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">1</text>
+<rect x="120" y="251" width="102" height="59" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="171" y="288.75" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">4</text>
+<path d="M120 257L120 304" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="18" y="251" width="6" height="59" fill="#006F72" stroke="none" stroke-width="2"/>
+<rect x="18" y="310" width="102" height="59" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="69" y="347.75" font-size="25" fill="#163753" text-anchor="middle">2</text>
+<rect x="120" y="310" width="102" height="59" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="171" y="347.75" font-size="25" fill="#163753" text-anchor="middle">3</text>
+<path d="M120 316L120 363" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="18" y="369" width="102" height="59" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="69" y="406.75" font-size="25" fill="#163753" text-anchor="middle">3</text>
+<rect x="120" y="369" width="102" height="59" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="171" y="406.75" font-size="25" fill="#163753" text-anchor="middle">7</text>
+<path d="M120 375L120 422" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<path d="M18 428L222 428" fill="none" stroke="#7392A6" stroke-width="2"/>
+<text x="321" y="106.92" font-size="24" fill="#163753" text-anchor="start" font-weight="bold">Memoria física</text>
+<text x="344" y="164.25" font-size="25" fill="#405A70" text-anchor="middle">0</text>
+<rect x="372" y="132" width="165" height="47" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="454.5" y="163.42" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<text x="344" y="213.25" font-size="25" fill="#405A70" text-anchor="middle">1</text>
+<rect x="372" y="181" width="165" height="47" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="454.5" y="212.42" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Pág. 0</text>
+<text x="344" y="262.25" font-size="25" fill="#405A70" text-anchor="middle">2</text>
+<rect x="372" y="230" width="165" height="47" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="454.5" y="261.42" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<text x="344" y="311.25" font-size="25" fill="#405A70" text-anchor="middle">3</text>
+<rect x="372" y="279" width="165" height="47" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="454.5" y="310.42" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Pág. 2</text>
+<text x="344" y="360.25" font-size="25" fill="#405A70" text-anchor="middle">4</text>
+<rect x="372" y="328" width="165" height="47" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="454.5" y="359.42" font-size="24" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Pág. 1</text>
+<text x="344" y="409.25" font-size="25" fill="#405A70" text-anchor="middle">5</text>
+<rect x="372" y="377" width="165" height="47" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="454.5" y="408.42" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<text x="344" y="458.25" font-size="25" fill="#405A70" text-anchor="middle">6</text>
+<rect x="372" y="426" width="165" height="47" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="454.5" y="457.42" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<text x="344" y="507.25" font-size="25" fill="#405A70" text-anchor="middle">7</text>
+<rect x="372" y="475" width="165" height="47" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="454.5" y="506.42" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Pág. 3</text>
+<path d="M222 280H267V352H296" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M296 352L312 352" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M312 359 L326 352 L312 345 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<text x="18" y="489.58" font-size="26" fill="#006F72" text-anchor="start" font-weight="bold">Página 1</text>
+<text x="18" y="523.25" font-size="25" fill="#163753" text-anchor="start">en el marco 4</text>
+<path d="M18 543L539 543" fill="none" stroke="#7392A6" stroke-width="2"/>
+<text x="18" y="578.59" font-size="23" fill="#163753" text-anchor="start">La posición dentro del marco se conserva.</text>
+</svg>

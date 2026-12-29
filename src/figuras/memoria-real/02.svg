@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="442" viewBox="0 0 1000 442" font-family="Source Sans 3" fill="#163753">
+<title>Particiones dinámicas antes y después de liberar P1 y P3</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Particiones dinámicas</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">1024 KiB</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<text x="20" y="96.58" font-size="26" fill="#163753" text-anchor="start" font-weight="bold">Cuatro procesos en memoria</text>
+<rect x="20" y="116" width="60" height="86" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="50" y="153.12" font-size="24" fill="#FFFFFF" text-anchor="middle" font-weight="bold">SO</text>
+<text x="50" y="180.72" font-size="24" fill="#FFFFFF" text-anchor="middle" font-weight="bold">64</text>
+<rect x="80" y="116" width="93.75" height="86" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="126.88" y="152.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">P1</text>
+<text x="126.88" y="182.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">100</text>
+<path d="M80 116L80 202" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="173.75" y="116" width="187.5" height="86" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="267.5" y="152.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">P2</text>
+<text x="267.5" y="182.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">200</text>
+<path d="M173.75 116L173.75 202" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="361.25" y="116" width="140.63" height="86" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="431.56" y="152.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">P3</text>
+<text x="431.56" y="182.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">150</text>
+<path d="M361.25 116L361.25 202" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="501.88" y="116" width="478.13" height="86" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="740.94" y="152.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">P4</text>
+<text x="740.94" y="182.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">510</text>
+<path d="M501.88 116L501.88 202" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="20" y="116" width="960" height="86" fill="none" stroke="#163753" stroke-width="2"/>
+<text x="20" y="248.58" font-size="26" fill="#163753" text-anchor="start" font-weight="bold">Después de liberar P1 y P3</text>
+<rect x="20" y="268" width="60" height="86" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="50" y="305.12" font-size="24" fill="#FFFFFF" text-anchor="middle" font-weight="bold">SO</text>
+<text x="50" y="332.72" font-size="24" fill="#FFFFFF" text-anchor="middle" font-weight="bold">64</text>
+<rect x="80" y="268" width="93.75" height="86" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="126.88" y="304.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Libre</text>
+<text x="126.88" y="334.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">100</text>
+<path d="M80 268L80 354" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="173.75" y="268" width="187.5" height="86" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="267.5" y="304.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">P2</text>
+<text x="267.5" y="334.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">200</text>
+<path d="M173.75 268L173.75 354" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="361.25" y="268" width="140.63" height="86" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="431.56" y="304.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Libre</text>
+<text x="431.56" y="334.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">150</text>
+<path d="M361.25 268L361.25 354" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="501.88" y="268" width="478.13" height="86" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="740.94" y="304.63" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">P4</text>
+<text x="740.94" y="334.53" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">510</text>
+<path d="M501.88 268L501.88 354" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="20" y="268" width="960" height="86" fill="none" stroke="#163753" stroke-width="2"/>
+<text x="20" y="407.92" font-size="24" fill="#405A70" text-anchor="start">Tamaños en KiB</text>
+<text x="980" y="408.58" font-size="26" fill="#9B490D" text-anchor="end" font-weight="bold">250 KiB libres, pero el mayor hueco es de 150 KiB.</text>
+</svg>

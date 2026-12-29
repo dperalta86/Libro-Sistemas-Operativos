@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="398" viewBox="0 0 1000 398" font-family="Source Sans 3" fill="#163753">
+<title>Comparación entre un esquema de tres niveles y otro de cuatro niveles</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">División de la dirección lógica</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Páginas de 4 KiB</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<text x="16" y="98.25" font-size="25" fill="#163753" text-anchor="start" font-weight="bold">Ejemplo de tres niveles · 42 bits</text>
+<rect x="16" y="118" width="230.48" height="58" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="131.24" y="155.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">p1</text>
+<rect x="246.48" y="118" width="230.48" height="58" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="361.71" y="155.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">p2</text>
+<path d="M246.48 118L246.48 176" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="476.95" y="118" width="230.48" height="58" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="592.19" y="155.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">p3</text>
+<path d="M476.95 118L476.95 176" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="707.43" y="118" width="276.57" height="58" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="845.71" y="154.92" font-size="24" fill="#006F72" text-anchor="middle" font-weight="bold">Desplazamiento</text>
+<path d="M707.43 118L707.43 176" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="16" y="118" width="968" height="58" fill="none" stroke="#163753" stroke-width="2"/>
+<text x="131.24" y="212.92" font-size="24" fill="#405A70" text-anchor="middle">10 bits</text>
+<text x="361.71" y="212.92" font-size="24" fill="#405A70" text-anchor="middle">10 bits</text>
+<text x="592.19" y="212.92" font-size="24" fill="#405A70" text-anchor="middle">10 bits</text>
+<text x="845.71" y="212.92" font-size="24" fill="#405A70" text-anchor="middle">12 bits</text>
+<text x="16" y="255.25" font-size="25" fill="#163753" text-anchor="start" font-weight="bold">Cuatro niveles en x86-64 · 48 bits útiles</text>
+<rect x="16" y="275" width="181.5" height="58" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="106.75" y="312.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">PML4</text>
+<rect x="197.5" y="275" width="181.5" height="58" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="288.25" y="312.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">PDPT</text>
+<path d="M197.5 275L197.5 333" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="379" y="275" width="181.5" height="58" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="469.75" y="312.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">PD</text>
+<path d="M379 275L379 333" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="560.5" y="275" width="181.5" height="58" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="651.25" y="312.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">PT</text>
+<path d="M560.5 275L560.5 333" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="742" y="275" width="242" height="58" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="863" y="311.92" font-size="24" fill="#006F72" text-anchor="middle" font-weight="bold">Desplazamiento</text>
+<path d="M742 275L742 333" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="16" y="275" width="968" height="58" fill="none" stroke="#163753" stroke-width="2"/>
+<text x="106.75" y="369.92" font-size="24" fill="#405A70" text-anchor="middle">9 bits</text>
+<text x="288.25" y="369.92" font-size="24" fill="#405A70" text-anchor="middle">9 bits</text>
+<text x="469.75" y="369.92" font-size="24" fill="#405A70" text-anchor="middle">9 bits</text>
+<text x="651.25" y="369.92" font-size="24" fill="#405A70" text-anchor="middle">9 bits</text>
+<text x="863" y="369.92" font-size="24" fill="#405A70" text-anchor="middle">12 bits</text>
+</svg>

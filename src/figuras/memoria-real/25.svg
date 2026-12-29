@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="337" viewBox="0 0 672 337" font-family="Source Sans 3" fill="#163753">
+<title>Buddy System · Se libera P2 (KiB)</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Se libera P2 (KiB)</text>
+<text x="660" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Paso 5 de 5</text>
+<path d="M12 59L660 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="16" y="85" width="160" height="63" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="96" y="125.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">64</text>
+<rect x="176" y="85" width="160" height="63" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="256" y="125.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">64</text>
+<path d="M176 85L176 148" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="336" y="85" width="320" height="63" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="496" y="125.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">128</text>
+<path d="M336 85L336 148" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="16" y="85" width="640" height="63" fill="none" stroke="#163753" stroke-width="2"/>
+<path d="M176 148L176 171" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M169 171 L176 185 L183 171 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="16" y="186" width="320" height="49" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="176" y="219.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">128</text>
+<rect x="336" y="186" width="320" height="49" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="496" y="219.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">128</text>
+<path d="M336 186L336 235" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="16" y="186" width="640" height="49" fill="none" stroke="#163753" stroke-width="2"/>
+<path d="M336 235L336 255" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M329 255 L336 269 L343 255 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="16" y="270" width="640" height="55" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="336" y="306.08" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">256 KiB libres</text>
+<rect x="16" y="270" width="640" height="55" fill="none" stroke="#163753" stroke-width="2"/>
+</svg>

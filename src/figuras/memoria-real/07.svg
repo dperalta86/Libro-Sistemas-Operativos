@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="312" viewBox="0 0 784 312" font-family="Source Sans 3" fill="#163753">
+<title>Ejemplo de una entrada de tabla de páginas de 32 bits</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Entrada de tabla de páginas</text>
+<text x="772" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Ejemplo de 32 bits</text>
+<path d="M12 59L772 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="16" y="94" width="470" height="62" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="251" y="133.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Número de marco</text>
+<rect x="486" y="94" width="23.5" height="62" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="497.75" y="131.93" font-size="21" fill="#FFFFFF" text-anchor="middle" font-weight="bold">P</text>
+<path d="M486 94L486 156" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="509.5" y="94" width="23.5" height="62" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="521.25" y="131.93" font-size="21" fill="#FFFFFF" text-anchor="middle" font-weight="bold">U</text>
+<path d="M509.5 94L509.5 156" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="533" y="94" width="23.5" height="62" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="544.75" y="131.93" font-size="21" fill="#FFFFFF" text-anchor="middle" font-weight="bold">M</text>
+<path d="M533 94L533 156" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="556.5" y="94" width="23.5" height="62" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="568.25" y="131.93" font-size="21" fill="#FFFFFF" text-anchor="middle" font-weight="bold">X</text>
+<path d="M556.5 94L556.5 156" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="580" y="94" width="188" height="62" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="674" y="133.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Otros</text>
+<path d="M580 94L580 156" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="16" y="94" width="752" height="62" fill="none" stroke="#163753" stroke-width="2"/>
+<text x="251" y="191.92" font-size="24" fill="#405A70" text-anchor="middle">20 bits</text>
+<text x="533" y="191.92" font-size="24" fill="#405A70" text-anchor="middle">4 bits</text>
+<text x="674" y="191.92" font-size="24" fill="#405A70" text-anchor="middle">8 bits</text>
+<circle cx="35" cy="231" r="19" fill="#006F72"/>
+<text x="35" y="239.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">P</text>
+<text x="68" y="239.25" font-size="25" fill="#163753" text-anchor="start">Presencia</text>
+<circle cx="390" cy="231" r="19" fill="#006F72"/>
+<text x="390" y="239.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">U</text>
+<text x="423" y="239.25" font-size="25" fill="#163753" text-anchor="start">Uso</text>
+<circle cx="35" cy="279" r="19" fill="#006F72"/>
+<text x="35" y="287.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">M</text>
+<text x="68" y="287.25" font-size="25" fill="#163753" text-anchor="start">Modificación</text>
+<circle cx="390" cy="279" r="19" fill="#006F72"/>
+<text x="390" y="287.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">X</text>
+<text x="423" y="287.25" font-size="25" fill="#163753" text-anchor="start">Ejecución</text>
+</svg>

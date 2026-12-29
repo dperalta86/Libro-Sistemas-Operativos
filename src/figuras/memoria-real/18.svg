@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="427" viewBox="0 0 1000 427" font-family="Source Sans 3" fill="#163753">
+<title>Búsqueda por proceso y página en una tabla invertida</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Tabla de páginas invertida</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Una fila por marco</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="18" y="90" width="123" height="58" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="79.5" y="127.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Marco</text>
+<rect x="141" y="90" width="116" height="58" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="199" y="127.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">PID</text>
+<path d="M141 96L141 142" fill="none" stroke="#7392A6" stroke-width="1.5"/>
+<rect x="257" y="90" width="132" height="58" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="323" y="127.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Página</text>
+<path d="M257 96L257 142" fill="none" stroke="#7392A6" stroke-width="1.5"/>
+<rect x="389" y="90" width="151" height="58" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="464.5" y="127.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Permisos</text>
+<path d="M389 96L389 142" fill="none" stroke="#7392A6" stroke-width="1.5"/>
+<rect x="18" y="148" width="123" height="58" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="79.5" y="185.25" font-size="25" fill="#163753" text-anchor="middle">0</text>
+<rect x="141" y="148" width="116" height="58" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="199" y="185.25" font-size="25" fill="#163753" text-anchor="middle">18</text>
+<path d="M141 154L141 200" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="257" y="148" width="132" height="58" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="323" y="185.25" font-size="25" fill="#163753" text-anchor="middle">4</text>
+<path d="M257 154L257 200" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="389" y="148" width="151" height="58" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="464.5" y="185.25" font-size="25" fill="#163753" text-anchor="middle">R–X</text>
+<path d="M389 154L389 200" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="18" y="206" width="123" height="58" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="79.5" y="243.25" font-size="25" fill="#163753" text-anchor="middle">1</text>
+<rect x="141" y="206" width="116" height="58" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="199" y="243.25" font-size="25" fill="#163753" text-anchor="middle">31</text>
+<path d="M141 212L141 258" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="257" y="206" width="132" height="58" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="323" y="243.25" font-size="25" fill="#163753" text-anchor="middle">2</text>
+<path d="M257 212L257 258" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="389" y="206" width="151" height="58" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="464.5" y="243.25" font-size="25" fill="#163753" text-anchor="middle">RW–</text>
+<path d="M389 212L389 258" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="18" y="264" width="123" height="58" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="79.5" y="301.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">2</text>
+<rect x="141" y="264" width="116" height="58" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="199" y="301.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">18</text>
+<path d="M141 270L141 316" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="257" y="264" width="132" height="58" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="323" y="301.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">2</text>
+<path d="M257 270L257 316" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="389" y="264" width="151" height="58" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="464.5" y="301.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">RW–</text>
+<path d="M389 270L389 316" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="18" y="264" width="6" height="58" fill="#006F72" stroke="none" stroke-width="2"/>
+<rect x="18" y="322" width="123" height="58" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="79.5" y="359.25" font-size="25" fill="#163753" text-anchor="middle">3</text>
+<rect x="141" y="322" width="116" height="58" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="199" y="359.25" font-size="25" fill="#163753" text-anchor="middle">31</text>
+<path d="M141 328L141 374" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="257" y="322" width="132" height="58" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="323" y="359.25" font-size="25" fill="#163753" text-anchor="middle">0</text>
+<path d="M257 328L257 374" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="389" y="322" width="151" height="58" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="464.5" y="359.25" font-size="25" fill="#163753" text-anchor="middle">R–X</text>
+<path d="M389 328L389 374" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<path d="M18 380L540 380" fill="none" stroke="#7392A6" stroke-width="2"/>
+<rect x="601" y="90" width="381" height="50" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="791.5" y="123.58" font-size="26" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Dirección lógica (p, d)</text>
+<rect x="601" y="140" width="381" height="71" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="791.5" y="184.41" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">PID 18   ·   Página 2</text>
+<path d="M791 211L791 293" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M791 293L537 293" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M537 286 L523 293 L537 300 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<text x="809" y="258.25" font-size="25" fill="#006F72" text-anchor="start" font-weight="bold">Coincidencia</text>
+<rect x="601" y="324" width="381" height="56" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="791.5" y="360.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">Dirección física (2, d)</text>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="451" viewBox="0 0 1000 451" font-family="Source Sans 3" fill="#163753">
+<title>Segmentos de un proceso y su ubicación en RAM</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Segmentos de un proceso</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Direcciones en bytes</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="19" y="85" width="105" height="64" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="71.5" y="125.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">N.º</text>
+<rect x="124" y="85" width="154" height="64" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="201" y="125.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Segmento</text>
+<path d="M124 91L124 143" fill="none" stroke="#7392A6" stroke-width="1.5"/>
+<rect x="278" y="85" width="100" height="64" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="328" y="125.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Base</text>
+<path d="M278 91L278 143" fill="none" stroke="#7392A6" stroke-width="1.5"/>
+<rect x="378" y="85" width="108" height="64" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="432" y="125.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Límite</text>
+<path d="M378 91L378 143" fill="none" stroke="#7392A6" stroke-width="1.5"/>
+<rect x="19" y="149" width="105" height="64" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="71.5" y="189.25" font-size="25" fill="#163753" text-anchor="middle">0</text>
+<rect x="124" y="149" width="154" height="64" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="201" y="189.25" font-size="25" fill="#163753" text-anchor="middle">Código</text>
+<path d="M124 155L124 207" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="278" y="149" width="100" height="64" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="328" y="189.25" font-size="25" fill="#163753" text-anchor="middle">1000</text>
+<path d="M278 155L278 207" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="378" y="149" width="108" height="64" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="432" y="189.25" font-size="25" fill="#163753" text-anchor="middle">2000</text>
+<path d="M378 155L378 207" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="19" y="213" width="105" height="64" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="71.5" y="253.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">1</text>
+<rect x="124" y="213" width="154" height="64" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="201" y="253.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">Datos</text>
+<path d="M124 219L124 271" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="278" y="213" width="100" height="64" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="328" y="253.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">5000</text>
+<path d="M278 219L278 271" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="378" y="213" width="108" height="64" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="432" y="253.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">500</text>
+<path d="M378 219L378 271" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="19" y="213" width="6" height="64" fill="#006F72" stroke="none" stroke-width="2"/>
+<rect x="19" y="277" width="105" height="64" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="71.5" y="317.25" font-size="25" fill="#163753" text-anchor="middle">2</text>
+<rect x="124" y="277" width="154" height="64" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="201" y="317.25" font-size="25" fill="#163753" text-anchor="middle">Pila</text>
+<path d="M124 283L124 335" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="278" y="277" width="100" height="64" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="328" y="317.25" font-size="25" fill="#163753" text-anchor="middle">8000</text>
+<path d="M278 283L278 335" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<rect x="378" y="277" width="108" height="64" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="432" y="317.25" font-size="25" fill="#163753" text-anchor="middle">1000</text>
+<path d="M378 283L378 335" fill="none" stroke="#BED0DB" stroke-width="1.5"/>
+<path d="M19 341L486 341" fill="none" stroke="#7392A6" stroke-width="2"/>
+<text x="550" y="116.58" font-size="26" fill="#163753" text-anchor="start" font-weight="bold">Memoria física</text>
+<text x="550" y="178.92" font-size="24" fill="#163753" text-anchor="start" font-weight="bold">Código</text>
+<rect x="641" y="157" width="320" height="28" fill="#005A8D" stroke="none" stroke-width="2"/>
+<text x="641" y="213.92" font-size="24" fill="#405A70" text-anchor="start">1000 a 2999</text>
+<text x="550" y="263.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">Datos</text>
+<rect x="641" y="242" width="80" height="28" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="641" y="298.92" font-size="24" fill="#405A70" text-anchor="start">5000 a 5499</text>
+<text x="550" y="348.92" font-size="24" fill="#163753" text-anchor="start" font-weight="bold">Pila</text>
+<rect x="641" y="327" width="160" height="28" fill="#005A8D" stroke="none" stroke-width="2"/>
+<text x="641" y="383.92" font-size="24" fill="#405A70" text-anchor="start">8000 a 8999</text>
+<text x="19" y="392.25" font-size="25" fill="#163753" text-anchor="start">Cada base indica dónde empieza</text>
+<text x="19" y="424.25" font-size="25" fill="#163753" text-anchor="start">el segmento en la memoria física.</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="515" viewBox="0 0 1000 515" font-family="Source Sans 3" fill="#163753">
+<title>Cambio de contexto entre dos procesos en un procesador</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Cambio de contexto</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Una CPU</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<path d="M19 101L961 101" fill="none" stroke="#405A70" stroke-width="3"/>
+<path d="M961 108 L975 101 L961 94 Z" fill="#405A70" stroke="#405A70" stroke-width="1"/>
+<rect x="436" y="81" width="128" height="40" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="500" y="108.92" font-size="24" fill="#405A70" text-anchor="middle" font-weight="bold">Tiempo</text>
+<rect x="14" y="135" width="130" height="67" fill="#005A8D" stroke="none" stroke-width="2"/>
+<text x="79" y="178.4" font-size="30" fill="#FFFFFF" text-anchor="middle" font-weight="bold">P0</text>
+<rect x="146" y="135" width="274" height="67" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="283" y="178.4" font-size="30" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Núcleo</text>
+<rect x="422" y="135" width="165" height="67" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="504.5" y="178.4" font-size="30" fill="#FFFFFF" text-anchor="middle" font-weight="bold">P1</text>
+<rect x="589" y="135" width="274" height="67" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="726" y="178.4" font-size="30" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Núcleo</text>
+<rect x="865" y="135" width="130" height="67" fill="#005A8D" stroke="none" stroke-width="2"/>
+<text x="930" y="178.4" font-size="30" fill="#FFFFFF" text-anchor="middle" font-weight="bold">P0</text>
+<path d="M283 202L283 254" fill="none" stroke="#405A70" stroke-width="2.5"/>
+<circle cx="283" cy="230" r="8" fill="#FFFFFF"/>
+<circle cx="283" cy="230" r="6" fill="#163753"/>
+<rect x="77" y="254" width="412" height="56" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="283" y="289.92" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Interrupción o llamada al sistema</text>
+<rect x="77" y="310" width="412" height="128" fill="#FFFFFF" stroke="#7392A6" stroke-width="2"/>
+<circle cx="111" cy="343" r="19" fill="#005A8D"/>
+<text x="111" y="351.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">1</text>
+<text x="146" y="351.91" font-size="27" fill="#163753" text-anchor="start" font-weight="bold">Guardar P0 en su PCB</text>
+<circle cx="111" cy="403" r="19" fill="#006F72"/>
+<text x="111" y="411.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">2</text>
+<text x="146" y="411.58" font-size="26" fill="#163753" text-anchor="start" font-weight="bold">Restaurar P1 desde su PCB</text>
+<path d="M726 202L726 254" fill="none" stroke="#405A70" stroke-width="2.5"/>
+<circle cx="726" cy="230" r="8" fill="#FFFFFF"/>
+<circle cx="726" cy="230" r="6" fill="#163753"/>
+<rect x="520" y="254" width="412" height="56" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="726" y="289.92" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Interrupción o llamada al sistema</text>
+<rect x="520" y="310" width="412" height="128" fill="#FFFFFF" stroke="#7392A6" stroke-width="2"/>
+<circle cx="554" cy="343" r="19" fill="#006F72"/>
+<text x="554" y="351.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">1</text>
+<text x="589" y="351.91" font-size="27" fill="#163753" text-anchor="start" font-weight="bold">Guardar P1 en su PCB</text>
+<circle cx="554" cy="403" r="19" fill="#005A8D"/>
+<text x="554" y="411.25" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="bold">2</text>
+<text x="589" y="411.58" font-size="26" fill="#163753" text-anchor="start" font-weight="bold">Restaurar P0 desde su PCB</text>
+<text x="500" y="490.25" font-size="25" fill="#405A70" text-anchor="middle">El núcleo conserva el contador de programa, el puntero de pila y los registros.</text>
+</svg>

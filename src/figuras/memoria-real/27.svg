@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="896" height="532" viewBox="0 0 896 532" font-family="Source Sans 3" fill="#163753">
+<title>Código compartido y datos privados de tres procesos</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Código compartido</text>
+<text x="884" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Tres procesos</text>
+<path d="M12 59L884 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="27" y="91" width="260" height="57" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="157" y="128.08" font-size="26" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Proceso 1</text>
+<rect x="27" y="148" width="130" height="69" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="92" y="190.75" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Datos</text>
+<rect x="157" y="148" width="130" height="69" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="222" y="190.75" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">Código</text>
+<path d="M92 217L92 281" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M85 281 L92 295 L99 281 Z" fill="#005A8D" stroke="#005A8D" stroke-width="1"/>
+<rect x="17" y="296" width="150" height="87" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="92" y="333.62" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Marco 1</text>
+<text x="92" y="361.22" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Privado</text>
+<path d="M222 217L222 415" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M215 415 L222 429 L229 415 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<rect x="318" y="91" width="260" height="57" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="448" y="128.08" font-size="26" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Proceso 2</text>
+<rect x="318" y="148" width="130" height="69" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="383" y="190.75" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Datos</text>
+<rect x="448" y="148" width="130" height="69" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="513" y="190.75" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">Código</text>
+<path d="M383 217L383 281" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M376 281 L383 295 L390 281 Z" fill="#005A8D" stroke="#005A8D" stroke-width="1"/>
+<rect x="308" y="296" width="150" height="87" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="383" y="333.62" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Marco 7</text>
+<text x="383" y="361.22" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Privado</text>
+<path d="M513 217L513 415" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M506 415 L513 429 L520 415 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<rect x="609" y="91" width="260" height="57" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="739" y="128.08" font-size="26" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Proceso 3</text>
+<rect x="609" y="148" width="130" height="69" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="674" y="190.75" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Datos</text>
+<rect x="739" y="148" width="130" height="69" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="804" y="190.75" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">Código</text>
+<path d="M674 217L674 281" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M667 281 L674 295 L681 281 Z" fill="#005A8D" stroke="#005A8D" stroke-width="1"/>
+<rect x="599" y="296" width="150" height="87" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="674" y="333.62" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Marco 2</text>
+<text x="674" y="361.22" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Privado</text>
+<path d="M804 217L804 415" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M797 415 L804 429 L811 415 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<rect x="17" y="430" width="862" height="85" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="448" y="481.08" font-size="26" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Marcos 3, 4 y 6   ·   Código de solo lectura y ejecución (R–X)</text>
+</svg>

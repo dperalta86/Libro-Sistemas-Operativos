@@ -347,19 +347,21 @@ Esta separación de modos es la base de la seguridad y estabilidad del sistema. 
 Cuando por algún motivo existe un cambio de proceso en ejecución (los motivos se verán en detalle más adelante), se realizan varias tareas que son "transparentes" para el usuario final.  
 
 \begin{center}
-\includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/arquitectura-de-computadores/03.png}
-
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=0.86\linewidth,keepaspectratio]{src/images/arquitectura-de-computadores/03.png}\par
 \vspace{0.3em}
-{\small\itshape\color{gray!65}
+{\small\itshape\color{gray!80!black}
 Diagrama del cambio de contexto entre procesos, donde el sistema operativo guarda el estado del proceso en ejecución en su PCB y restaura el estado de otro proceso para continuar su ejecución.
-}
+\par}
+\end{minipage}
 \end{center}
 
 <!-- 
 ![Diagrama del cambio de contexto entre procesos, donde el sistema operativo guarda el estado del proceso en ejecución en su PCB y restaura el estado de otro proceso para continuar su ejecución.](src/images/arquitectura-de-computadores/03.png){ width=0.8\linewidth height=370px style="display: block; margin: auto;" }
  -->
 \begin{center}
-\begin{minipage}{0.45\linewidth}
+\begin{minipage}{0.56\linewidth}
 \textbf{Cambio de procesos en sistemas Unix} \\
 Cuando el sistema operativo interrumpe la ejecución de un proceso y decide continuar con otro, se produce un cambio de contexto. Este mecanismo implica la intervención tanto del hardware como del software (kernel). \\[2mm]
 
@@ -369,8 +371,8 @@ El hardware se encarga de detectar la interrupción (timer, E/S o syscall), camb
 \textbf{Rol del Software (Kernel):} \\
 A partir de allí, el software del kernel toma el control: guarda el estado completo del proceso en su PCB, actualiza las estructuras del planificador y contabiliza uso de CPU y señales pendientes. El scheduler selecciona el nuevo proceso a ejecutar y el kernel restaura su estado desde el PCB.
 \end{minipage}%
-\hspace{0.05\linewidth}%
-\begin{minipage}{0.45\linewidth}
+\hspace{0.04\linewidth}%
+\begin{minipage}{0.40\linewidth}
     \includegraphics[width=\linewidth,keepaspectratio]{src/diagrams/cap01-cambioDeProcesos.png}
 \end{minipage}
 \end{center}

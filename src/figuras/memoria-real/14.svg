@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="605" viewBox="0 0 840 605" font-family="Source Sans 3" fill="#163753">
+<title>Consulta de la TLB con página presente en memoria</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Consulta de la TLB</text>
+<text x="828" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Página residente</text>
+<path d="M12 59L828 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="181" y="86" width="478" height="58" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="420" y="123.91" font-size="27" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Página p y desplazamiento d</text>
+<path d="M420 144L420 168" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M413 168 L420 182 L427 168 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="181" y="183" width="478" height="65" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="420" y="224.41" font-size="27" fill="#163753" text-anchor="middle" font-weight="bold">¿Está la traducción en la TLB?</text>
+<path d="M420 248L420 277" fill="none" stroke="#7392A6" stroke-width="2"/>
+<path d="M420 277L213 277" fill="none" stroke="#7392A6" stroke-width="2"/>
+<path d="M213 277L213 327" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M206 327 L213 341 L220 327 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<text x="225" y="314.92" font-size="24" fill="#006F72" text-anchor="start" font-weight="bold">Sí</text>
+<rect x="29" y="342" width="368" height="85" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="213" y="378.13" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">Leer el marco f</text>
+<text x="213" y="408.03" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">de la TLB</text>
+<path d="M213 427L213 462" fill="none" stroke="#7392A6" stroke-width="2"/>
+<path d="M213 462L420 462" fill="none" stroke="#7392A6" stroke-width="2"/>
+<path d="M420 248L420 277" fill="none" stroke="#7392A6" stroke-width="2"/>
+<path d="M420 277L627 277" fill="none" stroke="#7392A6" stroke-width="2"/>
+<path d="M627 277L627 327" fill="none" stroke="#005A8D" stroke-width="3"/>
+<path d="M620 327 L627 341 L634 327 Z" fill="#005A8D" stroke="#005A8D" stroke-width="1"/>
+<text x="639" y="314.92" font-size="24" fill="#005A8D" text-anchor="start" font-weight="bold">No</text>
+<rect x="443" y="342" width="368" height="85" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="627" y="378.13" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Consultar la tabla y</text>
+<text x="627" y="408.03" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">actualizar la TLB</text>
+<path d="M627 427L627 462" fill="none" stroke="#7392A6" stroke-width="2"/>
+<path d="M627 462L420 462" fill="none" stroke="#7392A6" stroke-width="2"/>
+<path d="M228 462L228 480" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M221 480 L228 494 L235 480 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="31" y="495" width="383" height="72" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="222.5" y="539.91" font-size="27" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Dirección física (f, d)</text>
+<path d="M414 531L501 531" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M501 538 L515 531 L501 524 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="516" y="495" width="293" height="72" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="662.5" y="539.91" font-size="27" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Acceso a RAM</text>
+</svg>

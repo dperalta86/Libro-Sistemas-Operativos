@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="536" viewBox="0 0 672 536" font-family="Source Sans 3" fill="#163753">
+<title>Directorio de primer nivel con tablas de segundo nivel bajo demanda</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Paginación multinivel</text>
+<path d="M12 59L660 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<text x="16" y="121.58" font-size="26" fill="#163753" text-anchor="start" font-weight="bold">Directorio</text>
+<text x="349" y="121.58" font-size="26" fill="#163753" text-anchor="start" font-weight="bold">Tablas de segundo nivel</text>
+<rect x="16" y="159" width="213" height="64" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="122.5" y="199.25" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Entrada 0</text>
+<rect x="16" y="225" width="213" height="64" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="122.5" y="265.25" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Sin tabla</text>
+<rect x="16" y="291" width="213" height="64" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="122.5" y="331.25" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Entrada 2</text>
+<rect x="16" y="357" width="213" height="64" fill="url(#hatch)" stroke="none" stroke-width="2"/>
+<text x="122.5" y="397.25" font-size="25" fill="#163753" text-anchor="middle" font-weight="bold">Sin tabla</text>
+<path d="M229 191H285V220" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M285 220L335 220" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M335 227 L349 220 L335 213 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<rect x="350" y="149" width="306" height="46" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="503" y="179.92" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Marco 1</text>
+<rect x="350" y="197" width="306" height="46" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="503" y="227.92" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">···</text>
+<rect x="350" y="245" width="306" height="46" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="503" y="275.92" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Marco 7</text>
+<path d="M229 323H285V394" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M285 394L335 394" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M335 401 L349 394 L335 387 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<rect x="350" y="323" width="306" height="46" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="503" y="353.92" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Marco 18</text>
+<rect x="350" y="371" width="306" height="46" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="503" y="401.92" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">···</text>
+<rect x="350" y="419" width="306" height="46" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="503" y="449.92" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Marco 34</text>
+<text x="336" y="513.25" font-size="25" fill="#405A70" text-anchor="middle">Las regiones sin uso no necesitan una tabla.</text>
+</svg>

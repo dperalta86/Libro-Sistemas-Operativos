@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="295" viewBox="0 0 1000 295" font-family="Source Sans 3" fill="#163753">
+<title>Fragmentación interna de 1 KiB al reservar cinco bloques</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Cinco bloques de 4 KiB</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">20 KiB asignados</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<path d="M20 128v-10H932v10" fill="none" stroke="#006F72" stroke-width="2.5"/>
+<text x="476" y="103.25" font-size="25" fill="#006F72" text-anchor="middle" font-weight="bold">19 KiB utilizados</text>
+<rect x="20" y="139" width="192" height="77" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="116" y="186.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">4 KiB</text>
+<rect x="212" y="139" width="192" height="77" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="308" y="186.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">4 KiB</text>
+<path d="M212 139L212 216" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="404" y="139" width="192" height="77" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="500" y="186.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">4 KiB</text>
+<path d="M404 139L404 216" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="596" y="139" width="192" height="77" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="692" y="186.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">4 KiB</text>
+<path d="M596 139L596 216" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="788" y="139" width="144" height="77" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="860" y="186.08" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">3 KiB</text>
+<path d="M788 139L788 216" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="932" y="139" width="48" height="77" fill="url(#lost)" stroke="none" stroke-width="2"/>
+<text x="956" y="186.08" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold"></text>
+<path d="M932 139L932 216" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="20" y="139" width="960" height="77" fill="none" stroke="#163753" stroke-width="2"/>
+<path d="M956 216V256H890" fill="none" stroke="#9B490D" stroke-width="2.5"/>
+<circle cx="956" cy="216" r="4" fill="#9B490D"/>
+<text x="877" y="264.58" font-size="26" fill="#9B490D" text-anchor="end" font-weight="bold">1 KiB de fragmentación interna</text>
+</svg>

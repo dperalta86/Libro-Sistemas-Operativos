@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="474" viewBox="0 0 1000 474" font-family="Source Sans 3" fill="#163753">
+<title>Recursos compartidos del proceso y contexto privado de cada hilo</title>
+<defs>
+  <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#F7FAFC"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#BED0DB" stroke-width="2"/></pattern>
+  <pattern id="lost" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFEDD2"/><path d="M0 0L12 12" stroke="#D7944B" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="12" width="8" height="32" fill="#006F72" stroke="none" stroke-width="2"/>
+<text x="34" y="37.23" font-size="31" fill="#163753" text-anchor="start" font-weight="bold">Un proceso con tres hilos</text>
+<text x="988" y="35.92" font-size="24" fill="#006F72" text-anchor="end" font-weight="bold">Recursos compartidos</text>
+<path d="M12 59L988 59" fill="none" stroke="#ACC0CB" stroke-width="2"/>
+<rect x="14" y="84" width="243" height="66" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="135.5" y="125.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Código</text>
+<rect x="257" y="84" width="243" height="66" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="378.5" y="125.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Datos globales</text>
+<path d="M257 84L257 150" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="500" y="84" width="243" height="66" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="621.5" y="125.58" font-size="26" fill="#163753" text-anchor="middle" font-weight="bold">Heap</text>
+<path d="M500 84L500 150" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="743" y="84" width="243" height="66" fill="#E2EFF8" stroke="none" stroke-width="2"/>
+<text x="864.5" y="124.92" font-size="24" fill="#163753" text-anchor="middle" font-weight="bold">Archivos abiertos</text>
+<path d="M743 84L743 150" fill="none" stroke="#163753" stroke-width="2"/>
+<rect x="14" y="84" width="972" height="66" fill="none" stroke="#163753" stroke-width="2"/>
+<path d="M175 186L825 186" fill="none" stroke="#7392A6" stroke-width="2"/>
+<path d="M500 151L500 186" fill="none" stroke="#7392A6" stroke-width="2"/>
+<path d="M175 186L175 207" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M168 207 L175 221 L182 207 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="24" y="222" width="302" height="53" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="175" y="257.41" font-size="27" fill="#FFFFFF" text-anchor="middle" font-weight="bold">TCB del hilo 1</text>
+<rect x="24" y="275" width="302" height="95" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="175" y="316.62" font-size="24" fill="#163753" text-anchor="middle">TID, estado y prioridad</text>
+<text x="175" y="344.22" font-size="24" fill="#163753" text-anchor="middle">PC, SP y registros</text>
+<path d="M175 370L175 387" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M168 387 L175 401 L182 387 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<rect x="24" y="402" width="302" height="52" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="175" y="436.58" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">Pila del hilo 1</text>
+<path d="M37 417L66 417" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M37 427L66 427" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M37 437L66 437" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M500 186L500 207" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M493 207 L500 221 L507 207 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="349" y="222" width="302" height="53" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="500" y="257.41" font-size="27" fill="#FFFFFF" text-anchor="middle" font-weight="bold">TCB del hilo 2</text>
+<rect x="349" y="275" width="302" height="95" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="500" y="316.62" font-size="24" fill="#163753" text-anchor="middle">TID, estado y prioridad</text>
+<text x="500" y="344.22" font-size="24" fill="#163753" text-anchor="middle">PC, SP y registros</text>
+<path d="M500 370L500 387" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M493 387 L500 401 L507 387 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<rect x="349" y="402" width="302" height="52" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="500" y="436.58" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">Pila del hilo 2</text>
+<path d="M362 417L391 417" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M362 427L391 427" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M362 437L391 437" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M825 186L825 207" fill="none" stroke="#163753" stroke-width="3"/>
+<path d="M818 207 L825 221 L832 207 Z" fill="#163753" stroke="#163753" stroke-width="1"/>
+<rect x="674" y="222" width="302" height="53" fill="#163753" stroke="none" stroke-width="2"/>
+<text x="825" y="257.41" font-size="27" fill="#FFFFFF" text-anchor="middle" font-weight="bold">TCB del hilo 3</text>
+<rect x="674" y="275" width="302" height="95" fill="#EEF3F6" stroke="none" stroke-width="2"/>
+<text x="825" y="316.62" font-size="24" fill="#163753" text-anchor="middle">TID, estado y prioridad</text>
+<text x="825" y="344.22" font-size="24" fill="#163753" text-anchor="middle">PC, SP y registros</text>
+<path d="M825 370L825 387" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M818 387 L825 401 L832 387 Z" fill="#006F72" stroke="#006F72" stroke-width="1"/>
+<rect x="674" y="402" width="302" height="52" fill="#D6F0ED" stroke="none" stroke-width="2"/>
+<text x="825" y="436.58" font-size="26" fill="#006F72" text-anchor="middle" font-weight="bold">Pila del hilo 3</text>
+<path d="M687 417L716 417" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M687 427L716 427" fill="none" stroke="#006F72" stroke-width="3"/>
+<path d="M687 437L716 437" fill="none" stroke="#006F72" stroke-width="3"/>
+</svg>
