@@ -66,7 +66,7 @@ Esta definición es crucial: para el sistema operativo, un archivo es simplement
 ### Atributos de un Archivo
 
 Cada archivo posee **metadatos** que el sistema operativo almacena y gestiona. Estos metadatos son información sobre el archivo, no el contenido del archivo en sí. El *nombre* es el identificador legible por humanos que usamos para referirnos al archivo. El *tipo* indica si es un archivo regular, un directorio, un enlace simbólico o un dispositivo. La *ubicación* contiene punteros a los bloques de datos físicos en el disco donde realmente se almacena el contenido.  
-El *tamaño* registra la cantidad de bytes que ocupa el archivo. Los *permisos* especifican quién puede leer, escribir o ejecutar el archivo, divididos entre propietario, grupo y otros usuarios. Los *timestamps* mantienen tres marcas temporales: la creación (ctime), la última modificación del contenido (mtime) y el último acceso de lectura (atime).
+El *tamaño* registra la cantidad de bytes que ocupa el archivo. Los *permisos* especifican quién puede leer, escribir o ejecutar el archivo, divididos entre propietario, grupo y otros usuarios. Los *timestamps* mantienen tres marcas temporales: el último cambio de los metadatos (ctime, que **no** es la fecha de creación), la última modificación del contenido (mtime) y el último acceso de lectura (atime).
 El *propietario* se identifica mediante el UID (User ID) del usuario dueño del archivo, mientras que el *grupo* se identifica con el GID (Group ID) asociado. Finalmente, *el contador de enlaces* registra cuántos hard links apuntan al mismo archivo físico —concepto que exploraremos en detalle más adelante.
 
 ### File Control Block (FCB)
@@ -93,15 +93,15 @@ De manera simétrica, `write(fd, buffer, cantidad)` escribe bytes al archivo. Si
 
 La operación `seek(fd, offset, whence)` permite mover el puntero de lectura/escritura sin leer ni escribir datos. Podemos posicionarnos desde el inicio del archivo (SEEK_SET), desde la posición actual (SEEK_CUR) o desde el final (SEEK_END). Esta capacidad es esencial para el acceso aleatorio a archivos.  
 
-Cuando terminamos de trabajar con un archivo, `close(fd)` libera las estructuras en memoria asociadas, escribe a disco cualquier buffer pendiente (flush) y actualiza los metadatos finales. Es importante cerrar archivos para evitar pérdida de datos y agotamiento de file descriptors.  
+Cuando terminamos de trabajar con un archivo, `close(fd)` libera el descriptor y las estructuras en memoria asociadas. Es importante cerrar archivos para no agotar los file descriptors. `close()` **no** garantiza que los datos ya estén en disco: el SO puede mantenerlos en caché. Para forzar la escritura se usa `fsync(fd)`.  
 
-Finalmente, `delete(nombre)` elimina un archivo. Más precisamente, decrementa el contador de enlaces. Solo cuando este contador llega a cero —cuando no quedan nombres apuntando al archivo— se liberan los bloques de datos y el FCB, y se elimina la entrada del directorio.
+Finalmente, `delete(nombre)` elimina un archivo. Más precisamente, elimina la entrada del directorio y decrementa el contador de enlaces. Solo cuando este contador llega a cero —no quedan nombres apuntando al archivo— y ningún proceso lo tiene abierto, se liberan los bloques de datos y el FCB.
 
 #### Operaciones Adicionales
 Existen operaciones complementarias que permiten manipular archivos sin modificar su contenido.
 
 `rename(viejo, nuevo)`: Cambia el nombre del archivo
-`truncate(nombre, tamaño)`: Reduce el tamaño del archivo
+`truncate(nombre, tamaño)`: Ajusta el tamaño del archivo (lo recorta o lo extiende)
 `stat(nombre)`: Obtiene metadatos sin abrir el archivo
 `chmod(nombre, permisos)`: Cambia permisos
 `chown(nombre, uid, gid)`: Cambia propietario
@@ -141,7 +141,7 @@ lseek(fd, 100 * 256, SEEK_SET);
 read(fd, &registro, 256);
 close(fd);
 ```
-Este patrón es ideal para bases de datos y estructuras indexadas donde necesitamos acceso instantáneo a registros específicos sin procesar todo el archivo. No hay penalidad por "saltar" a posiciones arbitrarias.
+Este patrón es ideal para bases de datos y estructuras indexadas donde necesitamos acceso instantáneo a registros específicos sin procesar todo el archivo. No hace falta leer los bytes intermedios, aunque en un disco mecánico "saltar" igual tiene el costo de mover el cabezal.
 
 #### Acceso Indexado
 
@@ -239,7 +239,7 @@ Esta organización es intuitiva, escalable a millones de archivos, y permite apl
 
 #### Grafo Acíclico Dirigido (con Links)
 
-Cuando permitimos hard links y soft links, la estructura deja de ser un árbol puro y se convierte en un grafo acíclico dirigido. Un mismo archivo puede ser accesible desde múltiples ubicaciones con diferentes nombres.
+Cuando permitimos hard links y soft links, la estructura deja de ser un árbol puro. Con hard links a archivos es un grafo acíclico dirigido; los soft links, en cambio, pueden formar ciclos (por ejemplo, apuntando a un directorio ancestro), y por eso los recorridos recursivos no suelen seguirlos. Un mismo archivo puede ser accesible desde múltiples ubicaciones con diferentes nombres.
 
 ```text
 /home/alumno/
@@ -387,7 +387,9 @@ pid_t pid = fork();
 if (pid == 0) {
     // Hijo: heredó fd1, pero COMPARTE el offset con el padre
     read(fd1, buffer, 50);  // Lee desde byte 100, offset ahora en 150
+    exit(0);
 }
+wait(NULL);  // El padre espera a que el hijo lea
 // Padre: el offset también está en 150 (compartido)
 ```
 Después del `fork()`, tanto el padre como el hijo tienen un file descriptor 3 que apunta a la misma entrada en la Open File Table. Por lo tanto, comparten el offset. Cuando el hijo lee 50 bytes, el offset avanza a 150, y el padre ve este cambio porque están mirando la misma estructura.
@@ -416,13 +418,13 @@ if (flock(fd, LOCK_EX) == 0) {
 Este tipo de lock es "cooperativo". Un proceso malicioso o mal programado puede IGNORAR el lock y escribir sin solicitarlo. Se confía en que todos los procesos respeten el protocolo. Es responsabilidad de los desarrolladores usar estos locks consistentemente.
 \end{warning}
 
-#### Mandatory Locking (fcntl)
-El mandatory locking es más robusto: el kernel impone los locks, bloqueando operaciones que violen restricciones activas.
+#### Locks por rangos (fcntl)
+`fcntl()` permite bloquear solo una parte del archivo. En Unix y Linux estos locks **también son cooperativos** (advisory). El *mandatory locking*, en el que el kernel impide leer o escribir a quien no tenga el lock, es el comportamiento típico de Windows; Linux lo ofrecía como opción y lo eliminó en la versión 5.15.
 
 ```c
 #include <fcntl.h>
 
-struct flock lock;
+struct flock lock = {0};
 lock.l_type = F_WRLCK;     // Write lock
 lock.l_whence = SEEK_SET;
 lock.l_start = 0;          // Desde byte 0
@@ -441,7 +443,7 @@ if (fcntl(fd, F_SETLK, &lock) == -1) {
 }
 ```
 
-Existen dos tipos de locks: shared locks (F_RDLCK) permiten que múltiples procesos lean simultáneamente, mientras que exclusive locks (F_WRLCK) garantizan acceso exclusivo para escritura, bloqueando tanto lecturas como escrituras de otros procesos.
+Existen dos tipos de locks: shared locks (F_RDLCK) permiten que múltiples procesos lean simultáneamente, mientras que exclusive locks (F_WRLCK) no admiten ningún otro lock (ni compartido ni exclusivo) sobre el mismo rango. Como son advisory, solo frenan a los procesos que también piden el lock.
 \begin{example}
 Los locks son esenciales en sistemas de bases de datos para lockear registros específicos, en archivos de configuración para evitar escrituras concurrentes que podrían dejar el archivo en estado inconsistente, y en logs para coordinar appends de múltiples procesos sin sobrescribir datos.
 \end{example}
@@ -479,7 +481,7 @@ Los permisos también pueden expresarse en notación octal, donde cada grupo de 
 
 Para archivos regulares, el permiso *read* permite leer el contenido, *write* permite modificar el contenido (pero no necesariamente eliminar el archivo), y *execute* permite ejecutar el archivo como programa.
 
-Para directorios, la semántica es diferente. El permiso *read* permite listar el contenido del directorio mediante `readdir()`, pero no acceder a los archivos dentro. El permiso *write* permite crear o eliminar archivos en el directorio —esta es una distinción crucial. El permiso *execute* permite "atravesar" el directorio, es decir, acceder a archivos dentro de él aunque no podamos listar el contenido.
+Para directorios, la semántica es diferente. El permiso *read* permite listar el contenido del directorio mediante `readdir()`, pero no acceder a los archivos dentro. El permiso *write*, junto con *execute*, permite crear o eliminar archivos en el directorio —esta es una distinción crucial. El permiso *execute* permite "atravesar" el directorio, es decir, acceder a archivos dentro de él aunque no podamos listar el contenido.
 
 \begin{warning}
 Para eliminar un archivo, NO se necesita permiso de escritura sobre el archivo mismo, sino sobre el DIRECTORIO que lo contiene. El directorio es quien mantiene la lista de nombres, y eliminar un archivo es simplemente remover su entrada de esa lista.
@@ -524,7 +526,7 @@ int check_permission(struct inode *inode, int operation) {
 Es importante notar que esta verificación es en cascada: si somos owner, los permisos de group y others no importan. Esto puede crear situaciones contraintuitivas donde ser el propietario de un archivo nos da *menos* acceso que si fuéramos un usuario cualquiera, si configuramos los permisos de manera inadecuada.
 
 \begin{infobox}
-El usuario root (UID 0) bypasea todas las verificaciones de permisos. Root puede leer, escribir y ejecutar cualquier archivo del sistema, sin importar los permisos configurados. Esta es una de las razones por las que trabajar como root es peligroso: no hay red de seguridad que prevenga errores.
+El usuario root (UID 0) bypasea todas las verificaciones de permisos. Root puede leer y escribir cualquier archivo sin importar los permisos configurados (para ejecutarlo necesita que al menos un bit *x* esté activo). Esta es una de las razones por las que trabajar como root es peligroso: no hay red de seguridad que prevenga errores.
 \end{infobox}
 
 ### Umask: Permisos por Defecto
@@ -582,7 +584,7 @@ Hasta ahora vimos la abstracción lógica de archivos y directorios. Ahora bajam
 Unidad mínima de transferencia de datos en el hardware del disco. Es una característica física impuesta por la controladora, no por el software.
 \end{theory}
 
-Los discos históricos usaban sectores de 512 bytes, un estándar que dominó desde los años 1980 hasta 2010. Los discos modernos y SSD han migrado al formato Advanced Format con sectores de 4096 bytes (4 KiB), mejorando eficiencia y reduciendo overhead.
+Los discos históricos usaban sectores de 512 bytes, un estándar que dominó desde los años 1980 hasta 2010. Muchos discos modernos usan el formato Advanced Format, con sectores físicos de 4096 bytes (4 KiB), mejorando eficiencia y reduciendo overhead, aunque a menudo siguen presentando sectores lógicos de 512 bytes por compatibilidad.
 
 El hardware del disco solo puede leer o escribir sectores completos. No existe forma de acceder a un byte individual sin leer todo el sector que lo contiene. Esta es una restricción fundamental del hardware que el file system debe manejar.
 
@@ -701,7 +703,7 @@ El costo es el overhead del bloque de índice —archivos pequeños desperdician
 | Fragmentación externa | Alta | Ninguna | Ninguna |
 | Tamaño dinámico | No | Sí | Sí |
 | Acceso secuencial | Excelente | Bueno | Bueno |
-| Acceso aleatorio | Excelente | Muy malo | Excelente |
+| Acceso aleatorio | Excelente | Muy malo (aceptable con FAT en RAM) | Excelente |
 | Overhead metadatos | Mínimo | Medio (tabla FAT) | Alto (bloques índice) |
 | Confiabilidad | Alta | Media | Alta |
 | Complejidad | Muy simple | Simple | Moderada |
@@ -728,7 +730,7 @@ Para buscar un bloque libre, recorremos el bitmap buscando el primer bit en 0. C
 ```c
 // Buscar primer bit en 0
 for (int i = 0; i < total_bloques; i++) {
-    if (bitmap[i / 8] & (1 << (i % 8)) == 0) {
+    if ((bitmap[i / 8] & (1 << (i % 8))) == 0) {
         // Bloque i está libre
         bitmap[i / 8] |= (1 << (i % 8));  // Marcar como ocupado
         return i;
@@ -751,14 +753,14 @@ Head → Bloque 45 → Bloque 78 → Bloque 12 → NULL
 
 Este enfoque es ineficiente para encontrar bloques contiguos y requiere accesos a disco para explorar la lista. Parte del espacio en los bloques libres se desperdicia almacenando punteros. Este método era común en sistemas antiguos pero ha sido mayormente abandonado en favor de bitmaps.
 
-### Método 3: Agrupamiento
+### Método 3: Conteo
 
-El agrupamiento combina ideas de bitmap y lista: cada entrada de la lista apunta a un grupo de bloques contiguos.
+El método de conteo (*counting*) aprovecha que suele haber bloques libres contiguos: cada entrada de la lista guarda el primer bloque de un tramo libre y la cantidad de bloques.
 
 ```
-Head → [45-48] → [78-82] → [100-103] → NULL
+Head → [45, 4] → [78, 5] → [100, 4] → NULL
 ```
-Esto reduce la cantidad de punteros necesarios y facilita encontrar bloques contiguos cuando los necesitamos.
+Esto reduce la cantidad de entradas necesarias y facilita encontrar bloques contiguos. Existe además el **agrupamiento** (*grouping*), en el que un bloque libre guarda las direcciones de muchos otros bloques libres.
 
 ### Método Usado en Práctica
 
@@ -777,7 +779,7 @@ Sin journaling, un corte de energía durante una operación puede dejar el file 
 
 El journaling resuelve este problema registrando nuestras intenciones antes de ejecutarlas. Primero escribimos al journal: "Voy a asignar bloque 500 a inodo 1234, actualizar directorio /home/user". Luego marcamos esta operación como COMMIT —lista para aplicar. Después aplicamos los cambios reales al bitmap, inodo, directorio y datos. Finalmente, marcamos la operación como CLEANUP —completada exitosamente.
 
-Si el sistema se apaga durante el paso de aplicar cambios, al reiniciar el sistema operativo lee el journal. Ve que hay una operación con COMMIT pero sin CLEANUP, lo que indica que comenzó pero no terminó. El sistema vuelve a aplicar los cambios —las operaciones son idempotentes, aplicarlas dos veces produce el mismo resultado que una vez. El file system queda consistente sin pérdida de datos.
+Si el sistema se apaga durante el paso de aplicar cambios, al reiniciar el sistema operativo lee el journal. Ve que hay una operación con COMMIT pero sin CLEANUP, lo que indica que comenzó pero no terminó. El sistema vuelve a aplicar los cambios —las operaciones son idempotentes, aplicarlas dos veces produce el mismo resultado que una vez. El file system queda consistente. Según el modo de journaling, puede perderse lo último que se estaba escribiendo, pero la estructura no se corrompe.
 
 Existen diferentes niveles de journaling con diferentes garantías de seguridad y costos de rendimiento. El modo *metadata only* solo registra cambios en inodos, directorios y bitmaps, ofreciendo alto rendimiento pero protección media. El modo *ordered* registra metadata y además garantiza que los datos se escriben ANTES del commit, evitando que un archivo con tamaño actualizado contenga basura en los bloques recién asignados. El modo *full data* registra tanto metadata como el contenido completo de los archivos, ofreciendo máxima seguridad a costa de rendimiento significativamente menor.
 
@@ -785,7 +787,7 @@ Existen diferentes niveles de journaling con diferentes garantías de seguridad 
 La ventaja principal del journaling es la recuperación casi instantánea después de un crash. En lugar de escanear todo el disco con fsck (lo que puede tardar horas en discos grandes), simplemente reproducimos las entradas del journal (operación que toma segundos).
 \end{highlight}
 
-Los file systems modernos implementan journaling: EXT3, EXT4, XFS, NTFS, HFS+ y Btrfs todos proveen esta protección.
+Los file systems modernos implementan journaling: EXT3, EXT4, XFS, NTFS y HFS+ proveen esta protección. Btrfs y ZFS logran consistencia con otra técnica, *copy-on-write*.
 
 ### fsck / chkdsk: File System Consistency Check
 
@@ -829,7 +831,7 @@ chkdsk C: /F           # Reparar
 
 ## Caso de Estudio 1: FAT (File Allocation Table)
 
-FAT es uno de los sistemas de archivos más simples y ampliamente soportados. Creado por Microsoft para MS-DOS entre 1977 y 1980, sigue siendo el estándar de facto en dispositivos portátiles como pendrives y tarjetas SD.
+FAT es uno de los sistemas de archivos más simples y ampliamente soportados. Creado por Microsoft en 1977 y adoptado luego por MS-DOS, sigue siendo el estándar de facto en dispositivos portátiles como pendrives y tarjetas SD.
 
 ### Características Generales
 
@@ -840,7 +842,7 @@ En FAT NO existe el concepto de FCB/inodo como estructura separada. La entrada d
 Esta arquitectura unificada hace que FAT sea más simple de implementar, pero también más limitado en funcionalidad. No hay separación entre la identidad del archivo y su ubicación en el directorio, lo que imposibilita características como hard links.
 
 ### Componentes de FAT
-El volumen FAT se estructura en cinco regiones distintas, cada una con un propósito específico:
+El volumen FAT12/16 se estructura en cinco regiones: boot sector, FAT 1, FAT 2, directorio raíz y área de datos (en FAT32 el directorio raíz forma parte del área de datos). Veamos sus elementos principales:
 
 \begin{center}
 \includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/filesystem/estructura-FAT.png}
@@ -902,7 +904,7 @@ El campo `attributes` es un byte de flags donde cada bit tiene un significado es
 | 4 | DIRECTORY | Es un subdirectorio |
 | 5 | ARCHIVE | Modificado desde último backup |
 
-La limitación histórica más notoria de FAT es el esquema de nombres 8.3: ocho caracteres para el nombre más tres para la extensión. Nombres más largos se truncan usando una notación con tilde: "documento.txt" se convierte en "DOCUMEN~1.TXT", y "mi archivo largo.doc" en "MIARCH~1.DOC".
+La limitación histórica más notoria de FAT es el esquema de nombres 8.3: ocho caracteres para el nombre más tres para la extensión. Nombres más largos se truncan usando una notación con tilde: "documento.txt" se convierte en "DOCUME~1.TXT", y "mi archivo largo.doc" en "MIARCH~1.DOC".
 
 \begin{infobox}
 FAT32 y las extensiones VFAT agregaron soporte para nombres largos usando entradas de directorio adicionales especialmente codificadas. Sin embargo, internamente el sistema sigue siendo 8.3, y cada nombre largo requiere múltiples entradas de 32 bytes encadenadas.
@@ -927,17 +929,19 @@ Las tres variantes de FAT difieren principalmente en el tamaño de las entradas 
 | FAT16 | 16 bits | 65.536 (2¹⁶) | ~2 GiB (clusters de 32 KiB) |
 | FAT32 | 32 bits (28 usados) | ~268 millones | ~2 TiB (clusters de 32 KiB) |
 
+El límite de 2 TiB de FAT32 (con sectores de 512 bytes) se debe a que la cantidad de sectores del volumen se guarda en 32 bits.
+
 FAT12 dominó la era de los disquetes de 1.44 MiB en los años 1980 y 1990. FAT16 fue el estándar para discos duros pequeños hasta 2 GiB en MS-DOS y Windows 95. FAT32, introducido con Windows 95 OSR2 en 1996, sigue siendo el estándar actual en pendrives y tarjetas SD por su compatibilidad universal.
 
 \begin{warning}
-Aunque una partición FAT32 puede ser de 2 TiB, el sistema NO puede almacenar archivos individuales mayores a 4 GiB. Esta limitación proviene del campo \texttt{file\_size} de 32 bits en la entrada de directorio: $2^{32}$ bytes = 4 GiB exactos. Intentar copiar un archivo de 5 GiB a un pendrive FAT32 fallará, independientemente del espacio libre disponible.
+Aunque una partición FAT32 puede ser de 2 TiB, el sistema NO puede almacenar archivos individuales mayores a 4 GiB. Esta limitación proviene del campo \texttt{file\_size} de 32 bits en la entrada de directorio: el máximo es $2^{32} - 1$ bytes (4 GiB menos un byte). Intentar copiar un archivo de 5 GiB a un pendrive FAT32 fallará, independientemente del espacio libre disponible.
 \end{warning}
 
 ### Ejemplo de Operación: Lectura de Archivo
 
 Veamos paso a paso cómo FAT lee un archivo, siguiendo la cadena de clusters. Consideremos un archivo "documento.txt" de 12 KiB, con clusters de 4 KiB y primer cluster en la posición 245.
 
-El proceso comienza buscando en el directorio padre. Leemos el directorio, encontramos la entrada con `name="DOCUMEN~1"` y `extension="TXT"`, y obtenemos `first_cluster = 245`.
+El proceso comienza buscando en el directorio padre. Leemos el directorio, encontramos la entrada con `name="DOCUME~1"` y `extension="TXT"`, y obtenemos `first_cluster = 245`.
 
 Ahora leemos el primer cluster de 4 KiB accediendo al cluster 245 en el área de datos y copiando 4 KiB a memoria. Consultamos la tabla FAT: `FAT[245] = 246`, lo que indica que hay más datos en el cluster 246.
 
@@ -973,7 +977,7 @@ La organización en block groups no es arbitraria. Esta estructura mejora la loc
 
 ### Componentes de un Block Group
 
-Cada grupo de bloques contiene una estructura idéntica con cinco componentes:
+Cada grupo de bloques tiene la misma organización, con cinco componentes (el superbloque y la GDT solo se copian en algunos grupos):
 
 #### 1. Superbloque
 
@@ -1049,7 +1053,7 @@ La estructura completa del inodo es:
 struct ext2_inode {
     uint16_t i_mode;          // Tipo de archivo y permisos
     uint16_t i_uid;           // User ID del propietario
-    uint32_t i_size;          // Tamaño en bytes (límite 4 GiB en EXT2)
+    uint32_t i_size;          // Tamaño en bytes (32 bits bajos)
     uint32_t i_atime;         // Tiempo de último acceso
     uint32_t i_ctime;         // Tiempo de creación/cambio de metadatos
     uint32_t i_mtime;         // Tiempo de última modificación de datos
@@ -1065,7 +1069,7 @@ struct ext2_inode {
     
     uint32_t i_generation;    // Número de versión (para NFS)
     uint32_t i_file_acl;      // Access Control List extendida
-    uint32_t i_dir_acl;       // (EXT2) o i_size_high (EXT4)
+    uint32_t i_dir_acl;       // En archivos regulares: 32 bits altos del tamaño
     // ... más campos
 };  // Total: 128 bytes típicamente
 ```
@@ -1089,11 +1093,10 @@ Consideremos un sistema con bloques de 4 KiB y punteros de 4 bytes. El número d
 Los 12 bloques directos proporcionan $12 × 4 KiB = 48 KiB$. El indirecto simple agrega $1024 × 4 KiB = 4 MiB$. El indirecto doble contribuye $1024² × 4 KiB = 4 GiB$. El indirecto triple permitiría $1024³ × 4 KiB = 4 TiB$.  
 Sumando todo: $48 KiB + 4 MiB + 4 GiB + 4 TiB ≈ 4 TiB$ de capacidad teórica.
 \begin{warning}
-EXT2 usa un campo \texttt{i\_size} de 32 bits para el tamaño del archivo. Por lo tanto, el límite REAL es $2^{32} bytes = 4 GiB$, independientemente de que la estructura de punteros podría soportar 4 TiB. Esta es una limitación del diseño original que EXT4 corrige usando 64 bits para el tamaño.
+El campo \texttt{i\_size} tiene 32 bits, lo que limitaba a los primeros EXT2 a archivos de pocos GiB. La característica \texttt{large\_file} usa otros 32 bits del inodo para la parte alta del tamaño. El límite pasa a ser \texttt{i\_blocks} (32 bits, en unidades de 512 bytes): con bloques de 4 KiB, un archivo puede llegar a unos $2$ TiB, menos que los 4 TiB que permitirían los punteros.
 \end{warning}
 
-Si tenemos un disco de 512 GiB con bloques de 4 KiB, tenemos $(512 × 1024 × 1024) / 4 = 134.217.728$ bloques totales. Cada puntero de 4 bytes puede direccionar hasta $2^{32} = 4.294.967.296$ bloques posibles, más que suficiente. El límite real sigue siendo el campo
-`i_size` de 32 bits: 4 GiB máximo por archivo.
+Si tenemos un disco de 512 GiB con bloques de 4 KiB, tenemos $(512 × 1024 × 1024) / 4 = 134.217.728$ bloques totales. Cada puntero de 4 bytes puede direccionar hasta $2^{32} = 4.294.967.296$ bloques posibles, más que suficiente. El límite por archivo sigue siendo de unos 2 TiB.
 
 ### Ejemplo de Acceso a Archivo en EXT2
 Veamos dos casos que ilustran la eficiencia del esquema de punteros.
@@ -1124,11 +1127,11 @@ Total: 3 accesos a disco, comparable al caso anterior a pesar de que el archivo 
 | **Hard links** | No soporta | Soportado (contador links\_count) |
 | **Permisos** | Atributos básicos (R/O, hidden) | Completo (owner/group/others, rwx) |
 | **Acceso aleatorio** | Lento (recorrer cadena FAT) | Rápido (cálculo directo) |
-| **Tamaño máx archivo** | 4 GiB (FAT32) | 4 GiB (por i_size de 32 bits) |
-| **Tamaño máx volumen** | 2 TiB (FAT32) | 32 TiB (en práctica) |
+| **Tamaño máx archivo** | 4 GiB (FAT32) | 2 TiB (bloques de 4 KiB) |
+| **Tamaño máx volumen** | 2 TiB (FAT32) | 16 TiB (bloques de 4 KiB) |
 | **Fragmentación** | Alta (clusters dispersos) | Baja (block groups, localidad) |
-| **Confiabilidad** | Baja (tabla FAT es punto único de falla) | Alta (superbloque replicado) |
-| **Journaling** | No (exFAT añade algo básico) | No en EXT2, sí en EXT3/4 |
+| **Confiabilidad** | Baja (la FAT es crítica, aunque haya dos copias) | Alta (superbloque replicado) |
+| **Journaling** | No (tampoco exFAT) | No en EXT2, sí en EXT3/4 |
 | **Complejidad** | Muy simple | Moderada |
 | **Overhead metadatos** | Bajo | Medio (inodos preasignados) |
 | **Compatibilidad** | Universal (todos los SO) | Linux nativo, soportado en otros |
@@ -1204,9 +1207,9 @@ Un ejemplo ilustrativo:
 ```bash
 $ ln -s /home/alumno/proyecto/datos.txt acceso_datos.txt
 
-$ ls -l
-lrwxrwxrwx 1 alumno alumno 30 Dec 29 10:05 acceso_datos.txt -> /home/alumno/proyecto/datos.txt
--rw-r--r-- 1 alumno alumno 5000 Dec 29 10:00 datos.txt
+$ ls -l acceso_datos.txt proyecto/datos.txt
+lrwxrwxrwx 1 alumno alumno 31 Dec 29 10:05 acceso_datos.txt -> /home/alumno/proyecto/datos.txt
+-rw-r--r-- 1 alumno alumno 5000 Dec 29 10:00 proyecto/datos.txt
 ```
 
 El soft link tiene su propio inodo, completamente separado del archivo destino. El primer carácter `l` en los permisos indica que es un link. Los permisos aparecen como `rwxrwxrwx` pero son ignorados—el control de acceso real está en el archivo destino. El "contenido" del soft link es simplemente el path como string: "/home/alumno/proyecto/datos.txt".
@@ -1222,7 +1225,7 @@ Directorio /home/alumno/:
 
 Inodo 9876543 (el soft link):
 - i_mode = S_IFLNK | 0777  (tipo = link)
-- i_size = 30  (longitud del path)
+- i_size = 31  (longitud del path)
 - contenido: "/home/alumno/proyecto/datos.txt"
 
 Directorio /home/alumno/proyecto/:
@@ -1332,8 +1335,8 @@ Con $B$ y $N$ se calcula la capacidad de cada nivel y, acumulando, el rango de b
 |---|---|---|
 | Directos (12 punteros) | $12 \times B = 96$ KiB | 0 – 98.303 |
 | Indirecto simple | $N \times B = 8$ MiB | 98.304 – 8.486.911 |
-| Indirecto doble \##1 | $N^2 \times B = 8$ GiB | 8.486.912 – 17.076.846.503 |
-| Indirecto doble \##2 | $N^2 \times B = 8$ GiB | 17.076.846.504 – 25.666.781.095 |
+| Indirecto doble \##1 | $N^2 \times B = 8$ GiB | 8.486.912 – 8.598.421.503 |
+| Indirecto doble \##2 | $N^2 \times B = 8$ GiB | 8.598.421.504 – 17.188.356.095 |
 
 #### Paso 3 — Bloques que abarca el rango solicitado
 
@@ -1341,9 +1344,9 @@ El primer paso es convertir los límites de la lectura a números de bloque lóg
 
 $$\text{bloque inicial} = \left\lfloor \frac{6.553.600}{8.192} \right\rfloor = 800$$
 
-$$\text{bloque final} = \left\lfloor \frac{8.631.975.936}{8.192} \right\rfloor = 1.053.710$$
+$$\text{bloque final} = \left\lfloor \frac{8.631.975.936}{8.192} \right\rfloor = 1.053.708$$
 
-En total hay que leer $1.053.710 - 800 + 1 = \mathbf{1.052.911}$ bloques de datos.
+En total hay que leer $1.053.708 - 800 + 1 = \mathbf{1.052.909}$ bloques de datos.
 
 #### Paso 4 — Distribución de bloques por nivel
 
@@ -1354,11 +1357,11 @@ Para saber cuántos de esos bloques caen en cada nivel, se construyen primero lo
 - Indirecto doble \##1: bloques 1.036–1.049.611
 - Indirecto doble \##2: bloques 1.049.612–2.098.187
 
-Cruzando el rango solicitado $[800,\; 1.053.710]$ con esos intervalos:
+Cruzando el rango solicitado $[800,\; 1.053.708]$ con esos intervalos:
 
 Directos (bloques 0–11). El bloque 800 queda fuera de este rango; la lectura no toca ningún bloque directo.
 
-Indirecto simple (bloques 12–1.035). El inicio (800) cae aquí; el final (1.053.710), no. Se leen los bloques 800 a 1.035:
+Indirecto simple (bloques 12–1.035). El inicio (800) cae aquí; el final (1.053.708), no. Se leen los bloques 800 a 1.035:
 
 $$1.035 - 800 + 1 = \mathbf{236} \text{ bloques de datos}$$
 
@@ -1366,13 +1369,13 @@ Indirecto doble \##1 (bloques 1.036–1.049.611). El rango solicitado abarca est
 
 $$1.049.611 - 1.036 + 1 = \mathbf{1.048.576} \text{ bloques de datos}$$
 
-Indirecto doble \##2 (bloques 1.049.612–2.098.187). El final del rango (1.053.710) cae aquí, comenzando desde el primer bloque de este nivel:
+Indirecto doble \##2 (bloques 1.049.612–2.098.187). El final del rango (1.053.708) cae aquí, comenzando desde el primer bloque de este nivel:
 
-$$1.053.710 - 1.049.612 + 1 = \mathbf{4.099} \text{ bloques de datos}$$
+$$1.053.708 - 1.049.612 + 1 = \mathbf{4.097} \text{ bloques de datos}$$
 
 Verificación:
 
-$$236 + 1.048.576 + 4.099 = 1.052.911 \checkmark$$
+$$236 + 1.048.576 + 4.097 = 1.052.909 \checkmark$$
 
 #### Paso 5 — Accesos a bloques de punteros
 
@@ -1386,14 +1389,14 @@ Indirecto doble \##1. Un bloque raíz apunta a 1.024 bloques de segundo nivel, c
 
 $$\text{accesos} = 1 \text{ (raíz)} + 1.024 \text{ (bloques de segundo nivel)} = \mathbf{1.025}$$
 
-Indirecto doble \##2. Se necesitan 4.099 bloques de datos. Cada bloque de segundo nivel cubre 1.024 bloques de datos, así que:
+Indirecto doble \##2. Se necesitan 4.097 bloques de datos. Cada bloque de segundo nivel cubre 1.024 bloques de datos, así que:
 
-$$\left\lceil \frac{4.099}{1.024} \right\rceil = 5 \text{ bloques de segundo nivel}$$
+$$\left\lceil \frac{4.097}{1.024} \right\rceil = 5 \text{ bloques de segundo nivel}$$
 
 $$\text{accesos} = 1 \text{ (raíz)} + 5 \text{ (bloques de segundo nivel)} = \mathbf{6}$$
 
 \begin{warning}
-El techo ($\lceil\cdot\rceil$) es indispensable aquí. Los 4.099 bloques de datos no son múltiplo exacto de 1.024: los primeros cuatro bloques de segundo nivel cubren $4 \times 1.024 = 4.096$ bloques, y queda un remanente de 3 bloques que necesita un quinto bloque de segundo nivel. Usar piso en lugar de techo llevaría a un resultado incorrecto.
+El techo ($\lceil\cdot\rceil$) es indispensable aquí. Los 4.097 bloques de datos no son múltiplo exacto de 1.024: los primeros cuatro bloques de segundo nivel cubren $4 \times 1.024 = 4.096$ bloques, y queda un remanente de 1 bloque que necesita un quinto bloque de segundo nivel. Usar piso en lugar de techo llevaría a un resultado incorrecto.
 \end{warning}
 
 Total de accesos a bloques de punteros:
@@ -1403,10 +1406,10 @@ $$1 + 1.025 + 6 = \mathbf{1.032}$$
 #### Paso 6 — Resultado final
 
 \begin{highlight}
-Accesos a bloques de datos: 1.052.911\\
+Accesos a bloques de datos: 1.052.909\\
 Accesos a bloques de punteros: 1.032\\
 
-Total de accesos a disco: 1.053.943 (sin contar el acceso inicial al inodo).
+Total de accesos a disco: 1.053.941 (sin contar el acceso inicial al inodo).
 \end{highlight}
 
 \begin{highlight}
@@ -1420,13 +1423,13 @@ La cátedra se enfoca en FAT y EXT2, pero conviene conocer la existencia de otro
 
 ### EXT3 y EXT4
 
-EXT3 (2001) extiende EXT2 con una sola adición fundamental: journaling. Mantiene el mismo formato de inodos y la misma estructura en disco, lo que permite montar una partición EXT2 directamente como EXT3 sin reformatear. El journaling puede operar en tres modos —journal, ordered y writeback— que intercambian velocidad por garantías de consistencia.
+EXT3 (2001) extiende EXT2 con una sola adición fundamental: journaling. Mantiene el mismo formato de inodos y la misma estructura en disco, lo que permite convertir una partición EXT2 en EXT3 agregándole el journal (`tune2fs -j`), sin reformatear. El journaling puede operar en tres modos —journal, ordered y writeback— que intercambian velocidad por garantías de consistencia.
 
 EXT4 (2008) da un paso más grande. En lugar de listas de bloques individuales, introduce los extents: rangos contiguos de bloques descritos por un solo registro. Esto reduce drásticamente la cantidad de metadatos en archivos grandes y la fragmentación. Además agrega delayed allocation (los bloques se asignan justo antes de escribirse a disco, lo que mejora la decisión de ubicación) y multiblock allocation (asigna varios bloques de una sola vez). El soporte de archivos de hasta 16 TiB y volúmenes de hasta 1 EiB lo convierte en el sistema de archivos estándar de la mayoría de distribuciones Linux actuales.
 
 ### NTFS
 
-NTFS (1993, Microsoft) es el sistema de archivos principal de Windows desde NT 4.0. Ofrece journaling completo de datos y metadatos, listas de control de acceso más expresivas que el modelo Unix rwx, streams alternativos de datos (un mismo archivo puede tener múltiples contenidos asociados), y soporte de compresión y cifrado a nivel de sistema de archivos. Los límites teóricos son de 16 EiB por archivo y 256 TiB por volumen en la práctica.
+NTFS (1993, Microsoft) es el sistema de archivos principal de Windows desde sus versiones NT (NT 3.1). Ofrece journaling de metadatos, listas de control de acceso más expresivas que el modelo Unix rwx, streams alternativos de datos (un mismo archivo puede tener múltiples contenidos asociados), y soporte de compresión y cifrado a nivel de sistema de archivos. El formato admite en teoría archivos de hasta 16 EiB, aunque las implementaciones de Windows fijan límites bastante menores.
 
 ### exFAT
 
@@ -1434,7 +1437,7 @@ exFAT (2006, Microsoft) fue diseñado para tarjetas SD y pendrives de gran capac
 
 ### APFS, XFS, Btrfs y ZFS
 
-APFS (2017, Apple) reemplaza a HFS+ en todos los dispositivos Apple. Usa copy-on-write —nunca sobrescribe datos en su lugar— lo que hace que los snapshots sean instantáneos y sin costo de espacio hasta que los datos divergen. Está optimizado para almacenamiento SSD.
+APFS (2017, Apple) reemplaza a HFS+ en todos los dispositivos Apple. Usa copy-on-write para sus metadatos, clones y snapshots, lo que hace que los snapshots sean instantáneos y sin costo de espacio hasta que los datos divergen. Está optimizado para almacenamiento SSD.
 
 XFS (1994, SGI; 2001 en Linux) apunta al alto rendimiento con archivos muy grandes y operaciones de I/O paralelas. Es el sistema de archivos por defecto en RHEL/CentOS desde la versión 7.
 
@@ -1447,11 +1450,11 @@ ZFS (2005, Sun Microsystems) es la opción enterprise de referencia. Combina cop
 | Sistema | Año | Journaling | Máx. archivo | Máx. volumen | Uso principal |
 |---|---|---|---|---|---|
 | FAT32 | 1996 | No | 4 GiB | 2 TiB | Dispositivos portátiles |
-| EXT2 | 1993 | No | 2 TiB | 32 TiB | Linux legacy |
-| EXT3 | 2001 | Sí | 2 TiB | 32 TiB | Linux (histórico) |
+| EXT2 | 1993 | No | 2 TiB | 16 TiB | Linux legacy |
+| EXT3 | 2001 | Sí | 2 TiB | 16 TiB | Linux (histórico) |
 | EXT4 | 2008 | Sí | 16 TiB | 1 EiB | Linux (actual) |
 | NTFS | 1993 | Sí | 16 EiB | 256 TiB | Windows |
-| exFAT | 2006 | Parcial | 16 EiB | 128 PiB | Flash de gran capacidad |
+| exFAT | 2006 | No | 16 EiB | 128 PiB | Flash de gran capacidad |
 | APFS | 2017 | CoW | 8 EiB | 8 EiB | macOS / iOS |
 | XFS | 1994 | Sí | 8 EiB | 8 EiB | Servidores Linux |
 | Btrfs | 2009 | CoW | 16 EiB | 16 EiB | Linux avanzado |
@@ -1472,13 +1475,13 @@ El FCB (File Control Block), llamado inodo en Unix, concentra todos los metadato
 
 Cuando un proceso abre un archivo, el sistema operativo mantiene tres estructuras relacionadas: la tabla de descriptores de archivo (por proceso), la tabla de archivos abiertos (global, compartible entre procesos que hagan `fork`) y la tabla de inodos en memoria. Esta arquitectura de tres niveles permite que dos descriptores distintos compartan o no el mismo offset según cómo se abrió el archivo.
 
-El file locking puede ser advisory —el proceso puede ignorarlo, es meramente informativo— o mandatory, que el sistema operativo impone. Dentro de eso, un lock compartido (shared) permite que varios lectores accedan simultáneamente, mientras que un lock exclusivo bloquea a todos los demás.
+El file locking puede ser advisory —solo lo respetan los procesos que piden el lock, como `flock` y `fcntl` en Linux— o mandatory, que el sistema operativo impone. Dentro de eso, un lock compartido (shared) permite que varios lectores accedan simultáneamente, mientras que un lock exclusivo bloquea a todos los demás.
 
 Los permisos Unix se codifican en nueve bits: tres para el propietario, tres para el grupo y tres para el resto. Sobre archivos, los bits r, w y x significan leer, escribir y ejecutar. Sobre directorios, r permite listar el contenido, w permite crear o eliminar entradas, y x permite atravesar el directorio para acceder a lo que contiene.
 
-\begin{theory}[warning]
-Para eliminar un archivo se necesita permiso de escritura en el directorio que lo contiene, no en el archivo mismo. Un archivo con permisos `000` puede borrarse si el directorio padre tiene bit `w` activo.
-\end{theory}
+\begin{warning}
+Para eliminar un archivo se necesita permiso de escritura y ejecución en el directorio que lo contiene, no en el archivo mismo. Un archivo con permisos \texttt{000} puede borrarse si el directorio padre tiene los bits \texttt{w} y \texttt{x} activos.
+\end{warning}
 
 ### Métodos de asignación de espacio
 
@@ -1501,7 +1504,7 @@ La asignación indexada concentra los punteros a los bloques de datos en una est
 
 FAT organiza el espacio en clusters. La tabla FAT es un arreglo donde `FAT[i]` indica el siguiente cluster del archivo o un marcador de fin. FAT12, FAT16 y FAT32 difieren en el ancho de esas entradas, lo que limita la cantidad de clusters direccionables y, en consecuencia, el tamaño máximo de archivo (4 GiB en FAT32, por el campo de tamaño en la entrada de directorio).
 
-EXT2 organiza el disco en block groups que agrupan inodos y datos cercanos entre sí para mejorar la localidad. El inodo tiene 15 entradas en `i_block`: 12 directas, 1 indirecta simple, 1 indirecta doble y 1 indirecta triple (aunque la cátedra trabaja con variantes que pueden diferir en cantidad de indirectos dobles). La capacidad teórica supera los 4 TiB, pero el campo `i_size` de 32 bits limita el tamaño real de un archivo individual a 4 GiB en la versión original de EXT2.
+EXT2 organiza el disco en block groups que agrupan inodos y datos cercanos entre sí para mejorar la localidad. El inodo tiene 15 entradas en `i_block`: 12 directas, 1 indirecta simple, 1 indirecta doble y 1 indirecta triple (aunque la cátedra trabaja con variantes que pueden diferir en cantidad de indirectos dobles). Con bloques de 4 KiB los punteros permiten algo más de 4 TiB, pero el tamaño real de un archivo está limitado a unos 2 TiB.
 
 ### Links
 
@@ -1539,7 +1542,7 @@ $$\text{bloque} = \left\lfloor \frac{\text{byte}}{\,B\,} \right\rfloor$$
 **Paso 5.** Contar los accesos a bloques de punteros por nivel:
 
 - Indirecto simple: 1 acceso (el bloque que contiene los punteros).
-- Indirecto doble: 1 (raíz) + $\lceil \text{bloques de datos} / N \rceil$ (bloques de segundo nivel).
+- Indirecto doble: 1 (raíz) + $\lceil \text{bloques de datos} / N \rceil$ (bloques de segundo nivel). Esta fórmula vale si la lectura empieza donde empieza el nivel; si no, contá cuántos bloques de segundo nivel distintos se tocan.
 - Indirecto triple: aplicar la misma lógica recursivamente.
 
 **Paso 6.** Sumar y verificar.
@@ -1548,13 +1551,13 @@ $$\text{bloque} = \left\lfloor \frac{\text{byte}}{\,B\,} \right\rfloor$$
 
 **Olvidar el bloque raíz del indirecto doble.** El acceso a un indirecto doble requiere primero leer el bloque raíz que apunta a los bloques de segundo nivel. El total no es solo la cantidad de bloques de segundo nivel.
 
-**Usar piso en lugar de techo al contar bloques de segundo nivel.** Si se necesitan 4.099 bloques de datos y cada bloque de segundo nivel cubre 1.024, la cuenta es $\lceil 4.099 / 1.024 \rceil = 5$, no 4. El remanente siempre ocupa un bloque completo adicional.
+**Usar piso en lugar de techo al contar bloques de segundo nivel.** Si se necesitan 4.097 bloques de datos y cada bloque de segundo nivel cubre 1.024, la cuenta es $\lceil 4.097 / 1.024 \rceil = 5$, no 4. El remanente siempre ocupa un bloque completo adicional.
 
 **Confundir bloques de datos con bloques de punteros.** Un bloque indirecto simple no es un bloque de datos; es un bloque que almacena punteros a bloques de datos.
 
 **Olvidar que los directos ocupan las primeras posiciones.** El bloque lógico 0 corresponde a `i_block[0]`; el indirecto simple empieza recién en el bloque 12 (o en el que indique el enunciado).
 
-**Usar la capacidad teórica ignorando límites reales.** EXT2 tiene capacidad teórica mayor a 4 TiB, pero el campo `i_size` de 32 bits limita los archivos individuales a 4 GiB.
+**Usar la capacidad teórica ignorando límites reales.** Con bloques de 4 KiB, los punteros de EXT2 alcanzan para más de 4 TiB, pero un archivo individual llega a unos 2 TiB.
 
 **Confundir FAT con EXT2 en la estructura de metadatos.** En FAT los metadatos están en la entrada de directorio; en EXT2 están en el inodo, que es una estructura separada del directorio.
 
