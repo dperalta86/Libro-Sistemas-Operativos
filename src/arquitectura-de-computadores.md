@@ -39,7 +39,7 @@ Los **Dispositivos de E/S** son las interfaces que permiten al sistema interactu
 Los componentes de la arquitectura de von Neumann no pueden funcionar de forma aislada. Los **buses** son las "autopistas" que permiten la comunicación entre CPU, memoria y dispositivos. Sin ellos, tendríamos componentes poderosos pero incapaces de colaborar.  
 El sistema de buses se divide en tres tipos especializados, cada uno con una función específica:  
 El **Bus de Datos** transporta la información real entre componentes. Su ancho, medido en bits, determina cuánta información puede transferirse simultáneamente. Un bus de 64 bits, por ejemplo, puede mover 8 bytes en cada ciclo de reloj, lo que impacta directamente en el rendimiento del sistema.  
-El **Bus de Direcciones** especifica la ubicación de memoria que se desea acceder. Su ancho determina el espacio máximo de direcciones que el sistema puede manejar. Con 32 bits podemos direccionar hasta 4GiB de memoria, mientras que con 64 bits ese límite se extiende hasta 16 exabytes, una cantidad astronómica para estándares actuales.  
+El **Bus de Direcciones** especifica la ubicación de memoria que se desea acceder. Su ancho determina el espacio máximo de direcciones que el sistema puede manejar. Con 32 bits podemos direccionar hasta 4GiB de memoria, mientras que con 64 bits ese límite se extiende hasta 16 EiB (exbibytes), una cantidad astronómica para estándares actuales.  
 El **Bus de Control** coordina todas las operaciones mediante señales especializadas. Señales como READ, WRITE, IRQ y RESET sincronizan las transferencias entre componentes y aseguran que cada operación se complete correctamente antes de iniciar la siguiente.  
 
 ## Registros del Procesador
@@ -55,8 +55,8 @@ Los **Registros Visibles al Usuario** pueden ser utilizados por programas en mod
 
 Los registros de índice ESI (Source Index) y EDI (Destination Index) están optimizados para operaciones con strings y arrays, facilitando copias y comparaciones de bloques de memoria. El registro ESP/RSP actúa como puntero de stack, apuntando siempre al tope de la pila actual, mientras que EBP/RBP sirve como frame pointer, facilitando el acceso a parámetros y variables locales de funciones.  
 
-Los **Registros Privilegiados** solo pueden ser accedidos en modo kernel. Los registros de control CR0 a CR4 configuran características fundamentales del procesador. CR0 controla modos de operación básicos, CR2 almacena la dirección que causó el último page fault (crucial para memoria virtual), CR3 contiene el directorio de páginas actual para la MMU, y CR4 habilita extensiones modernas del procesador.
-Los registros de segmento en modo kernel (CS, DS, SS) son críticos para la protección de memoria, especificando qué regiones de memoria puede acceder cada proceso y con qué privilegios.  
+Los **Registros Privilegiados** solo pueden ser accedidos en modo kernel. Los registros de control CR0 a CR4 configuran características fundamentales del procesador. CR0 controla modos de operación básicos, CR2 almacena la dirección que causó el último page fault (crucial para memoria virtual), CR3 contiene la dirección física base de las tablas de páginas actuales (en 32 bits, el directorio de páginas), y CR4 habilita extensiones modernas del procesador.
+Los registros de segmento (CS, DS, SS, entre otros) no son privilegiados en sí mismos: también se usan en modo usuario. El nivel de privilegio actual está codificado en CS, pero en x86-64 la segmentación está prácticamente deshabilitada y la protección de memoria entre procesos se logra mediante paginación.  
 
 ## Program Status Word (PSW)
 El **PSW**, también conocido como registro FLAGS, es un registro especial que contiene información sobre el estado actual del procesador. Cada bit en este registro tiene un significado específico y afecta cómo se ejecutan las instrucciones subsiguientes.   
@@ -95,8 +95,8 @@ ALU ejecuta la operación → actualización de registros y flags → resultados
 \textbf{Fase 5: WRITE BACK} \\
 Resultados transferidos a registro destino → PSW actualizado → CPU lista para nuevo ciclo. \\[2mm]
 
-\textbf{Fase 0: CHECK INTERRUPT} \\
-Se verifica interrupción → si hay ISR: guarda contexto, salta a rutina de servicio → al terminar, retorno al ciclo normal.
+\textbf{Fase 6: CHECK INTERRUPT} \\
+Se verifica si hay una interrupción pendiente → si la hay: guarda contexto, salta a rutina de servicio → al terminar, retorno al ciclo normal.
 
 ## Sistema de Interrupciones
 Las interrupciones son posiblemente el mecanismo de hardware más importante para un sistema operativo. Sin ellas, el SO no podría mantener control sobre el sistema ni implementar multitasking efectivo.  
@@ -108,21 +108,23 @@ Una interrupción es un mecanismo hardware que permite detener temporalmente la 
 
 Existen tres categorías principales de interrupciones, cada una con características y propósitos distintos. Las interrupciones de hardware son generadas por dispositivos externos al procesador, como el teclado cuando se presiona una tecla, el timer del sistema que marca intervalos regulares, o la tarjeta de red al recibir paquetes. Estas interrupciones son asincrónicas: pueden ocurrir en cualquier momento, independientemente de lo que esté ejecutando el procesador.  
 
-Las interrupciones de software son generadas explícitamente por instrucciones del programa. Las system calls, por ejemplo, son interrupciones de software que solicitan servicios al sistema operativo. A diferencia de las interrupciones de hardware, estas son sincrónicas: ocurren en puntos predecibles del programa.  
+Las interrupciones de software son generadas explícitamente por instrucciones del programa. Las system calls, por ejemplo, solicitan servicios al sistema operativo mediante una interrupción de software (como `INT 0x80` en x86 de 32 bits) o mediante instrucciones específicas (`sysenter`, `syscall`) que cumplen el mismo rol con menor costo. A diferencia de las interrupciones de hardware, estas son sincrónicas: ocurren en puntos predecibles del programa.  
 
-Las excepciones son eventos síncronos generados por condiciones de error durante la ejecución. Una división por cero, un acceso a memoria inválida, o una instrucción ilegal generan excepciones que deben ser manejadas inmediatamente.  
+Las excepciones son eventos síncronos que el propio procesador genera al detectar una condición especial durante la ejecución de una instrucción. Una división por cero, un acceso a memoria inválida, o una instrucción ilegal generan excepciones que deben ser manejadas inmediatamente. No todas indican un error: un page fault, por ejemplo, es parte del funcionamiento normal de la memoria virtual.  
 
 \begin{center}
 \includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{src/images/arquitectura-de-computadores/bloque-interrupciones.png}
 \end{center}
 
 ### Interrupciones Enmascarables (Maskable Interrupts)
-Pueden ser temporalmente deshabilitadas por software mediante el control del bit IF (Interrupt Flag) en el registro de estado del procesador (PSW/EFLAGS).
+Pueden ser temporalmente deshabilitadas por el kernel mediante el control del bit IF (Interrupt Flag) en el registro de estado del procesador (PSW/EFLAGS).
 
 
 Control:  
 - **CLI** (Clear Interrupt Flag): Deshabilita interrupciones  
 - **STI** (Set Interrupt Flag): Habilita interrupciones  
+
+Ambas son instrucciones privilegiadas: un programa en modo usuario que intente ejecutarlas genera una excepción. En sistemas multiprocesador, `CLI` solo afecta al procesador que la ejecuta.
 
 Ejemplos:  
 - Timer del sistema (IRQ0 - genera multitasking preemptivo)  
@@ -160,16 +162,14 @@ Las NMI pueden interrumpir incluso al kernel en medio de secciones críticas. Es
 ## Jerarquía de Prioridades
 
 ```
-NMI (Prioridad 0 - más alta)
+Reset / Machine Check (más alta)
   ↓
-Interrupciones de Hardware IRQ0-IRQ15 (Prioridad por IRQ)
+NMI
   ↓
-Excepciones del Procesador (Divide by zero, Page Fault)
-  ↓
-Interrupciones de Software (INT 0x80, syscalls)
-  ↓
-Trampas y Breakpoints (más baja)
+Interrupciones de hardware enmascarables (IRQ)
 ```
+
+Entre las distintas IRQ, el controlador de interrupciones decide cuál se atiende primero (en el PIC: IRQ0, IRQ1, IRQ8 a IRQ15 y luego IRQ3 a IRQ7). Las excepciones y las interrupciones de software son sincrónicas: las produce la instrucción en ejecución, por lo que no compiten con las IRQ en una única escala de prioridades.
 
 ## IRQ (Interrupt Request Lines)
 
@@ -199,7 +199,7 @@ IRQ 14 → Controlador IDE primario
 IRQ 15 → Controlador IDE secundario
 ```
 \begin{infobox}
-En sistemas modernos con APIC, el número de IRQs disponibles se extiende hasta 256, y múltiples procesadores pueden recibir interrupciones simultáneamente. Sin embargo, el modelo conceptual permanece similar.
+En sistemas modernos con APIC, se dispone de más líneas de interrupción (típicamente 24 por cada I/O APIC, sobre un total de 256 vectores), y múltiples procesadores pueden recibir interrupciones simultáneamente. Sin embargo, el modelo conceptual permanece similar.
 \end{infobox}
 
 
@@ -212,11 +212,11 @@ Un handler de interrupción debe ser eficiente y predecible. La estructura típi
 ```c
 // Prototipo genérico de handler
 void interrupt_handler(int irq_number, struct pt_regs *regs) {
-    // 1. Guardar contexto (automático en entrada)
+    // 1. Guardar contexto (el hardware guarda PC y flags; el código de entrada, el resto)
     // 2. Identificar fuente de interrupción
     // 3. Ejecutar lógica específica
     // 4. Enviar EOI (End of Interrupt)
-    // 5. Restaurar contexto (automático en salida)
+    // 5. Restaurar contexto (código de salida + instrucción de retorno)
 }
 
 // Ejemplo: Handler del timer del sistema
@@ -248,8 +248,8 @@ Una característica avanzada de muchos sistemas es la capacidad de permitir que 
 ```c
 // Ejemplo de manejo de interrupciones anidadas
 void high_priority_handler(int irq, struct pt_regs *regs) {
-    // Esta interrupción puede ser interrumpida por NMI
-    disable_interrupts();  // Opcional: crear sección crítica
+    // Se entra con las interrupciones enmascarables deshabilitadas
+    // (solo una NMI podría interrumpir esta parte)
     
     // Procesar evento crítico
     handle_critical_event();
@@ -260,7 +260,7 @@ void high_priority_handler(int irq, struct pt_regs *regs) {
     handle_normal_processing();
 }
 ```
-El anidamiento ofrece ventajas significativas: mejor tiempo de respuesta para eventos críticos, priorización automática, y maximización del throughput del sistema. Sin embargo, introduce desafíos de complejidad en la gestión del stack, posibles deadlocks si no se maneja correctamente, y riesgo de overflow del stack si las interrupciones se anidan demasiado profundamente.  
+El anidamiento ofrece ventajas significativas: mejor tiempo de respuesta para eventos críticos, priorización automática, y menor latencia para los dispositivos más urgentes. Sin embargo, introduce desafíos de complejidad en la gestión del stack, posibles deadlocks si no se maneja correctamente, y riesgo de overflow del stack si las interrupciones se anidan demasiado profundamente.  
 
 ```c
 // Control de profundidad de anidamiento
@@ -272,7 +272,9 @@ void generic_handler(int irq, struct pt_regs *regs) {
         panic("Interrupt nesting overflow");
     }
     
+    enable_interrupts();   // A partir de acá puede haber anidamiento
     // ... lógica del handler ...
+    disable_interrupts();
     
     --nested_count;
 }
@@ -314,7 +316,7 @@ void disable_irq(int irq) {
     }
     
     value = inb(port) | (1 << irq);
-    outb(port, value);
+    outb(value, port);   // En Linux: primero el valor, después el puerto
 }
 ```
 
@@ -325,7 +327,7 @@ El sistema de interrupciones es fundamental para implementar:
 \item \textbf{Multitasking preemptivo}: Timer interrupts permiten cambios de contexto forzados
 \item \textbf{Manejo eficiente de E/S}: Los dispositivos notifican al CPU cuando tienen datos
 \item \textbf{Gestión de memoria virtual}: Page faults son excepciones que permiten demand paging
-\item \textbf{Comunicación inter-procesos}: Señales se implementan sobre el sistema de interrupciones
+\item \textbf{Comunicación inter-procesos}: El kernel entrega las señales al retornar a modo usuario, por ejemplo después de una interrupción o syscall
 \item \textbf{Detección de errores}: Excepciones capturan condiciones anómalas inmediatamente
 \end{itemize}
 \end{theory}
@@ -342,7 +344,7 @@ Esta separación de modos es la base de la seguridad y estabilidad del sistema. 
 \end{infobox} 
 
 ### Cambio de Procesos
-Cuándo por algún motivo existe un cambio de proceso en ejecución (los motivos se verán en detalle mas adelante), se realizan varias tareas que son "transparentes" para el usuario final.  
+Cuando por algún motivo existe un cambio de proceso en ejecución (los motivos se verán en detalle más adelante), se realizan varias tareas que son "transparentes" para el usuario final.  
 
 \begin{center}
 \includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/arquitectura-de-computadores/03.png}
@@ -381,14 +383,15 @@ A partir de allí, el software del kernel toma el control: guarda el estado comp
 Antes de retornar al usuario, se actualiza el espacio de direcciones (MMU/TLB) y se realiza el cambio de modo kernel → usuario. \\[2mm]
 
 \textbf{Consideraciones de Performance:} \\
-Este procedimiento asegura la correcta continuidad de los procesos, pero introduce un overhead inevitable: acceso a memoria para guardar/restaurar registros, invalidación de TLB y caches, y lógica extra del planificador. Por este motivo, sistemas I/O-bound suelen generar más cambios de contexto que los CPU-bound, y su rendimiento depende en gran medida de la eficiencia del scheduler y de las optimizaciones del hardware.
+Este procedimiento asegura la correcta continuidad de los procesos, pero introduce un overhead inevitable: acceso a memoria para guardar/restaurar registros, pérdida de localidad en TLB y cachés, y lógica extra del planificador. Por este motivo, sistemas I/O-bound suelen generar más cambios de contexto que los CPU-bound, y su rendimiento depende en gran medida de la eficiencia del scheduler y de las optimizaciones del hardware.
 \end{minipage}
 \end{center}  
 
 
 \begin{center}
 \begin{minipage}{0.52\linewidth}
-\textbf{Fases del Context Switch en Sistemas Unix} \\[2mm]
+\textbf{Fases del Context Switch en Sistemas Unix} \\[1mm]
+\emph{No toda interrupción produce un cambio de proceso: si el planificador no elige otro, se vuelve a P₀ (solo hubo cambio de modo).} \\[2mm]
 
 \textbf{Fase Inicial - Ejecución Normal:}\\
 \textbf{0.} P₀ ejecuta en modo usuario → Estado normal usando su espacio de direcciones y time slice vigente.\\[1mm]
@@ -402,13 +405,13 @@ Este procedimiento asegura la correcta continuidad de los procesos, pero introdu
 \textcolor{blue!50!black}{\textbf{Guardar Estado [Software]:}\\
 \textbf{4.} Prólogo del handler → Kernel salva registros volátiles, arma frame de interrupción\\
 \textbf{5.} Decisión de reschedule → Marca need\_resched según tipo de evento\\
-\textbf{6.} Guardar contexto de P₀ → Registros GPR, SP, FP, TLS; FPU/SIMD en forma lazy\\
+\textbf{6.} Guardar contexto de P₀ → Registros GPR, SP, FP, TLS; estado FPU/SIMD\\
 \textbf{7.} Contabilidad y señales → Actualiza uso de CPU, entrega señales pendientes\\[1mm]
 }
 
 \textcolor{blue!50!black}{\textbf{Selección y Carga [Software]:}\\
 \textbf{8.} Actualizar colas y estado → Mueve P₀ de running → ready/blocked; ajusta prioridad\\
-\textbf{9.} Scheduler elige P₁ → Aplica política de planificación (CFS, prioridades, afinidad CPU)\\
+\textbf{9.} Scheduler elige P₁ → Aplica política de planificación (EEVDF en Linux actual, antes CFS; prioridades, afinidad CPU)\\
 \textbf{10.} Preparar espacio de P₁ → Carga CR3/tablas de páginas; puede requerir TLB flush\\
 \textbf{11.} Recargar contexto de P₁ → Restaura registros, SP, FP, TLS, stack de usuario\\[1mm]
 }
@@ -429,7 +432,7 @@ Este procedimiento asegura la correcta continuidad de los procesos, pero introdu
 
 \begin{warning}
 \textbf{Overhead: }\emph{El costo inevitable del cambio de contexto}\\
-Cada cambio de contexto tiene un precio en rendimiento que no podemos evitar. Primero está el acceso a memoria para guardar y restaurar todos los registros del procesador, una operación que, aunque rápida, no es instantánea. Pero el impacto va más allá: cuando cambiamos de proceso, la TLB (Translation Lookaside Buffer) y las cachés del procesador quedan invalidadas porque contienen datos del proceso anterior, forzando al nuevo proceso a "cargar" estas estructuras nuevamente desde cero.
+Cada cambio de contexto tiene un precio en rendimiento que no podemos evitar. Primero está el acceso a memoria para guardar y restaurar todos los registros del procesador, una operación que, aunque rápida, no es instantánea. Pero el impacto va más allá: cuando cambiamos de proceso, la TLB (Translation Lookaside Buffer) puede tener que vaciarse (salvo que el hardware etiquete las entradas, como con PCID/ASID) y las cachés del procesador, aunque no se invalidan, quedan ocupadas mayormente con datos del proceso anterior. El nuevo proceso sufre más fallos hasta volver a "calentar" estas estructuras.
 \end{warning}
 A esto se suma la lógica del planificador mismo: decidir qué proceso ejecutar siguiente, actualizar estadísticas, verificar prioridades. Todo esto consume ciclos de CPU que podrían estar haciendo trabajo útil.
 Particularmente crítico es entender que los sistemas I/O-bound (que pasan mucho tiempo esperando entrada/salida) generan significativamente más cambios de contexto que los sistemas CPU-bound (que hacen cálculos intensivos). Esto es porque cada operación de I/O típicamente bloquea el proceso, forzando un context switch. Un servidor web manejando miles de conexiones puede estar cambiando de contexto miles de veces por segundo.
@@ -442,11 +445,11 @@ Los primeros capítulos establecen los **fundamentos**. Comenzamos con arquitect
 
 \begin{infobox}
 Estructura del Libro:\\
-- Capítulos 1-2: Fundamentos - Arquitectura de computadores y concepto de proceso\\
-- Capítulos 3-7: Concurrencia - Planificación, hilos, sincronización e interbloqueos\\
+- Capítulos 1-3: Fundamentos - Arquitectura, sistemas operativos y procesos\\
+- Capítulos 4-7: Concurrencia - Planificación, hilos, sincronización e interbloqueos\\
 - Capítulos 8-9: Memoria - Gestión de memoria real y virtual\\
 - Capítulo 10: Almacenamiento - Sistemas de archivos\\
-- Capitulo 11: I/O - Gestión de Dispositivos\\
+- Capítulo 11: I/O - Gestión de Dispositivos\\
 \end{infobox}
 
 La sección de **concurrencia** es el corazón del libro. Acá estudiamos cómo el sistema operativo crea la ilusión de múltiples actividades simultáneas: cómo planifica qué proceso se ejecuta en cada momento, cómo los hilos permiten paralelismo dentro de un proceso, cómo se sincronizan accesos a recursos compartidos, y cómo se previenen y resuelven interbloqueos. Esta sección es particularmente importante porque los problemas de concurrencia están entre los más sutiles y difíciles de la programación de sistemas.
