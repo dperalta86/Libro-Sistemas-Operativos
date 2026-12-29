@@ -32,10 +32,10 @@ Deadlock NO es lo mismo que un programa lento o un sistema sobrecargado. En un d
 
 Antes de seguir, debemos distinguir deadlock de dos fenómenos que lo rodean pero son fundamentalmente distintos.
 
-**Inanición (Starvation)** ocurre cuando un proceso nunca obtiene el recurso que necesita, no porque esté bloqueado en un ciclo, sino porque el sistema siempre prefiere a otros procesos. El proceso está listo para ejecutarse, pero el planificador (o el asignador de recursos) jamás lo selecciona.
+**Inanición (Starvation)** ocurre cuando un proceso nunca obtiene el recurso que necesita, no porque esté bloqueado en un ciclo, sino porque el sistema siempre prefiere a otros procesos. El proceso podría avanzar si se le diera lo que pide, pero el planificador (o el asignador de recursos) jamás lo selecciona.
 
 \begin{example}
-En una impresora compartida, si el sistema siempre prioriza documentos cortos, un trabajo de 500 páginas podría sufrir \emph{starvation}: nunca se imprime porque siempre llegan trabajos de 1 página antes que él. El proceso existe, está listo, pero nunca progresa.
+En una impresora compartida, si el sistema siempre prioriza documentos cortos, un trabajo de 500 páginas podría sufrir \emph{starvation}: nunca se imprime porque siempre llegan trabajos de 1 página antes que él. El proceso existe y podría avanzar, pero nunca progresa.
 \end{example}
 
 **Livelock** es más sutil y frecuente en sistemas distribuidos. Los procesos no están bloqueados (como en deadlock), y tampoco están detenidos (como en starvation). Están activos, ejecutando código, *pero no progresan hacia su objetivo* porque responden a eventos externos que los hacen retroceder constantemente.
@@ -63,7 +63,7 @@ Para que ocurra un deadlock en un sistema, **deben cumplirse simultáneamente** 
 4. **Espera circular (Circular Wait)**: Debe existir una cadena circular de procesos donde cada proceso espera un recurso que el siguiente proceso de la cadena posee.
 
 \begin{theory}
-Estas condiciones son necesarias: sin ellas, no hay deadlock. Pero no son \textbf{suficientes}: que se cumplan las cuatro no \emph{garantiza} que haya deadlock, porque quizás los procesos liberen recursos antes de que se forme el ciclo. La condición \textbf{suficiente} para deadlock es \emph{\textbf{espera circular} en un sistema que ya cumple las otras tres}.
+Estas condiciones son \textbf{necesarias}: si falta una, no hay deadlock. En general no son \textbf{suficientes}: con recursos de varias instancias puede haber una espera circular que se rompa cuando un proceso ajeno al ciclo libere una instancia. En cambio, si cada tipo de recurso tiene \textbf{una sola instancia}, la espera circular implica deadlock.
 \end{theory}
 
 ### Representación mediante grafos
@@ -92,32 +92,29 @@ Grafo de Asignación de recursos. Deadlock.
 - Si algún recurso tiene múltiples instancias: ciclo no garantiza deadlock (podría haber instancias libres que rompan la espera).
 
 \begin{example}
-Dos procesos compiten por dos impresoras (mismo tipo de recurso, múltiples instancias). P1 tiene una impresora y pide la otra; P2 tiene la otra y pide una. Grafícamente hay ciclo, pero si hay dos impresoras más libres, el sistema puede asignarlas y romper el ciclo. En cambio, si cada impresora es un recurso distinto (R1 y R2), entonces ciclo implica deadlock.
+Hay dos impresoras (R1) y dos escáneres (R2). Las impresoras las tienen P1 y P3; los escáneres, P2 y P4. P1 pide un escáner y P2 pide una impresora: hay un ciclo (P1 → R2 → P2 → R1 → P1). Sin embargo, no hay deadlock, porque P3 y P4 no esperan nada: cuando terminen liberarán sus recursos y el ciclo se romperá. En cambio, si hubiera una sola impresora y un solo escáner, el mismo ciclo implicaría deadlock.
 \end{example}
 
 ## Estrategias para manejar Deadlocks
 
-Existen cuatro enfoques principales, ordenados de mayor a menor overhead. La elección depende del tipo de sistema.
+Existen cuatro enfoques principales. La elección depende del tipo de sistema.
 
 | Estrategia | Concepto | Overhead | Riesgo | Aplicación típica |
 |------------|----------|----------|--------|-------------------|
-| **Prevención** | Romper alguna condición necesaria | Alto | Bajo (deadlock imposible) | Sistemas críticos (aviónica) |
+| **Prevención** | Romper alguna condición necesaria | Variable (baja utilización de recursos) | Bajo (deadlock imposible) | Sistemas críticos (aviónica) |
 | **Evasión** | Evitar entrar en estado inseguro | Medio-Alto | Bajo (si se conoce futuro) | Sistemas con recursos predecibles |
 | **Detección + Recuperación** | Permitir deadlock pero detectarlo y revertirlo | Medio | Medio (ventana de riesgo) | Bases de datos |
 | **Ignorar (Ostrich)** | Asumir que deadlock es muy improbable | Cero | Alto (el sistema cuelga) | Windows, Linux, macOS |
 
 ### El algoritmo del avestruz: "Do nothing"
 
-La mayoría de los sistemas operativos modernos **no hacen nada** para prevenir, evitar o detectar deadlocks entre procesos de usuario. La filosofía es: "deadlocks son tan raros que es más barato reiniciar la máquina que implementar mecanismos complejos".
+La mayoría de los sistemas operativos modernos **no hacen nada** para prevenir, evitar o detectar deadlocks entre procesos de usuario. La filosofía es: "si los deadlocks son poco frecuentes, es más barato reiniciar el proceso o la máquina que pagar el costo de evitarlos siempre".
 
 \begin{excerpt}
-El algoritmo del avestruz consiste en meter la cabeza en la arena y pretender que no pasa nada. En sistemas de propósito general, funciona porque los deadlocks ocurren con una frecuencia menor al 0.001% del tiempo de actividad.
+El algoritmo del avestruz consiste en meter la cabeza en la arena y pretender que no pasa nada. En sistemas de propósito general es aceptable porque los deadlocks son infrecuentes y sus consecuencias, en general, tolerables.
 \end{excerpt}
 
-**Estadísticas clave** (datos agregados de centros de cómputo):
-- En servidores Windows/Linux típicos, menos de 1 deadlock por cada 1000 años de operación continua.
-- En sistemas de bases de datos (que sí implementan detección), la frecuencia sube a 1 deadlock cada meses.
-- En sistemas mal diseñados (aplicaciones que adquieren locks en orden arbitrario), pueden ocurrir diariamente.
+La frecuencia depende mucho del software: es baja en el uso cotidiano de una PC, más alta en bases de datos con muchas transacciones concurrentes (que por eso implementan detección), y puede ser muy alta en aplicaciones que toman locks en orden arbitrario.
 
 **¿Por qué es tan raro?**
 1. Los procesos usualmente no retienen recursos mientras esperan otros.
@@ -138,7 +135,7 @@ En esos sistemas, el deadlock es inaceptable y se usan prevención o evasión.
 | SO | Estrategia principal | Excepciones |
 |----|---------------------|-------------|
 | **Windows** | Ostrich para recursos de usuario; proporciona **Wait Chain Traversal API** para detección por aplicaciones | El kernel no previene/evita deadlock automáticamente, pero debuggers y aplicaciones (SQL Server) pueden detectarlos |
-| **Linux** | Ostrich para procesos de usuario | `lockdep` en kernels de desarrollo (detección estática de posibles deadlocks en código del kernel); en producción, off por defecto |
+| **Linux** | Ostrich para procesos de usuario | `lockdep` en kernels de desarrollo (detecta en tiempo de ejecución posibles deadlocks entre locks del kernel); en producción, off por defecto |
 | **macOS** | Ostrich puro | No hay detector general; se confía en la calidad de las aplicaciones |
 
 Todos asumen que el deadlock es un bug de la aplicación, no del SO. Si ocurre, el usuario force-quits el programa (o reinicia).
@@ -149,7 +146,7 @@ La prevención ataca directamente las cuatro condiciones necesarias. Si rompemos
 
 ### Rompiendo la exclusión mutua
 
-Consiste en hacer que todos los recursos sean compartibles (spooling). Ejemplo: impresoras virtuales. En lugar de que un proceso tome la impresora física, escribe en un archivo en disco (recurso compartible), y un demonio (spooler) se encarga de imprimir en orden.
+Consiste en hacer compartibles los recursos que lo permitan, por ejemplo mediante *spooling*. Ejemplo: impresoras virtuales. En lugar de que un proceso tome la impresora física, escribe en un archivo en disco (recurso compartible), y un demonio (spooler) se encarga de imprimir en orden.
 
 \begin{infobox}
 Funciona para recursos que pueden ser spooled (impresoras, colas de correo). No funciona para recursos intrínsecamente no compartibles: archivos abiertos en modo exclusivo, buffers de memoria, dispositivos de entrada (teclado/mouse).
@@ -190,22 +187,22 @@ Asignar un número único a cada tipo de recurso ($R_1, R_2, ..., R_n$). Todo pr
 \begin{example}
 Recursos: Impresora (I=1), Escáner (E=2), Disco (D=3).\\
 Proceso A necesita escáner y luego impresora. Como 2 > 1, debe pedir impresora (1) antes que escáner (2).\\
-Proceso B necesita impresora y luego disco: 1 < 3, ok.\\
+Proceso B necesita impresora y luego escáner: 1 < 2, ok.\\
 No hay forma de que A tenga escáner y espere impresora mientras B tiene impresora y espera escáner; el orden lo impide.
 \end{example}
 
 \textcolor{teal!60!black}{\textbf{Ventajas:}\\
 - Sencillo de implementar (sólo requiere que el SO verifique el orden)\\
-- Sin starvation si el orden es justo\\
 - Overhead bajo}
 
 \textcolor{red!60!gray}{\textbf{Desventajas:}\\
 - Requiere consenso global sobre el orden de recursos (difícil en sistemas heterogéneos)\\
-- Algunos programas necesitan recursos en orden natural diferente al impuesto}
+- Algunos programas necesitan recursos en orden natural diferente al impuesto\\
+- No evita la starvation}
 
 ## Evasión de Deadlocks (Algoritmo del Banquero)
 
-La evasión es más permisiva que la prevención. Permite que se cumplan las cuatro condiciones, pero el sistema operativo **simula** cada asignación de recursos antes de concederla. Si la asignación llevara a un **estado inseguro** (del cual podría derivarse deadlock), el SO la rechaza y hace esperar al proceso.
+La evasión es más permisiva que la prevención. Permite que se den las tres primeras condiciones, pero el sistema operativo **simula** cada asignación de recursos antes de concederla. Si la asignación llevara a un **estado inseguro** (del cual podría derivarse deadlock), el SO la rechaza y hace esperar al proceso. De este modo nunca llega a formarse una espera circular.
 
 ### Estado seguro vs. estado inseguro
 
@@ -272,39 +269,50 @@ Estado actual:
 | $P_3$   | (3,0,2)         | (9,0,2)        | (6,0,0)           |  
 
 \vspace{0.3em}
-Disponible = (5,3,2)
+Disponible = (10,5,7) - (5,1,2) = (5,4,5)
 
 **Verificación de seguridad**: 
-- Paso 1: Trabajo = (5,3,2), Fin = (falso,falso,falso)  
-- $P_1$: Necesidad (7,4,3) > Trabajo (5,3,2) → no  
-- $P_2$: Necesidad (1,2,2) ≤ Trabajo (5,3,2) → sí. Trabajo = (5,3,2)+(2,0,0) = (7,3,2), Fin[2]=true  
-- $P_3$: Necesidad (6,0,0) ≤ Trabajo (7,3,2) → sí. Trabajo = (7,3,2)+(3,0,2) = (10,3,4), Fin[3]=true  
-- $P_1$: Ahora Necesidad (7,4,3) ≤ Trabajo (10,3,4)? NO porque 4 ≤ 3 es falso → $P_1$ no puede ejecutar.  
 
-¡Estado inseguro! Aunque no hay deadlock ahora, el banquero no concedería ninguna petición que lleve a este estado.
+- Inicio: Trabajo = (5,4,5), Fin = (falso,falso,falso)  
+- $P_1$: Necesidad (7,4,3) ≤ (5,4,5)? NO (7 > 5), por ahora no puede.  
+- $P_2$: Necesidad (1,2,2) ≤ (5,4,5) → sí. Trabajo = (5,4,5)+(2,0,0) = (7,4,5)  
+- $P_1$: Necesidad (7,4,3) ≤ (7,4,5) → sí. Trabajo = (7,4,5)+(0,1,0) = (7,5,5)  
+- $P_3$: Necesidad (6,0,0) ≤ (7,5,5) → sí. Trabajo = (7,5,5)+(3,0,2) = (10,5,7)  
 
-### Ejemplo 2: Solicitud que lleva a estado seguro
+Todos pueden terminar: el estado es **seguro**, con la secuencia $<P_2, P_1, P_3>$.
 
-Partimos del mismo estado anterior pero **sin $P_3$ aún**. $P_2$ pide (1,0,1).
+### Ejemplo 2: Solicitud que se concede
 
-Verificación:  
-Disponible actual = (5,3,2)  
-$Petición_{P_2} = (1,0,1) ≤ Necesidad_{P_2} = (1,2,2)$ (ok)  
-$Petición ≤ Disponible = (5,3,2)$? (1,0,1) ≤ (5,3,2) (ok)  
+Partimos del mismo estado. $P_2$ pide (1,0,1).
+
+- $Petición = (1,0,1) ≤ Necesidad_{P_2} = (1,2,2)$ (ok)  
+- $Petición = (1,0,1) ≤ Disponible = (5,4,5)$ (ok)  
 
 Simulación:  
-Disponible' = (5,3,2) - (1,0,1) = (4,3,1)  
-Asignado'_{P_2} = (2,0,0)+(1,0,1) = (3,0,1)  
-Necesidad'_{P_2} = (1,2,2)-(1,0,1) = (0,2,1)  
-Safety Algorithm con nuevo estado:
 
-Trabajo = (4,3,1)  
-$P_2$ necesita (0,2,1) ≤ (4,3,1)? sí. Trabajo = (4,3,1)+(3,0,1) = (7,3,2), Fin[2]=true  
-$P_1$ necesita (7,4,3) ≤ (7,3,2)? NO  
-$P_3$ necesita (6,0,0) ≤ (7,3,2)? sí. Trabajo = (7,3,2)+(3,0,2) = (10,3,4), Fin[3]=true  
-$P_1$ ahora necesita (7,4,3) ≤ (10,3,4)? NO → $P_1$ no puede.  
+- Disponible' = (5,4,5) - (1,0,1) = (4,4,4)  
+- Asignado' de $P_2$ = (2,0,0)+(1,0,1) = (3,0,1)  
+- Necesidad' de $P_2$ = (1,2,2)-(1,0,1) = (0,2,1)  
 
-Sigue siendo inseguro. El banquero **denegaría** la petición de $P_2$, aunque los recursos estuvieran disponibles físicamente.
+Safety Algorithm con el nuevo estado, partiendo de Trabajo = (4,4,4):
+
+- $P_2$: (0,2,1) ≤ (4,4,4) → sí. Trabajo = (7,4,5)  
+- $P_1$: (7,4,3) ≤ (7,4,5) → sí. Trabajo = (7,5,5)  
+- $P_3$: (6,0,0) ≤ (7,5,5) → sí. Trabajo = (10,5,7)  
+
+El estado resultante es seguro: el banquero **concede** la petición.
+
+### Ejemplo 3: Solicitud que se deniega
+
+Partimos otra vez del estado inicial. $P_1$ pide (5,0,0). La petición no supera su necesidad (7,4,3) ni lo disponible (5,4,5).
+
+Simulación: Disponible' = (0,4,5), Asignado' de $P_1$ = (5,1,0), Necesidad' de $P_1$ = (2,4,3).
+
+- $P_1$: (2,4,3) ≤ (0,4,5)? NO  
+- $P_2$: (1,2,2) ≤ (0,4,5)? NO  
+- $P_3$: (6,0,0) ≤ (0,4,5)? NO  
+
+Ningún proceso puede asegurar su finalización: el estado es **inseguro**. El banquero **deniega** la petición aunque los recursos estén libres.
 
 ## Detección y Recuperación
 
@@ -329,7 +337,7 @@ La complejidad es $O(m \times n^2)$ en el peor caso. En sistemas con miles de pr
 \end{infobox}
 
 \begin{highlight}
-Nota: A diferencia del algoritmo del banquero (que usa Necesidad = máximo futuro), aquí usamos Petición = lo que el proceso está *actualmente esperando*. Esto es más realista porque los procesos no necesitan conocer su consumo máximo de antemano.
+Nota: A diferencia del algoritmo del banquero (que usa Necesidad = máximo futuro), aquí usamos Petición = lo que el proceso está \emph{actualmente esperando}. Esto es más realista porque los procesos no necesitan conocer su consumo máximo de antemano.
 \end{highlight}
 
 ### Recuperación de deadlocks
@@ -369,7 +377,7 @@ La elección de estrategia no es técnica sino **económica y de ingeniería de 
 - **Frecuencia esperada**: debe ser cero por diseño.
 - **Costo de deadlock si ocurre**: vidas humanas, daños millonarios.
 - **Estrategia elegida**: **Prevención** (rompiendo espera circular mediante orden global de recursos) o **Evasión** (si es posible conocer Máximos).
-- **Regulaciones**: DO-178C (aviación), IEC 62304 (software médico) exigen análisis formal de deadlock.
+- **Regulaciones**: normas como DO-178C (aviación) o IEC 62304 (software médico) exigen procesos rigurosos de verificación y gestión de riesgos, en los que hay que contemplar los deadlocks.
 
 \begin{center}
 \includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/interbloqueo/decision-deadlock.png}
@@ -402,7 +410,17 @@ Verificar que la suma de asignados más disponible es igual al total de instanci
 
 Determinar si hay deadlock. En caso afirmativo, ¿qué procesos están involucrados?
 
-*Solución paso a paso en próxima página...*
+*Intentá resolverlo antes de leer la solución.*
+
+\newpage
+
+**Solución del Ejercicio 1**
+
+- Trabajo = (1,0,0).
+- P3 pide (1,0,0) ≤ Trabajo: puede terminar. Trabajo = (1,0,0)+(0,0,1) = (1,0,1).
+- P1 pide (2,0,1): falta A. P2 pide (0,1,1): falta B. P4 pide (1,2,0): falta B.
+
+Ningún otro puede avanzar: **hay deadlock** y los procesos involucrados son P1, P2 y P4.
 
 **Ejercicio 2 (Algoritmo del banquero - estado seguro)**  
 Un sistema tiene 4 procesos y 3 recursos (A:8, B:6, C:5). La matriz Máximo es:
@@ -427,7 +445,7 @@ Clasificar cada situación como Deadlock (D), Starvation (S), Livelock (L) o Nin
 - Dos procesos intentan entrar a una sección crítica. El scheduler siempre elige el mismo proceso, el otro nunca avanza. \_\_\_
 - Procesos P1 tiene recurso R1 y espera R2; P2 tiene R2 y espera R3; P3 tiene R3 y espera R1. \_\_\_
 - Dos procesos envían paquetes de red, detectan colisión, esperan tiempos aleatorios, colisionan nuevamente una y otra vez sin que ningún paquete llegue a destino. \_\_\_
-- Un proceso solicita una impresora. No hay disponible, pero el proceso no se bloquea; en su lugar, reintenta cada 10ms, pero siempre ve la impresora ocupada. **Ninguno (espera activa sin deadlock/starvation/livelock)**
+- Un proceso solicita una impresora ocupada. No se bloquea, sino que reintenta cada 10 ms, y la obtiene cuando el otro proceso termina de imprimir. \_\_\_
 
 ## Síntesis
 
