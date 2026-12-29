@@ -129,7 +129,7 @@ El funcionamiento básico es simple en concepto pero crítico en implementación
 
 La MMU necesita consultar tablas de páginas en RAM para traducir direcciones. Como esto es lento (más de 100 nanosegundos), existe una caché especial dentro del CPU llamada TLB.
 
-El TLB es una caché hardware de alta velocidad que almacena traducciones recientes de páginas. Típicamente contiene entre 64 y 512 entradas, con tiempo de acceso del orden de 1 nanosegundo (típicamente 1-2 ciclos de CPU). El proceso de traducción con TLB funciona así: el CPU genera una dirección lógica, la MMU busca en TLB en menos de 1 nanosegundo. Si hay un *TLB hit*, usa la traducción cacheada y el acceso total toma alrededor de 10 nanosegundos. Si hay un *TLB miss*, busca en la tabla de páginas en RAM, lo que toma alrededor de 100 nanosegundos. Si fue miss, la entrada se cachea en TLB para futuros accesos.
+El TLB es una caché hardware de alta velocidad que almacena traducciones recientes de páginas. Típicamente contiene entre 64 y 512 entradas, con tiempo de acceso del orden de 1 nanosegundo (típicamente 1-2 ciclos de CPU). El proceso de traducción con TLB funciona así: el CPU genera una dirección lógica, la MMU busca en TLB en menos de 1 nanosegundo. Si hay un *TLB hit*, usa la traducción cacheada y solo resta acceder al dato (del orden de 100 nanosegundos si está en RAM). Si hay un *TLB miss*, primero hay que leer la tabla de páginas en RAM, lo que agrega al menos otro acceso de unos 100 nanosegundos. Si fue miss, la entrada se cachea en TLB para futuros accesos.
 
 La efectividad del TLB es impresionante: el hit rate típico es de 98-99%, gracias a la localidad espacial (los procesos acceden memoria cercana) y temporal (mismas páginas repetidamente). Una aplicación bien escrita puede tener un hit rate mayor al 99%, lo que hace que el overhead de traducción sea casi imperceptible.
 
@@ -141,6 +141,11 @@ La traducción es directa: `Dirección Física = Dirección Lógica + Base`. Per
 
 \begin{center}
 \includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/memoria-real/08.png}
+
+\vspace{0.3em}
+{\small\itshape\color{gray!65}
+Variante equivalente: el CPU genera direcciones ya reubicadas (físicas) y el hardware verifica que $base \leq dirección < base + limite$.
+}
 \end{center}
 
 \begin{warning}
@@ -173,7 +178,7 @@ La fragmentación externa es memoria desperdiciada ENTRE regiones asignadas. Hay
 Las causas son la asignación y liberación de bloques de tamaño variable, los procesos que terminan dejan huecos, y con el tiempo la memoria se "perfora". Ocurre en particiones dinámicas, segmentación, y cualquier esquema de asignación variable. La solución es la compactación (mover procesos para consolidar memoria libre), pero es costosa.  
 
 \begin{highlight}
-La fragmentación externa es uno de los problemas más insidiosos en gestión de memoria. Puede hacer que un sistema con 50\% de memoria libre sea incapaz de asignar nuevos procesos. La paginación fue inventada específicamente para resolver este problema.
+La fragmentación externa es uno de los problemas más insidiosos en gestión de memoria. Puede hacer que un sistema con 50\% de memoria libre sea incapaz de asignar nuevos procesos. La paginación resuelve este problema de raíz.
 \end{highlight}
 
 ## Técnicas de Asignación Contigua
@@ -199,11 +204,11 @@ El problema crítico es evidente con un ejemplo: un proceso de 50 KiB en una par
 
 Para resolver la fragmentación interna de las particiones fijas, se desarrollaron las particiones dinámicas: cada proceso recibe exactamente la cantidad de memoria que necesita. Esto parece la solución perfecta, pero como veremos, introduce nuevos problemas.  
 
-La evolución de la memoria con particiones dinámicas muestra el problema claramente. Al inicio, el sistema arranca con todo el espacio libre. Cuando llega el primer proceso (P1 de 100 KiB), se le asigna exactamente ese espacio. Luego llegan P2 (200 KiB) y P3 (150 KiB), ocupando sus espacios precisos. Hasta acá todo perfecto: no hay desperdicio.  
+La evolución de la memoria con particiones dinámicas muestra el problema claramente. Al inicio, el sistema arranca con todo el espacio libre. Con 1024 KiB de memoria y 64 KiB ocupados por el SO, llegan P1 (100 KiB), P2 (200 KiB), P3 (150 KiB) y P4 (510 KiB), y a cada uno se le asigna exactamente lo que pide. Hasta acá todo perfecto: no hay desperdicio.  
 
-El problema aparece cuando P1 termina. Queda un hueco de 100 KiB entre el SO y P2. Luego P2 termina, dejando otro hueco de 200 KiB. Ahora tenemos memoria libre total de 810 KiB, pero fragmentada en tres bloques separados. Un proceso que necesite 400 KiB no puede ejecutarse, a pesar de que hay 810 KiB libres en total. Esta es la esencia de la fragmentación externa.  
+El problema aparece cuando P1 y P3 terminan. Queda un hueco de 100 KiB entre el SO y P2, y otro de 150 KiB entre P2 y P4. Hay 250 KiB libres en total, pero un proceso que necesite 200 KiB no puede cargarse, porque ningún hueco alcanza. Esta es la esencia de la fragmentación externa.  
 Las ventajas iniciales son claras: sin fragmentación interna, número dinámico de procesos, y uso eficiente de memoria al principio. Pero las desventajas son significativas: fragmentación externa severa con el tiempo, algoritmo de asignación más complejo, requiere compactación periódica que es costosa, y estructuras de datos para rastrear bloques libres.
-\\vfill
+\vfill
 
 \begin{center}
 \includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/memoria-real/02.jpg}
@@ -280,7 +285,7 @@ Contraintuitivamente, este algoritmo busca en toda la lista y asigna el **bloque
 \includegraphics[width=0.75\linewidth,keepaspectratio]{src/images/memoria-real/12.png}
 \end{center}
 
-La complejidad es O(n) siempre, pero deja bloques grandes que son más útiles que los pequeños. En simulaciones, suele tener mejor rendimiento que Best Fit.
+La complejidad es O(n) siempre. La idea es dejar sobrantes grandes, más útiles que los pequeños, pero en la práctica consume rápidamente los bloques grandes, y en las simulaciones suele aprovechar la memoria peor que First Fit y Best Fit.
 
 #### Next Fit (Siguiente Ajuste)
 
@@ -302,17 +307,17 @@ Similar a First Fit, pero continúa la búsqueda desde donde terminó la última
 Tiene complejidad O(n) en el peor caso, distribuye asignaciones más uniformemente, y evita la concentración de bloques pequeños al inicio de la memoria.
 
 \begin{theory}
-¿Por qué Worst Fit puede ser más eficiente que Best Fit? Best Fit genera muchos bloques MUY pequeños (como ese fragmento de 5 KB) que son prácticamente inútiles. Worst Fit deja bloques grandes (80 KB en nuestro ejemplo) que tienen más probabilidad de ser utilizables para procesos futuros. First Fit deja un fragmento de 30 KB, intermedio entre ambos. Esto demuestra que la intuición puede fallar en sistemas complejos.
+¿Es mejor Worst Fit que Best Fit porque deja sobrantes más grandes? La intuición dice que sí: en nuestro ejemplo deja 80 KiB, contra los 5 KiB de Best Fit. Sin embargo, las simulaciones muestran que Worst Fit agota los bloques grandes y luego no puede ubicar procesos grandes. First Fit y Best Fit aprovechan mejor la memoria, y First Fit además es más rápido. Un buen resultado en una asignación aislada no garantiza un buen resultado a largo plazo.
 \end{theory}
 
-En la práctica, los sistemas modernos usan variantes de First Fit con optimizaciones como listas ordenadas y segregación por tamaño. La elección del algoritmo depende del patrón de uso esperado del sistema.
+En la práctica, los asignadores actuales organizan los bloques libres en listas separadas por tamaño y combinan estas ideas. La elección del algoritmo depende del patrón de uso esperado del sistema.
 
 ## Paginación Simple
 
 La idea central de la paginación es dividir el espacio de direcciones lógicas y la memoria física en bloques de tamaño fijo llamados páginas y marcos (frames). Una página es un bloque de memoria lógica, típicamente de 4 KiB. Un marco es un bloque de memoria física del mismo tamaño que una página. La tabla de páginas es la estructura que mapea páginas a marcos.  
 
 La ventaja fundamental es que las páginas de un proceso NO necesitan estar contiguas en memoria física. Esto resuelve completamente el problema de fragmentación externa.
-Imaginá el espacio lógico de un proceso con páginas 0, 1, 2 y 3. En memoria física, la página 0 puede estar en el marco 5, la página 1 en el marco 2, la página 2 en el marco 7, y la página 3 en el marco 4. No importa que estén dispersas: la MMU traduce cada acceso correctamente.  
+Imaginá el espacio lógico de un proceso con páginas 0, 1, 2 y 3. En memoria física, la página 0 puede estar en el marco 1, la página 1 en el marco 4, la página 2 en el marco 3, y la página 3 en el marco 7. No importa que estén dispersas: la MMU traduce cada acceso correctamente.  
 
 Las ventajas de la paginación son significativas: elimina fragmentación externa completamente, la asignación y liberación es simple (solo buscar marcos libres), permite compartir páginas entre procesos, facilita la implementación de memoria virtual, y ofrece protección a nivel de página. Las desventajas incluyen fragmentación interna en la última página, overhead de la tabla de páginas, cada acceso a memoria requiere traducción, y complejidad adicional en hardware.
 \begin{highlight}
@@ -396,7 +401,7 @@ El proceso de traducción es completamente transparente para el proceso. El prog
 ### Tabla de Páginas
 
 La tabla de páginas es una estructura de datos mantenida por el SO que mapea números de página lógica a números de marco físico. Cada proceso tiene su propia tabla de páginas independiente.  
-Cada entrada de la tabla (PTE - Page Table Entry) contiene más que solo el número de marco. Incluye el marco (número de marco físico donde está la página), el bit P o V (Presencia/Validate, indica si la página está en memoria o en disco), el bit U o R (Uso/Referenced, para algoritmos de reemplazo), el bit M o W (Modificada/Write/Dirty, indica si la página fue modificada), el bit X (Execute, permiso de ejecución), y otros campos para protección, compartición, etc.
+Cada entrada de la tabla (PTE - Page Table Entry) contiene más que solo el número de marco. Incluye el marco (número de marco físico donde está la página), el bit P o V (Presencia/Validate, indica si la página está en memoria o en disco), el bit U o R (Uso/Referenced, para algoritmos de reemplazo), el bit M (Modificada o *dirty*, indica si la página fue modificada), el bit X (Execute, permiso de ejecución), y otros campos para protección, compartición, etc.
 
 \begin{center}
 \includegraphics[width=0.7\linewidth,keepaspectratio]{src/images/memoria-real/07.png}
@@ -432,7 +437,7 @@ La paginación resuelve problemas técnicos brillantemente, pero no refleja la e
 
 Desde la perspectiva del programador, un programa NO es un arreglo lineal de bytes, sino una colección de unidades lógicas: segmento de código (instrucciones), segmento de datos globales, segmento de heap (memoria dinámica), segmento de stack (variables locales), y segmentos de librerías compartidas.  
 
-La segmentación divide el espacio de direcciones en segmentos de tamaño variable, donde cada segmento representa una unidad lógica del programa. La diferencia clave con paginación es fundamental: la paginación divide por tamaño fijo usando un criterio técnico (hardware), mientras que la segmentación divide por tamaño variable usando un criterio lógico (programador). La paginación es invisible al programador, la segmentación es visible. La paginación genera fragmentación interna, la segmentación genera fragmentación externa. La protección en paginación es por página, en segmentación es por segmento (más natural). La compartición en paginación es complicada, en segmentación es natural.  
+La segmentación divide el espacio de direcciones en segmentos de tamaño variable, donde cada segmento representa una unidad lógica del programa. La diferencia clave con paginación es fundamental: la paginación divide por tamaño fijo usando un criterio técnico (hardware), mientras que la segmentación divide por tamaño variable usando un criterio lógico (programador). La paginación es invisible al programador, la segmentación es visible. La paginación genera fragmentación interna, la segmentación genera fragmentación externa. La protección en paginación es por página, en segmentación es por segmento (más natural). La compartición en paginación es posible pero menos natural (se comparte por páginas), en segmentación se comparten unidades lógicas completas.  
 
 Un proceso puede tener un segmento 0 de código (2000 bytes) con base en 1000 y límite 2000, un segmento 1 de datos (500 bytes) con base en 5000 y límite 500, y un segmento 2 de stack (1000 bytes) con base en 8000 y límite 1000. Cada segmento puede estar en cualquier parte de la memoria física.
 
@@ -445,7 +450,7 @@ Un proceso puede tener un segmento 0 de código (2000 bytes) con base en 1000 y 
 | Visible al programador | No | Sí |
 | Fragmentación | Interna | Externa |
 | Protección | Por página | Por segmento (más natural) |
-| Compartición | Complicada | Natural |
+| Compartición | Por páginas (menos natural) | Natural |
 
 \begin{center}
 \includegraphics[width=0.9\linewidth,keepaspectratio]{src/images/memoria-real/20.png}
@@ -492,7 +497,7 @@ Las desventajas son que vuelve a aparecer la fragmentación externa (como en par
 
 ### Segmentación con Paginación
 
-Los sistemas modernos combinan ambas técnicas para obtener ventajas de cada una. En la segmentación paginada, cada segmento se divide en páginas. El espacio lógico está segmentado (perspectiva lógica), pero cada segmento se implementa con paginación (evitando fragmentación externa).  
+Algunos sistemas combinan ambas técnicas para obtener ventajas de cada una. En la segmentación paginada, cada segmento se divide en páginas. El espacio lógico está segmentado (perspectiva lógica), pero cada segmento se implementa con paginación (evitando fragmentación externa).  
 
 El proceso de traducción ocurre en dos niveles. Una dirección lógica es (s, p, d) donde s es el número de segmento, p es el número de página dentro del segmento, y d es el offset dentro de la página. Primero consultás la tabla de segmentos para obtener la tabla de páginas del segmento, luego consultás la tabla de páginas del segmento para obtener el marco, y finalmente calculás la dirección física como marco * tamaño_página + d.  
 ```
@@ -506,7 +511,7 @@ Dirección lógica: (s, p, d)
 3. Calcular dirección física: marco * tamaño_página + d
 ```
 
-Intel x86 (arquitectura IA-32) implementa este esquema. Una dirección tiene un selector de segmento de 16 bits que incluye un índice en la GDT (Global Descriptor Table) y un offset. El descriptor de segmento en GDT/LDT proporciona la base del segmento. Esto se combina con el offset que contiene el número de página y el offset dentro de la página. La tabla de páginas del segmento mapea a marcos físicos.  
+Intel x86 de 32 bits (IA-32) combina ambas técnicas de una forma algo distinta. El selector de segmento (16 bits) elige un descriptor en la GDT o la LDT, que proporciona la base y el límite. La base más el offset forma una **dirección lineal**, y recién esa dirección se traduce con las tablas de páginas del proceso (no hay una tabla de páginas por segmento). En x86-64 la segmentación quedó prácticamente desactivada y se usa paginación.  
 
 Las ventajas del esquema híbrido son claras: combina la protección y compartición natural de segmentación con la ausencia de fragmentación externa de paginación. Los segmentos pueden crecer dinámicamente agregando páginas, y el uso de memoria es mejor que segmentación pura.
 
@@ -538,7 +543,7 @@ Solicitud: 40 KiB
 ```
 
 \begin{center}
-\includegraphics[width=0.6\linewidth,keepaspectratio]{src/images/memoria-real/23.png}
+\includegraphics[width=0.6\linewidth,keepaspectratio]{src/images/memoria-real/26.png}
 \end{center}
 
 ```
@@ -548,7 +553,7 @@ Solicitud: 35 KiB
 ```
 
 \begin{center}
-\includegraphics[width=0.6\linewidth,keepaspectratio]{src/images/memoria-real/26.png}
+\includegraphics[width=0.6\linewidth,keepaspectratio]{src/images/memoria-real/23.png}
 \end{center}
 
 ```
@@ -573,7 +578,7 @@ Liberar segundo bloque (64 KiB):
 
 Las ventajas son asignación y liberación rápidas en O(log n), coalescing automático sin escanear toda la memoria, reduce fragmentación externa comparado con particiones dinámicas, e implementación simple con listas por tamaño. Las desventajas son la fragmentación interna (siempre se asigna potencia de 2), por ejemplo un proceso de 65 KiB recibe 128 KiB desperdiciando 63 KiB, y no es tan eficiente como paginación pura.
 \begin{infobox}
-Linux usa una variante del Buddy System para asignar páginas físicas en el kernel, con bloques de hasta orden 11 (es decir, $2^{11} paginas$). Es un buen balance entre eficiencia y complejidad.
+Linux usa una variante del Buddy System para asignar páginas físicas en el kernel, con bloques de hasta orden 10 (es decir, $2^{10}$ páginas contiguas, 4 MiB con páginas de 4 KiB). Es un buen balance entre eficiencia y complejidad.
 \end{infobox}
 
 ### Paginación Multinivel
@@ -672,32 +677,32 @@ R-X: Solo lectura y ejecución (código)
 RWX: Peligroso (permite data execution attacks)
 ```
 
-*Verificación por hardware:* Cuando el CPU intenta acceder a una página, la MMU verifica automáticamente: ¿la página es válida (bit V=1)? Si no, genera Page Fault. ¿El acceso es de lectura y bit R=1? Si no, genera Protection Fault. ¿El acceso es de escritura y bit W=1? Si no, genera Protection Fault. ¿El acceso es de ejecución y bit X=1? Si no, genera Protection Fault. Si todo está bien, permite el acceso.
+*Verificación por hardware:* Cuando el CPU intenta acceder a una página, la MMU verifica automáticamente: ¿la página es válida (bit V=1)? Si no, genera Page Fault. Si el acceso es de lectura, ¿el bit R=1? Si es de escritura, ¿el bit W=1? Si es de ejecución, ¿el bit X=1? Si el permiso correspondiente no está, genera Protection Fault. Si todo está bien, permite el acceso.
 
 ```
 1. ¿La página es válida (bit V=1)?
    NO -> Page Fault (TRAP al SO)
    
-2. ¿El acceso es de lectura y bit R=1?
+2. Si el acceso es de lectura: ¿bit R=1?
    NO -> Protection Fault (TRAP al SO)
    
-3. ¿El acceso es de escritura y bit W=1?
+3. Si el acceso es de escritura: ¿bit W=1?
    NO -> Protection Fault (TRAP al SO)
    
-4. ¿El acceso es de ejecución y bit X=1?
+4. Si el acceso es de ejecución: ¿bit X=1?
    NO -> Protection Fault (TRAP al SO)
    
 5. Todo OK -> Permitir acceso
 ```
 
 \begin{highlight}
-El bit NX (No-eXecute) es fundamental para seguridad moderna. Previene ataques de buffer overflow porque el stack y heap NO deben ser ejecutables. Si un atacante inyecta código en el stack, el CPU rechaza ejecutarlo automáticamente. Este mecanismo es una defensa crítica en sistemas actuales.
+El bit NX (No-eXecute) es fundamental para seguridad moderna. El stack y el heap NO deben ser ejecutables: si un atacante aprovecha un buffer overflow para inyectar código en el stack, el CPU rechaza ejecutarlo. No evita el desbordamiento en sí, ni los ataques que reutilizan código ya existente. Este mecanismo es una defensa crítica en sistemas actuales.
 \end{highlight}
 
 ### Compartición de Memoria
 
 Los sistemas modernos permiten que múltiples procesos compartan páginas de memoria para código compartido (múltiples procesos ejecutando el mismo programa), librerías compartidas (libc.so, libpthread.so, etc.), y comunicación entre procesos mediante segmentos de memoria compartida.  
-En código compartido, dos procesos ejecutando el mismo programa pueden apuntar al mismo marco físico para su segmento de código (con permisos read-only), mientras mantienen datos y stack privados en marcos separados. Si 100 procesos ejecutan bash (1 MiB de código), sin compartición se necesitarían 100 MiB de código en RAM. Con compartición, se necesita 1 MiB de código más 100 MiB de datos privados, ahorrando 99 MiB.
+En código compartido, dos procesos ejecutando el mismo programa pueden apuntar al mismo marco físico para su segmento de código (con permisos read-only), mientras mantienen datos y stack privados en marcos separados. Si 100 procesos ejecutan bash (1 MiB de código), sin compartición se necesitarían 100 MiB de código en RAM. Con compartición, se necesita 1 MiB de código, ahorrando 99 MiB (los datos privados de cada proceso se necesitan en ambos casos).
 
 \begin{center}
 \includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{src/images/memoria-real/27.png}  
@@ -801,12 +806,15 @@ int main() {
     printf("\n");
     
     // Redimensionar con realloc
-    arr = (int *)realloc(arr, 10 * sizeof(int));
+    // Usar un puntero temporal: si falla, arr sigue siendo válido
+    int *tmp = (int *)realloc(arr, 10 * sizeof(int));
     
-    if (arr == NULL) {
+    if (tmp == NULL) {
         fprintf(stderr, "Error: realloc falló\n");
+        free(arr);
         return 1;
     }
+    arr = tmp;
     
     // Inicializar nuevos elementos
     for (int i = 5; i < 10; i++) {
@@ -836,7 +844,7 @@ Los errores comunes incluyen no verificar si malloc devuelve NULL, olvidar liber
 #include <string.h>
 
 int main() {
-    // Crear memoria anónima compartida
+    // Crear memoria anónima privada (sin archivo asociado)
     size_t size = 4096;  // 1 página
     
     void *addr = mmap(
@@ -916,6 +924,10 @@ uint8_t physical_memory[NUM_FRAMES * PAGE_SIZE];
 // Crear tabla de páginas vacía
 PageTable* create_page_table(uint32_t pid) {
     PageTable *pt = (PageTable *)malloc(sizeof(PageTable));
+    if (pt == NULL) {
+        perror("malloc");
+        exit(1);
+    }
     pt->pid = pid;
     
     // Inicializar todas las entradas como inválidas
@@ -1019,14 +1031,14 @@ int main() {
     // Traducción exitosa (lectura en página 0)
     result = translate_address(pt, 0x0100, &phys_addr, false);
     if (result == 0) {
-        printf("  ✓ Traducción exitosa\n");
+        printf("  [OK] Traducción exitosa\n");
     }
     printf("\n");
     
     // Traducción exitosa (escritura en página 1)
     result = translate_address(pt, 0x0500, &phys_addr, true);
     if (result == 0) {
-        printf("  ✓ Traducción exitosa\n");
+        printf("  [OK] Traducción exitosa\n");
     }
     printf("\n");
     
@@ -1084,13 +1096,13 @@ Dirección lógica: 0x100
   -> Página: 0, Offset: 256
   -> Marco: 5
   -> Dirección física: 0x1500
-   Traducción exitosa
+  [OK] Traducción exitosa
 
 Dirección lógica: 0x500
   -> Página: 1, Offset: 256
   -> Marco: 8
   -> Dirección física: 0x2100
-   Traducción exitosa
+  [OK] Traducción exitosa
 
 Intentando acceder página no mapeada:
 Dirección lógica: 0xC00
@@ -1109,7 +1121,7 @@ Memoria asignada: 4096 bytes
 Fragmentación interna: 596 bytes (14.6%)
 ```
 
-Este ejemplo demuestra la estructura de tabla de páginas, la traducción de direcciones (extracción de página y offset), verificación de permisos (R/W/X), manejo de Page Fault y Protection Fault, y cálculo de fragmentación interna.
+Este ejemplo demuestra la estructura de tabla de páginas, la traducción de direcciones (extracción de página y offset), verificación de permisos de lectura y escritura, manejo de Page Fault y Protection Fault, y cálculo de fragmentación interna.
 
 ## Casos de Estudio
 
@@ -1201,7 +1213,7 @@ DF = 2952₁₀ = 101110001000₂
 Se sabe que la dirección lógica 12345 se traduce a la dirección física 28729, y que la página donde está 12345 se mapea al marco 7.  
 1. ¿Cuál es el tamaño de página del sistema?
 2. ¿Cuántos bits se usan para el número de página si el espacio lógico es de 64 KiB?
-3. ¿A qué dirección física se traduce la dirección lógica 15000 sabiendo que su página se mapea al marco 5?
+3. ¿A qué dirección física se traduce la dirección lógica 20000 sabiendo que su página se mapea al marco 5?
 
 *Solución:*
 
@@ -1271,30 +1283,24 @@ Bits para página = 16 - 12 = 4 bits
 Número de páginas = 2^4 = 16 páginas (0-15)
 ```
 
-*Parte 3: Traducir dirección lógica 15000*
-
-\begin{warning}
-En este inciso, el enunciado indica explícitamente que la página de 15000 mapea al marco 5.
-Eso debe tomarse como dato del inciso (puede corresponder a otro proceso o a otro estado de la tabla).
-No contradice el dato previo de 12345 -> marco 7, porque ese dato se usó para deducir el tamaño de página.
-\end{warning}
+*Parte 3: Traducir dirección lógica 20000*
 
 ```
 Paso 1: Extraer página y offset
-15000 ÷ 4096 = 3.66...
-3 * 4096 = 12288
-15000 - 12288 = 2712 (este es el offset correcto)
+20000 ÷ 4096 = 4.88...
+4 * 4096 = 16384
+20000 - 16384 = 3616 (offset)
 
--> página = 3, offset = 2712
+-> página = 4, offset = 3616
 
 Paso 2: Consultar tabla de páginas
 Se nos dice que esta página se mapea al marco 5
 
 Paso 3: Calcular dirección física
 DF = marco * tamaño_página + offset
-DF = 5 * 4096 + 2712
-DF = 20480 + 2712
-DF = 23192 bytes
+DF = 5 * 4096 + 3616
+DF = 20480 + 3616
+DF = 24096 bytes
 ```
 
 \begin{example}
@@ -1309,19 +1315,19 @@ si no cierra exactamente, hay que rehacer la cuenta.
 *Verificación en binario:*
 
 ```
-DL = 15000₁₀ = 11101010011000₂ (necesitamos 16 bits)
-DL = 0011101010011000₂
+DL = 20000₁₀ = 100111000100000₂ (necesitamos 16 bits)
+DL = 0100111000100000₂
 
-Página: 0011₂ = 3₁₀ ✓
-Offset: 101010011000₂ = 2712₁₀ ✓
+Página: 0100₂ = 4₁₀ ✓
+Offset: 111000100000₂ = 3616₁₀ ✓
 
-DF = 23192₁₀ = 101101010011000₂
+DF = 24096₁₀ = 101111000100000₂
 ```
 
 *Respuestas finales:*
 1. Tamaño de página: 4096 bytes (4 KiB)
 2. Bits para número de página: 4 bits (permite 16 páginas)
-3. Dirección física de 15000: 23192 bytes
+3. Dirección física de 20000: 24096 bytes
 
 ## Síntesis
 
@@ -1346,7 +1352,7 @@ Los algoritmos de asignación tienen características distintivas.
 ```
 First Fit:  Rápido, genera pequeños bloques al inicio
 Best Fit:   Minimiza desperdicio, genera bloques muy pequeños
-Worst Fit:  Deja bloques grandes utilizables (mejor en simulaciones)
+Worst Fit:  Deja sobrantes grandes (peor en simulaciones)
 Next Fit:   Distribuye asignaciones uniformemente
 ```
 
@@ -1367,7 +1373,7 @@ Un checklist para ejercicios de traducción debe incluir: identificar el tamaño
 Algunas preguntas para profundizar tu comprensión: ¿Por qué los sistemas modernos NO usan particiones dinámicas a pesar de no tener fragmentación interna? Si la paginación elimina fragmentación externa, ¿por qué no se usan siempre páginas de 256 bytes para minimizar fragmentación interna? ¿Cómo afecta el tamaño de página al rendimiento del TLB? ¿Por qué la tabla de páginas invertida no se popularizó a pesar de ahorrar memoria? En un sistema con 100 procesos, ¿cuál es más eficiente: 100 tablas de páginas o una tabla invertida con hash?  
 
 ### Ejercicios Propuestos
-Ejercicio 1: Un sistema tiene páginas de 8 KiB y espacio lógico de 256 KiB. Si la dirección lógica 50000 se traduce a la dirección física 90000, ¿en qué marco está mapeada la página correspondiente?  
+Ejercicio 1: Un sistema tiene páginas de 8 KiB y espacio lógico de 256 KiB. Si la dirección lógica 50000 se traduce a la dirección física 90960, ¿en qué marco está mapeada la página correspondiente?  
 
 Ejercicio 2: Calculá la fragmentación interna promedio en un sistema con páginas de 4 KiB si los procesos tienen tamaños aleatorios uniformemente distribuidos entre 1 KiB y 100 KiB.  
 
@@ -1377,10 +1383,10 @@ Ejercicio 4: Diseñá la estructura de una tabla de páginas que soporte protecc
 
 ### Material para Profundizar
 Las lecturas recomendadas incluyen Silberschatz (Capítulo 8: "Memory Management"), Stallings (Capítulo 7: "Memory Management"), y Tanenbaum (Capítulo 3: "Memory Management").
-Entre los papers clásicos están Denning, P. J. (1970) sobre "Virtual Memory" en ACM Computing Surveys, y Corbató, F. J. et al. (1962) sobre "An Experimental Time-Sharing System", el primer sistema con memoria virtual.
+Entre los papers clásicos están Denning, P. J. (1970) sobre "Virtual Memory" en ACM Computing Surveys, y Kilburn, T. et al. (1962) sobre "One-Level Storage System", que describe la computadora Atlas, el primer sistema con memoria virtual paginada.
 
 \begin{infobox}
-Para experimentar con estos conceptos, podés usar herramientas como pmap para ver el mapeo de memoria de un proceso, valgrind para detectar errores de memoria, \texttt{/proc/[pid]/maps} para ver regiones de memoria de un proceso, y gdb con comandos info proc mappings. La documentación del kernel de Linux en Documentation/vm/ es invaluable para entender implementaciones reales.
+Para experimentar con estos conceptos, podés usar herramientas como pmap para ver el mapeo de memoria de un proceso, valgrind para detectar errores de memoria, \texttt{/proc/[pid]/maps} para ver regiones de memoria de un proceso, y gdb con comandos info proc mappings. La documentación del kernel de Linux en Documentation/mm/ es invaluable para entender implementaciones reales.
 \end{infobox}
 
 ---
