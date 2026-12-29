@@ -16,7 +16,7 @@ Al finalizar este capítulo, el estudiante debe ser capaz de:
 
 ### El problema de los procesos pesados
 
-Los procesos tradicionales resuelven la multiprogramación, pero presentan limitaciones importantes en aplicaciones modernas. La creación de un proceso mediante `fork()` implica copiar todo el espacio de direcciones, lo cual resulta costoso en términos de tiempo y memoria. El cambio de contexto entre procesos requiere actualizar el mapa de memoria completo, invalidar caches y la TLB (Translation Lookaside Buffer), operaciones que consumen cientos o miles de ciclos de CPU. La comunicación entre procesos necesita mecanismos especiales como IPC, pipes o memoria compartida, añadiendo complejidad al diseño del sistema. Además, el aislamiento de recursos, aunque beneficioso para la seguridad, dificulta compartir datos eficientemente entre tareas relacionadas.
+Los procesos tradicionales resuelven la multiprogramación, pero presentan limitaciones importantes en aplicaciones modernas. La creación de un proceso mediante `fork()` implica duplicar el espacio de direcciones (aun con *Copy-on-Write* hay que copiar sus estructuras, como las tablas de páginas), lo cual resulta costoso en términos de tiempo y memoria. El cambio de contexto entre procesos requiere cambiar el mapa de memoria, lo que puede obligar a vaciar la TLB (Translation Lookaside Buffer) y hace perder localidad en las cachés. La comunicación entre procesos necesita mecanismos especiales como IPC, pipes o memoria compartida, añadiendo complejidad al diseño del sistema. Además, el aislamiento de recursos, aunque beneficioso para la seguridad, dificulta compartir datos eficientemente entre tareas relacionadas.
 \begin{example}
 Consideremos un navegador web moderno. Durante la carga de una página se ejecutan simultáneamente múltiples tareas: descarga de HTML, procesamiento y renderizado, descarga de imágenes, ejecución de JavaScript y manejo de eventos del usuario. Si estas tareas fueran procesos separados, el overhead de comunicación y context switching sería prohibitivo. Los hilos permiten que todas estas actividades compartan memoria y se comuniquen de forma directa, reduciendo la latencia y mejorando la experiencia del usuario.
 \end{example}
@@ -40,6 +40,8 @@ La compartición del espacio de direcciones significa que las variables globales
 Cada hilo mantiene una estructura de control que el sistema operativo utiliza para gestionar su ejecución. Esta estructura, típicamente llamada Thread Control Block (TCB), contiene toda la información necesaria para suspender y reanudar el hilo:
 
 ```c
+#include <stddef.h>  // size_t
+
 typedef struct thread_control_block {
     int tid;                    // Thread ID único dentro del proceso
     int state;                  // READY, RUNNING, BLOCKED, TERMINATED
@@ -145,7 +147,7 @@ void klt_context_switch(tcb_t *from, tcb_t *to) {
     // 3. Cambiar contexto de memoria si es necesario
     if (from->process_id != to->process_id) {
         switch_address_space(to->process_id);
-        flush_tlb();
+        flush_tlb();  // Evitable si la TLB etiqueta entradas (PCID/ASID)
     }
     
     // 4. Restaurar estado del nuevo hilo
@@ -158,10 +160,10 @@ void klt_context_switch(tcb_t *from, tcb_t *to) {
 ```
 
 Este pseudocódigo revela la complejidad adicional del cambio de contexto a nivel kernel. Además de guardar y restaurar los registros generales, el kernel debe preservar el estado de la unidad de punto flotante, actualizar las colas de planificación, y potencialmente cambiar el espacio de direcciones completo si los hilos pertenecen a procesos diferentes. El flush de la TLB después de cambiar el espacio de direcciones es particularmente costoso, pudiendo tomar cientos de ciclos.  
-La planificación de KLT es preventiva. El kernel puede suspender un hilo en cualquier momento mediante interrupciones de timer, garantizando que ningún hilo monopolice el CPU. Esta planificación justa viene al costo de mayor overhead, pero proporciona mejor respuesta interactiva y aprovecha automáticamente sistemas multicore.
+La planificación de KLT es apropiativa (*preemptive*). El kernel puede suspender un hilo en cualquier momento mediante interrupciones de timer, garantizando que ningún hilo monopolice el CPU. Esta planificación justa viene al costo de mayor overhead, pero proporciona mejor respuesta interactiva y aprovecha automáticamente sistemas multicore.
 
 \begin{theory}
-Los KLT ofrecen paralelismo real en sistemas multiprocesador o multicore. El kernel puede asignar diferentes hilos del mismo proceso a diferentes CPUs, permitiendo ejecución verdaderamente simultánea. Cuando un hilo se bloquea en I/O, solo ese hilo se suspende; otros hilos del mismo proceso continúan ejecutando. La planificación preventiva del kernel garantiza fairness entre hilos y permite prioridades sofisticadas.  
+Los KLT ofrecen paralelismo real en sistemas multiprocesador o multicore. El kernel puede asignar diferentes hilos del mismo proceso a diferentes CPUs, permitiendo ejecución verdaderamente simultánea. Cuando un hilo se bloquea en I/O, solo ese hilo se suspende; otros hilos del mismo proceso continúan ejecutando. La planificación apropiativa del kernel garantiza fairness entre hilos y permite prioridades sofisticadas.  
 Las desventajas incluyen cambios de contexto significativamente más lentos (típicamente 500-2000 instrucciones), overhead de system calls para todas las operaciones de gestión de hilos, limitaciones en el número máximo de hilos determinadas por recursos del kernel, y mayor consumo de memoria en espacio kernel para mantener las estructuras de control.
 \end{theory}
 
@@ -192,7 +194,7 @@ M hilos de usuario mapean a N hilos kernel, donde M > N. Este modelo híbrido in
 \end{center}
 
 \begin{infobox}
-El modelo M:N requiere un scheduler de dos niveles: uno en espacio de usuario que gestiona los hilos de usuario, y otro en el kernel que gestiona los hilos kernel. La biblioteca de hilos debe coordinar con el kernel para optimizar el mapeo dinámico, asignando hilos de usuario activos a los hilos kernel disponibles. Este modelo fue implementado en Solaris (como threads M:N) y en algunas versiones tempranas de Go, aunque la complejidad adicional ha llevado a muchos sistemas a preferir el modelo 1:1 más simple.
+El modelo M:N requiere un scheduler de dos niveles: uno en espacio de usuario que gestiona los hilos de usuario, y otro en el kernel que gestiona los hilos kernel. La biblioteca de hilos debe coordinar con el kernel para optimizar el mapeo dinámico, asignando hilos de usuario activos a los hilos kernel disponibles. Este modelo fue implementado en Solaris (como threads M:N) y es la base del runtime de Go (*goroutines*). Solaris lo abandonó en la versión 9, ya que la complejidad adicional ha llevado a muchos sistemas a preferir el modelo 1:1 más simple.
 \end{infobox}
 
 ## Implementación en C con pthreads
@@ -281,7 +283,7 @@ int main() {
 gcc -o hilos_basico hilos_basico.c -lpthread
 ```
 
-Este programa demuestra varios aspectos cruciales de la programación multihilo. Primero, notemos que todos los hilos comparten el mismo PID (Process ID), confirmando que son parte del mismo proceso. Sin embargo, cada hilo tiene su propio TID (Thread ID) único, obtenido mediante `pthread_self()`.  
+Este programa demuestra varios aspectos cruciales de la programación multihilo. Primero, notemos que todos los hilos comparten el mismo PID (Process ID), confirmando que son parte del mismo proceso. Sin embargo, cada hilo tiene su propio identificador único, obtenido mediante `pthread_self()`. Ese valor es el identificador de la biblioteca (`pthread_t`); el TID que asigna el kernel de Linux se obtiene con `gettid()`.  
 La función `thread_function()` acepta un puntero genérico `void*` como argumento, permitiendo pasar cualquier tipo de dato. En este caso, pasamos una estructura `thread_args_t` que contiene múltiples parámetros. Esta técnica es común cuando necesitamos proporcionar más de un valor al hilo.  
 El valor de retorno del hilo también es un `void*`, permitiendo retornar cualquier tipo de dato. Aquí asignamos dinámicamente un entero con `malloc()`, lo asignamos y lo retornamos. El hilo principal recupera este valor mediante `pthread_join()` y debe recordar liberar la memoria asignada.
 \begin{warning}
@@ -300,11 +302,11 @@ Consideremos una aplicación de procesamiento de imágenes. Si implementamos cad
 
 | Aspecto | Procesos | Hilos |
 |---------|----------|-------|
-| **Creación** | fork() copia memoria completa | pthread_create() solo crea stack |
+| **Creación** | fork() duplica el espacio de direcciones (CoW) | pthread_create() reserva stack y estructuras del hilo |
 | **Memoria** | Espacios separados | Espacio compartido |
 | **Comunicación** | IPC, pipes, señales | Variables globales, heap |
 | **Context Switch** | Cambio completo de MM | Solo registros y stack |
-| **Overhead** | Alto (1-10ms) | Bajo (10-100μs) |
+| **Overhead** | Mayor | Menor |
 | **Aislamiento** | Total | Ninguno |
 
 
@@ -489,7 +491,7 @@ Segundo, el pool controla el nivel de concurrencia. Sin un pool, una aplicación
 
 La implementación usa un mutex para proteger la cola de tareas y una variable de condición para notificar a los workers cuando hay trabajo disponible. Los hilos esperan en `pthread_cond_wait()`, que atómicamente libera el mutex y suspende el hilo hasta recibir una señal. Cuando llega una nueva tarea, `pthread_cond_signal()` despierta un worker que la procesa.
 \begin{infobox}
-Los pools de hilos son ubicuos en infraestructura moderna. Servidores web como Apache (Worker MPM) y Nginx usan pools para manejar conexiones. Bases de datos como PostgreSQL y MySQL mantienen pools de hilos para procesar queries. Frameworks como Java's ThreadPoolExecutor y Python's concurrent.futures proporcionan implementaciones robustas y configurables de este patrón.
+Los pools de hilos son ubicuos en infraestructura moderna. El servidor web Apache (Worker MPM) usa pools de hilos para atender conexiones, y Nginx, que se basa en eventos, los usa para operaciones de disco bloqueantes. MariaDB incluye un pool de hilos para procesar queries (PostgreSQL, en cambio, usa un proceso por conexión). Frameworks como Java's ThreadPoolExecutor y Python's concurrent.futures proporcionan implementaciones robustas y configurables de este patrón.
 \end{infobox}
 
 ## Planificación de hilos
@@ -515,11 +517,15 @@ void ult_scheduler() {
         
         if (threads[next].state == ULT_READY) {
             // Context switch
-            threads[current].state = ULT_READY;
+            // Solo vuelve a READY si no está bloqueado ni terminado
+            if (threads[current].state == ULT_RUNNING) {
+                threads[current].state = ULT_READY;
+            }
             threads[next].state = ULT_RUNNING;
-            ult_context_switch(&threads[current], &threads[next]);
-            current = next;
+            int prev = current;
+            current = next;  // Antes del salto, para que el nuevo hilo lo vea
             quantum_remaining = QUANTUM;
+            ult_context_switch(&threads[prev], &threads[next]);
         }
     }
 }
@@ -536,7 +542,7 @@ Con hilos a nivel kernel, el sistema operativo planifica cada hilo como una enti
 En planificación fair entre hilos individuales, un proceso con muchos hilos puede monopolizar el CPU. Consideremos dos procesos: Proceso A con 10 hilos y Proceso B con 1 hilo. Si el scheduler distribuye tiempo equitativamente entre los 11 hilos totales, el Proceso A recibe 10/11 ≈ 91% del tiempo de CPU mientras el Proceso B recibe solo 1/11 ≈ 9%.
 \end{warning}
 
-Algunos sistemas operativos modernos implementan planificación consciente de procesos para mitigar este problema. El Completely Fair Scheduler (CFS) de Linux, por ejemplo, puede configurarse para distribuir tiempo de CPU entre grupos de hilos (cgroups) en lugar de hilos individuales, proporcionando fairness a nivel de proceso.
+Algunos sistemas operativos modernos implementan planificación consciente de procesos para mitigar este problema. El planificador de Linux (CFS y, desde la versión 6.6, EEVDF), por ejemplo, puede configurarse para distribuir tiempo de CPU entre grupos (cgroups) en lugar de hilos individuales, proporcionando fairness a nivel de proceso.
 
 ## Ejercicio práctico completo
 
@@ -558,7 +564,7 @@ Un sistema con planificador Round Robin (quantum Q=3ms) debe ejecutar tres proce
 - P3-T2 (ULT1): Llega en t=4ms, requiere 6ms de CPU
 - P3-T3 (ULT2): Llega en t=2ms, requiere 4ms de CPU
 
-El aspecto más interesante de este ejercicio es P3. Los hilos ULT (P3-T2 y P3-T3) solo pueden ejecutar cuando su KLT contenedor (P3-T1) tiene asignado el CPU. El scheduler interno FIFO significa que P3-T2 debe completarse completamente antes de que P3-T3 pueda comenzar.
+El aspecto más interesante de este ejercicio es P3. Los hilos ULT (P3-T2 y P3-T3) solo pueden ejecutar cuando su KLT contenedor (P3-T1) tiene asignado el CPU. El scheduler interno FIFO significa que el ULT que llegó primero, P3-T3 (t=2ms), debe completarse antes de que P3-T2 (t=4ms) pueda comenzar. En el diagrama, P3-T2 aparece como P3-U1 y P3-T3 como P3-U2.
 
 ### Análisis de la planificación con combinación de KLT y ULT
 
@@ -568,7 +574,7 @@ En *t = 0ms*, solo el hilo **P1-T1 (KLT)** está presente en el sistema, por lo 
 
 A partir de este punto, la planificación continúa siguiendo el esquema Round Robin clásico, alternando entre los distintos **KLT visibles para el sistema operativo**. En el caso de **P2**, cada uno de sus hilos (P2-T1 y P2-T2) es tratado como una entidad independiente por el kernel, pudiendo ser planificados y bloqueados por I/O de manera separada.
 
-La situación más interesante ocurre cuando **P3-T1 obtiene el CPU**. Desde la perspectiva del sistema operativo, P3-T1 es un único hilo KLT. Sin embargo, internamente contiene dos **ULT**, gestionados por un scheduler en espacio de usuario con política FIFO. Cuando P3-T1 comienza a ejecutarse, su scheduler interno selecciona al ULT que llegó primero (**P3-ULT2**), que consume tiempo de CPU **dentro del quantum asignado al KLT**.
+La situación más interesante ocurre cuando **P3-T1 obtiene el CPU**. Desde la perspectiva del sistema operativo, P3-T1 es un único hilo KLT. Sin embargo, internamente contiene dos **ULT**, gestionados por un scheduler en espacio de usuario con política FIFO. Cuando P3-T1 comienza a ejecutarse, su scheduler interno selecciona al ULT que llegó primero (**P3-ULT2**, es decir, P3-T3), que consume tiempo de CPU **dentro del quantum asignado al KLT**.
 
 Durante este intervalo, el kernel no tiene visibilidad ni control sobre qué ULT está ejecutando. Para el sistema operativo, simplemente P3-T1 está usando CPU. Cuando el quantum del KLT se agota, el kernel desaloja a P3-T1, suspendiendo implícitamente la ejecución del ULT activo, aunque este no haya finalizado su trabajo.
 
@@ -621,12 +627,12 @@ Habiendo explorado los fundamentos técnicos, consideremos ahora cuándo usar ca
 
 | Operación | ULT | KLT | Proceso |
 |-----------|-----|-----|---------|
-| Creación | 1-10 μs | 50-200 μs | 1-10 ms |
-| Context Switch | 0.1-1 μs | 5-50 μs | 100-1000 μs |
-| Memoria por entidad | 2-8 KiB | 8-16 KiB | 4-8 MiB |
-| Sincronización | Variables | Mutex/Sem | IPC |
+| Creación | ~1 μs | 10-50 μs | 50 μs - 1 ms |
+| Context Switch | ~0.1 μs | 1-5 μs | 1-5 μs (más fallos de TLB y caché) |
+| Stack | pocos KiB | 8 MiB reservados (se usa lo que se toca) | 8 MiB reservados |
+| Sincronización | Primitivas de la biblioteca | Mutex/Sem | IPC |
 
-Estas métricas revelan que los ULT son 50-100x más rápidos que los KLT para context switch, y los KLT son 10-20x más rápidos que los procesos. Sin embargo, recordemos que velocidad no es el único criterio: el paralelismo real en multicore frecuentemente vale más que la velocidad de context switch.
+Son órdenes de magnitud: dependen del hardware, del sistema y del tamaño del proceso. El cambio de contexto entre ULT es el más barato porque no entra al kernel. Entre KLT y procesos el costo directo es similar en Linux; la diferencia principal es el costo indirecto de cambiar de espacio de direcciones. Sin embargo, la velocidad no es el único criterio: el paralelismo real en multicore frecuentemente vale más.
 
 ### Casos de uso recomendados
 
@@ -641,9 +647,10 @@ void* game_connection_handler(void* player_data) {
         process_player_input();     // CPU burst corto
         update_game_state();        // CPU burst corto  
         ult_yield();               // Cooperativo
-        send_updates_to_player();   // I/O burst
+        send_updates_to_player();   // I/O NO bloqueante (si no, frena a todos)
         ult_yield();               // Dar oportunidad a otros
     }
+    return NULL;
 }
 ```
 Este patrón funciona bien con ULT porque cada conexión de jugador representa una tarea relativamente independiente que puede ceder el control voluntariamente en puntos bien definidos. El scheduler de usuario puede implementar políticas especializadas, como priorizar jugadores con mejor latencia o dar tiempo extra a sesiones importantes.
@@ -721,7 +728,7 @@ Correcto sería: rechazar el segundo retiro (fondos insuficientes)
 \begin{warning}
 Este tipo de bug es particularmente insidioso porque puede no manifestarse durante testing. Si los hilos ejecutan con timings ligeramente diferentes, el código funciona correctamente. El bug solo aparece con ciertos timings específicos, haciéndolo difícil de reproducir y diagnosticar. Esto es un Heisenbug: un error que cambia su comportamiento cuando intentas observarlo.
 \end{warning}
-La solución requiere hacer la secuencia completa CHECK-STORE atómica usando un mutex:
+La solución requiere hacer la secuencia completa LOAD-CHECK-STORE atómica usando un mutex:
 
 ```c
 pthread_mutex_t balance_mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -787,6 +794,8 @@ Esta última funcionalidad es invaluable para diagnosticar deadlocks, donde múl
 Algunos problemas de concurrencia aparecen tan frecuentemente que tienen soluciones establecidas. El patrón Producer-Consumer es fundamental:
 
 ```c
+#include <stdio.h>
+#include <unistd.h>
 #include <pthread.h>
 #include <semaphore.h>
 
@@ -835,6 +844,22 @@ void* consumer(void* arg) {
         sleep(1);  // Simular tiempo fijo
     }
 }
+
+int main() {
+    pthread_t prod, cons;
+    int consumer_id = 1;
+    
+    sem_init(&empty, 0, BUFFER_SIZE);  // Todos los lugares libres
+    sem_init(&full, 0, 0);             // Ningún item disponible
+    pthread_mutex_init(&buffer_mutex, NULL);
+    
+    pthread_create(&prod, NULL, producer, NULL);
+    pthread_create(&cons, NULL, consumer, &consumer_id);
+    
+    pthread_join(prod, NULL);  // Ciclo infinito: terminar con Ctrl+C
+    pthread_join(cons, NULL);
+    return 0;
+}
 ```
 Este patrón usa dos semáforos para coordinar productores y consumidores. El semáforo `empty` cuenta los espacios libres en el buffer, mientras `full` cuenta los items disponibles. Los productores esperan en `empty` antes de producir (asegurando hay espacio), luego señalan `full` después de producir (indicando hay un nuevo item). Los consumidores hacen lo opuesto.  
 
@@ -847,10 +872,10 @@ El campo de la concurrencia continúa evolucionando. Lenguajes y sistemas modern
 
 **Go** introdujo las goroutines, una implementación sofisticada del modelo M:N. Miles de goroutines (esencialmente ULT) se multiplexan sobre un número pequeño de threads OS usando un scheduler preemptive con work-stealing. El scheduler de Go puede migrar goroutines entre threads, balanceando carga automáticamente. Cada goroutine comienza con un stack de solo 2KB que crece dinámicamente si es necesario, permitiendo millones de goroutines concurrentes.  
 
-**Rust** toma un enfoque diferente. En lugar de hilos, Rust promueve futures y async/await para concurrencia. Una función async retorna un future que representa computación pendiente. El runtime (como Tokio) ejecuta múltiples futures concurrentemente en un pool de threads, pero sin el overhead de context switch entre hilos. Crucialmente, el sistema de ownership de Rust previene race conditions en tiempo de compilación: el compilador rechaza código que podría causar data races.
+**Rust** ofrece hilos 1:1 en su biblioteca estándar (`std::thread`) y, además, concurrencia con `async/await`. Una función async retorna un *future* que representa una computación pendiente. Un runtime (como Tokio) ejecuta muchos futures sobre un pool de hilos, sin un cambio de contexto del kernel entre ellos. El sistema de *ownership* de Rust impide en tiempo de compilación las *data races* (en código sin `unsafe`), pero no otras condiciones de carrera lógicas ni los deadlocks.
 
 \begin{theory}
-Estos modelos representan un cambio filosófico. Los hilos tradicionales son preemptive: el scheduler puede suspenderlos en cualquier momento. Las goroutines y corrutinas son cooperativas en la superficie pero preemptive internamente: ceden el control en puntos bien definidos (llamadas a funciones async, operaciones de I/O), pero el runtime puede preemptarlas en esos puntos. Esto combina la eficiencia de la cooperación con las garantías de progreso de la preemption.
+Estos modelos representan un cambio filosófico. Los hilos tradicionales son apropiativos: el scheduler puede suspenderlos en cualquier momento. Las corrutinas de `async/await` son cooperativas: solo ceden el control en los puntos de espera (`await`), así que un cálculo largo puede acaparar el hilo. Las goroutines se programan como si fueran cooperativas, pero desde Go 1.14 el runtime también puede expropiarlas.
 \end{theory}
 
 ### Thread affinity y NUMA
@@ -860,6 +885,12 @@ En sistemas con múltiples procesadores o muchos cores, mantener un hilo ejecuta
 ```c
 // NOTA: Esta función es específica de Linux (pthread_setaffinity_np).
 // En sistemas BSD/macOS no está disponible.
+#define _GNU_SOURCE   // Debe ir antes de cualquier #include
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+#include <pthread.h>
+
 #ifdef __linux__
 #include <sched.h>
 
@@ -870,7 +901,8 @@ void set_thread_affinity(pthread_t thread, int cpu_core) {
     
     int result = pthread_setaffinity_np(thread, sizeof(cpu_set_t), &cpuset);
     if (result != 0) {
-        perror("pthread_setaffinity_np");
+        // Las funciones pthread_* devuelven el error, no usan errno
+        fprintf(stderr, "pthread_setaffinity_np: %s\n", strerror(result));
     }
 }
 #else
@@ -883,19 +915,36 @@ void set_thread_affinity(pthread_t thread, int cpu_core) {
 #endif
 
 // Ejemplo de uso para optimizar cache locality
+void* worker_function(void* arg) {
+    int id = *(int*)arg;
+    printf("Hilo %d trabajando\n", id);
+    return NULL;
+}
+
 void create_affine_threads() {
     pthread_t threads[4];
+    int ids[4];  // Un argumento por hilo: pasar &i sería una race condition
+    int cores = (int)sysconf(_SC_NPROCESSORS_ONLN);
     
     for (int i = 0; i < 4; i++) {
-        pthread_create(&threads[i], NULL, worker_function, &i);
-        set_thread_affinity(threads[i], i);  // Cada hilo en core específico
+        ids[i] = i;
+        pthread_create(&threads[i], NULL, worker_function, &ids[i]);
+        set_thread_affinity(threads[i], i % cores);
     }
+    for (int i = 0; i < 4; i++) {
+        pthread_join(threads[i], NULL);
+    }
+}
+
+int main() {
+    create_affine_threads();
+    return 0;
 }
 ```
 
 La función `pthread_setaffinity_np()` restringe un hilo a ejecutar solo en cores específicos. Esto es especialmente importante en arquitecturas NUMA (Non-Uniform Memory Access), donde cada procesador tiene memoria local rápida y puede acceder memoria de otros procesadores más lentamente. Asignando hilos a cores específicos y asegurando que usen memoria local, podemos reducir la latencia de acceso a memoria significativamente.
 \begin{infobox}
-Las bases de datos modernas usan thread affinity agresivamente. Por ejemplo, PostgreSQL puede configurarse para dedicar cores específicos a diferentes tipos de trabajos: algunos cores manejan queries transaccionales cortos, otros manejan analíticas largas, y otros gestionan I/O y checkpointing. Esta segregación previene que cargas de trabajo diferentes compitan por recursos de cache.
+Algunas bases de datos permiten controlar en qué CPUs se ejecutan sus hilos. MySQL, por ejemplo, tiene *resource groups* que asignan los hilos de ciertas consultas a CPUs determinadas, evitando que cargas transaccionales y analíticas compitan por los mismos núcleos y cachés.
 \end{infobox}
 
 ## Síntesis y conexiones
@@ -942,7 +991,7 @@ También enfrentaremos problemas clásicos de concurrencia como el productor-con
 
 Para consolidar tu comprensión, considera estas prácticas:  
 
-**Práctica 1: Benchmark ULT vs KLT** - Implementa una simulación simple de ULT usando `setjmp/longjmp` y compárala con pthreads. Mide context switches por segundo variando el trabajo realizado en cada switch. Grafica cómo el overhead relativo cambia con diferentes duraciones de quantum.  
+**Práctica 1: Benchmark ULT vs KLT** - Implementa una simulación simple de ULT usando `ucontext` (`setjmp/longjmp` no alcanza para manejar stacks independientes) y compárala con pthreads. Mide context switches por segundo variando el trabajo realizado en cada switch. Grafica cómo el overhead relativo cambia con diferentes duraciones de quantum.  
 
 **Práctica 2: Pool de hilos configurable** - Extiende nuestro ejemplo de pool para que pueda manejar diferentes tipos de tareas con prioridades. Implementa métricas como latencia promedio de procesamiento, utilización de hilos, y tamaño de cola. Experimenta con diferentes tamaños de pool bajo cargas variables.  
 
